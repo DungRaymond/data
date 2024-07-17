@@ -1,4 +1,5 @@
 import { useRouter } from 'next/router'
+import {Button, Link} from '@mui/material'
 
 export function HomePage() {
   const router = useRouter();
@@ -6,32 +7,22 @@ export function HomePage() {
   return(
   <>
     <div className="btn-bar">
-      <button type='button' className='pure-material-button-contained' onClick={() => {
-        router.push("/45/0-1120-1151")
-      }}>
-        Mega
-      </button>
-      <button type='button' className='pure-material-button-contained' onClick={() => {
-        router.push("/55/0-999-1039")
-      }}>
-        Power
-      </button>
-      <button type='button' className='pure-material-button-contained' onClick={() => {
-        router.push("/56/0-999-1039")
-      }}>
-        Power 6
-      </button>
+      <Button>
+        <Link href='/45/0-1120-1160'>Mega</Link>
+      </Button>
+      <Button>
+        <Link href='/55/0-1000-1050'>Power</Link>
+      </Button>
+      <Button>
+        <Link href='/56/0-1000-1050'>Power 6</Link>
+      </Button>
     </div>
     <div className="btn-bar">
-      <button type='button' className='pure-material-button-contained' onClick={() => {
-        router.push("/combo/45")
-      }}>
-        Combo mega
-      </button>
-      <button type='button' className='pure-material-button-contained' onClick={() => {
-        router.push("/combo/55")
-      }}>
-        Combo 55
+      <Button>
+        <Link href='/combo/45'>Combo Mega</Link>
+      </Button>
+      <Button >
+        <Link href='/combo/55'>Combo Power</Link>
       </button>
       {/* <button type='button' className='pure-material-button-contained' onClick={() => {
         router.push("/combo/56")
