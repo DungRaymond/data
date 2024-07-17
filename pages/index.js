@@ -23,7 +23,7 @@ export function HomePage() {
       </Button>
       <Button >
         <Link href='/combo/55'>Combo Power</Link>
-      </button>
+      </Button>
       {/* <button type='button' className='pure-material-button-contained' onClick={() => {
         router.push("/combo/56")
       }}>
