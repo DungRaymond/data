@@ -1,19 +1,33 @@
 # some libs
 sudo pacman -Syyu libvoikko hspell nuspell hunspell aspell
+
 # install OhMyPosh
 curl -s https://ohmyposh.dev/install.sh | bash -s
+export PATH=$PATH:/home/kawhi/.local/bin
+# add this to .bashrc to load OhMyPosh
+eval "$(oh-my-posh init bash)"
+alias omp='oh-my-posh'
+
+# it's easier if use Alacritty
+sudo paru alacritty alacritty-themes
+alacritty-themes <theme-name> # example Gotham
 # install fonts
 oh-my-posh font install
 # or directly install meslo font
 oh-my-posh font install meslo
-# add this to .bashrc to load OhMyPosh
-eval "$(oh-my-posh init bash)"
+# clone OhMyPosh themes folder
+mkdir ~/.config/oh-my-posh
+cd ~/.config/oh-my-posh
+git clone --depth=1 https://github.com/DungRaymond/themes.git
+# add this to .bashrc
+eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/themes/themename.omp.json)"
+
 # update file db
 sudo updatedb
 # update all packages
 sudo pacman -Syu
 # install a bunch of apps
-sudo paru github-cli xed google-chrome visual-studio-code
+sudo paru github-cli xed google-chrome visual-studio-code-bin
 # install nvm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 # or
