@@ -20,14 +20,14 @@ mkdir ~/.config/oh-my-posh
 cd ~/.config/oh-my-posh
 git clone --depth=1 https://github.com/DungRaymond/themes.git
 # add this to .bashrc
-eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/themes/themename.omp.json)"
+eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/themes/themename.omp.json)" # example gruvbox M365Princess jandedobbeleer lambdageneration powerlevel10k_rainbow velvet bubbles bubblesextra emodipt-extend
 
 # update file db
 sudo updatedb
 # update all packages
 sudo pacman -Syu
 # install a bunch of apps
-sudo paru github-cli xed google-chrome visual-studio-code-bin
+sudo pacman -S github-cli xed google-chrome visual-studio-code-bin
 # install nvm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 # or
