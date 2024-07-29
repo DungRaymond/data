@@ -1,0 +1,23 @@
+# some libs
+sudo pacman -Syyu libvoikko hspell nuspell hunspell aspell
+# install OhMyPosh
+curl -s https://ohmyposh.dev/install.sh | bash -s
+# install fonts
+oh-my-posh font install
+# or directly install meslo font
+oh-my-posh font install meslo
+# add this to .bashrc to load OhMyPosh
+eval "$(oh-my-posh init bash)"
+# update file db
+sudo updatedb
+# update all packages
+sudo pacman -Syu
+# install a bunch of apps
+sudo paru github-cli xed google-chrome visual-studio-code
+# install nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+# or
+wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+# manually copy this to other profilerc
+export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
