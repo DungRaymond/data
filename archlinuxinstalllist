@@ -20,7 +20,7 @@ mkdir ~/.config/oh-my-posh
 cd ~/.config/oh-my-posh
 git clone --depth=1 https://github.com/DungRaymond/themes.git
 # add this to .bashrc
-eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/themes/themename.omp.json)" # example gruvbox M365Princess jandedobbeleer lambdageneration powerlevel10k_rainbow velvet bubbles bubblesextra emodipt-extend
+eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/themes/themename.omp.json)" # example iterm2 gruvbox M365Princess jandedobbeleer lambdageneration powerlevel10k_rainbow velvet bubbles bubblesextra emodipt-extend
 
 # update file db
 sudo updatedb
