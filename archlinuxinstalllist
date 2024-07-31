@@ -1,6 +1,9 @@
 # some libs
 sudo pacman -Syyu libvoikko hspell nuspell hunspell aspell
 sudo pacman -Syu --needed base-devel
+# if use manjaro run this to install directly from AUR
+sudo pacman -S yay
+yay -S <package-name>
 
 # install OhMyPosh
 curl -s https://ohmyposh.dev/install.sh | bash -s
