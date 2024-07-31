@@ -1,5 +1,6 @@
 # some libs
 sudo pacman -Syyu libvoikko hspell nuspell hunspell aspell
+sudo pacman -Syu --needed base-devel
 
 # install OhMyPosh
 curl -s https://ohmyposh.dev/install.sh | bash -s
