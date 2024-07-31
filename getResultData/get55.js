@@ -8,9 +8,9 @@ function waitUI() {
 }
 
 
-async function lott655() {
+async function lott655(a, b) {
   let chonkyquay = document.getElementsByTagName('select')[1];
-  for(let i = 1; i > 0; i--) {
+  for(let i = a; i > b; i--) {
     // let doso = document.getElementsByClassName('choi_ngay')[11];
     chonkyquay.options[i].selected = true;
     // doso.click();
@@ -44,23 +44,17 @@ async function lott655() {
     console.log(kyquay.innerHTML)
     result.ketqua ? arr55.push(result) : console.log("-");
   }
-
-  chonkyquay.options[1].selected = true;
-  DoSearch(true);
-  
   
   return arr55;
 }
 
 
-async function printArr() {
-  let res = await lott655();
+async function printArr(a, b) {
+  let res = await lott655(a, b);
   let temp = JSON.stringify(arr55)
   temp = temp.slice(1, temp.length - 1);
   temp = temp.replaceAll("},","},\n");
   console.log(",\n" + temp);
 }
 
-printArr();
-
-// https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-655
+printArr(2, 1);
