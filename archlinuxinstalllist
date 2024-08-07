@@ -7,8 +7,8 @@ yay -S <package-name>
 
 # install OhMyPosh
 curl -s https://ohmyposh.dev/install.sh | bash -s
-export PATH=$PATH:/home/kawhi/.local/bin
 # add this to .bashrc to load OhMyPosh
+export PATH=$PATH:/home/kawhi/.local/bin
 eval "$(oh-my-posh init bash)"
 alias omp='oh-my-posh'
 
@@ -39,4 +39,3 @@ wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 # manually copy this to other profilerc
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
-
