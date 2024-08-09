@@ -31,7 +31,7 @@ import { useRouter } from "next/router";
 // PAGE COMPONENT
 
 ChartJS.defaults.font.weight = "700";
-ChartJS.defaults.font.size = 18;
+ChartJS.defaults.font.size = 17;
 
 export function Page({ aData }) {
   const [pick1, setPick1] = useState([]);
@@ -530,7 +530,7 @@ export function Page({ aData }) {
         {/* SECTION */}
         {/* //bar2 */}
       </Grid>
-      <Grid container sx={{ height: "46vh", width: "1880px" }}>
+      <Grid container sx={{ height: "46vh", width: "1680px" }}>
         <Bar options={aData.options} data={aData.data} />
       </Grid>
 
