@@ -569,11 +569,12 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
+        sortPivotData: statData[1000].stat[i]
       });
     }
 
     let sorted = finalData.obj.sort((a, b) => {
-      return b.value3 - a.value3;
+      return b.sortPivotData - a.sortPivotData;
     });
 
     // sorted result ball number
