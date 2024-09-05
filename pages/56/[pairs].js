@@ -424,9 +424,11 @@ export function Page({aData}) {
 
 
       </Grid>
-            <Grid container sx={{width: '2040px', height: '46vh'}}>
-              <Bar options={aData.options} data={aData.data} />
-            </Grid>
+      {/*
+        <Grid container sx={{ width: "2040px", height: "46vh" }}>
+        <Bar options={aData.options} data={aData.data} />
+        </Grid>
+        */}
             <br/>
 
       <br/>

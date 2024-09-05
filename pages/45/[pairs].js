@@ -530,9 +530,12 @@ export function Page({ aData }) {
         {/* SECTION */}
         {/* //bar2 */}
       </Grid>
-      <Grid container sx={{ height: "46vh", width: "1680px" }}>
+      {/*
+        <Grid container sx={{ height: "46vh", width: "1680px" }}>
         <Bar options={aData.options} data={aData.data} />
-      </Grid>
+        </Grid>
+      */}
+
 
       <br />
       <br />
