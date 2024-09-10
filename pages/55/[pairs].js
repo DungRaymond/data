@@ -7,7 +7,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { Grid } from "@mui/material";
+import { Button, Grid } from "@mui/material";
 import { Bar } from "react-chartjs-2";
 
 ChartJS.register(
@@ -44,6 +44,7 @@ export function Page({ aData }) {
   const [pick4, setPick4] = useState([]);
   const [pick5, setPick5] = useState([]);
   const [pick6, setPick6] = useState([]);
+  const [showCurrent, setShowCurrent] = useState(false)
   const [termplus6, setTermplus6] = useState([]);
   const [last40, setLast40] = useState([]);
   const [next1, setNext1] = useState([]);
@@ -56,6 +57,10 @@ export function Page({ aData }) {
 
   const router = useRouter();
   const queryParam = router.query.pairs.split("-");
+
+  const checkHandler = () => {
+    setShowCurrent(!showCurrent)
+  }
 
   const findMost20 = (pick, setState) => {
     const pivot = document.getElementById(pick).value;
@@ -300,6 +305,7 @@ export function Page({ aData }) {
       <Grid container></Grid>
 
       {/* //SECTION single number review */}
+      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
 
       {[
         ["pick1", pick1, setPick1, next1, setNext1],
@@ -327,43 +333,42 @@ export function Page({ aData }) {
               </Grid>
 
               <Grid item container sm={12}>
-                {each[1].map((each, i) => {
-                  return (
-                    <>
-                      <Grid item xs={1} sm={0.5} textAlign={"center"} style={{border: numberBoxBorder}}
-                        onClick={(event) => {
-                          setBorder({border: '1px solid #000'});
-                        }}
-                      >
-                        <p className="pairShow" key={i}>
-                          {each.number}
-                          <span className="pairCount">
-                            <br />
-                            {each.count}
-                          </span>
-                        </p>
-                      </Grid>
-                    </>
-                  );
-                })}
-
-                {/* !SECTION 1 term after */}
-
-                {each[3].map((each, i) => {
-                  return (
-                    <>
-                      <Grid item xs={1} sm={0.5} textAlign={"center"}>
-                        <p className="pairShow2" key={i}>
-                          {each[0]}
-                          <span className="pairCount2">
-                            <br />
-                            {each[1]}
-                          </span>
-                        </p>
-                      </Grid>
-                    </>
-                  );
-                })}
+                {
+                  showCurrent ? (each[1].map((each, i) => {
+                    return (
+                      <>
+                        <Grid item xs={1} sm={0.5} textAlign={"center"} style={{border: numberBoxBorder}}
+                          onClick={(event) => {
+                            setBorder({border: '1px solid #000'});
+                          }}
+                        >
+                          <p className="pairShow" key={i}>
+                            {each.number}
+                            <span className="pairCount">
+                              <br />
+                              {each.count}
+                            </span>
+                          </p>
+                        </Grid>
+                      </>
+                    );
+                  })) : (each[3].map((each, i) => {
+                    return (
+                      <>
+                        <Grid item xs={1} sm={0.5} textAlign={"center"}>
+                          <p className="pairShow2" key={i}>
+                            {each[0]}
+                            <span className="pairCount2">
+                              <br />
+                              {each[1]}
+                            </span>
+                          </p>
+                        </Grid>
+                      </>
+                    );
+                  }))
+                  
+                }
               </Grid>
             </Grid>
             <hr />
