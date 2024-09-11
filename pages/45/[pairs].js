@@ -348,10 +348,7 @@ export function Page({ aData }) {
                   showCurrent ? (each[1].map((each, i) => {
                     return (
                       <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"} style={{border: numberBoxBorder}}
-                          onClick={(event) => {
-                            setBorder({border: '1px solid #000'});
-                          }}
+                        <Grid item xs={1} sm={0.5} textAlign={"center"}
                         >
                           <p className="pairShow" key={i}>
                             {each.number}
