@@ -305,7 +305,7 @@ export function Page({ aData }) {
       <Grid container></Grid>
 
       {/* //SECTION single number review */}
-      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
+      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}>Show compatible number pairs</input>
 
       {[
         ["pick1", pick1, setPick1, next1, setNext1],

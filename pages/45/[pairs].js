@@ -315,7 +315,7 @@ export function Page({ aData }) {
 
       {/* //SECTION single number review */}
 
-      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
+      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}>Show compatible number pairs</input>
 
 
       {[
