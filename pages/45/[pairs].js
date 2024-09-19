@@ -442,7 +442,7 @@ export function Page({ aData }) {
       <input
         className="textInput box6"
         type="text"
-        id={"last40Indicator5"}
+        id={"last40Indicator6"}
         onKeyDown={(event) => {
           findLast40(event, "box6");
         }}
