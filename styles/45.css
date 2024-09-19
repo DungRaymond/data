@@ -126,6 +126,17 @@
           font-family: "Roboto", sans-serif;
           font-size: 1.3em;
         }
+        .bongcloud-blue {
+          border: 2px black solid;
+          background-color: rgb(14, 141, 244, 0.7);
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+      }
         .bongcloud-white:last-child {
           margin-right: 0;
         }

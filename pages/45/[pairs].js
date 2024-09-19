@@ -471,6 +471,8 @@ export function Page({ aData }) {
                       document.getElementById("last40Indicator4").value;
                     const param5 =
                       document.getElementById("last40Indicator5").value;
+                    const param6 =
+                      document.getElementById("last40Indicator6").value;
                     let psyBong = parseInt(bong);
                     switch (psyBong) {
                       case parseInt(param1):
@@ -487,6 +489,9 @@ export function Page({ aData }) {
                         break;
                       case parseInt(param5):
                         return <span className="bongcloud-pink">{bong}</span>;
+                        break;
+                      case parseInt(param6):
+                        return <span className="bongcloud-blue">{bong}</span>;
                         break;
                       default:
                         return <span className="bongcloud">{bong}</span>;
@@ -690,6 +695,17 @@ export function Page({ aData }) {
           font-family: "Roboto", sans-serif;
           font-size: 1.3em;
         }
+        .bongcloud-blue {
+          border: 2px black solid;
+          background-color: rgb(14, 141, 244, 0.7);
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+      }
         .bongcloud-white:last-child {
           margin-right: 0;
         }

@@ -427,7 +427,7 @@ export function Page({ aData }) {
       <input
         className="textInput box6"
         type="text"
-        id={"last40Indicator5"}
+        id={"last40Indicator6"}
         onKeyDown={(event) => {
           findLast40(event, "box6");
         }}
@@ -456,6 +456,8 @@ export function Page({ aData }) {
                       document.getElementById("last40Indicator4").value;
                     const param5 =
                       document.getElementById("last40Indicator5").value;
+                    const param6 =
+                      document.getElementById("last40Indicator6").value;
                     let psyBong = parseInt(bong);
                     switch (psyBong) {
                       case parseInt(param1):
@@ -472,6 +474,9 @@ export function Page({ aData }) {
                         break;
                       case parseInt(param5):
                         return <span className="bongcloud-pink">{bong}</span>;
+                        break;
+                      case parseInt(param6):
+                        return <span className="bongcloud-blue">{bong}</span>;
                         break;
                       default:
                         return <span className="bongcloud">{bong}</span>;
