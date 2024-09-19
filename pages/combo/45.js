@@ -5,6 +5,7 @@ import { Button, Grid, useMediaQuery } from '@mui/material';
 import {useState} from 'react';
 import isInclude from '../../modules/combination.js'
 import Head from 'next/head'
+import { useRouter } from "next/router";
 
 export default function Page({aData}) {
 

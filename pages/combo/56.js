@@ -6,6 +6,7 @@ import Head from 'next/head'
 import {useState} from 'react';
 import isInclude from '../../modules/combination.js'
 import isInclude4 from '../../modules/combination4.js'
+import { useRouter } from "next/router";
 
 export default function Page({aData}) {
 
