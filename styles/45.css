@@ -1,0 +1,388 @@
+.pairShow {
+          font-weight: 900;
+          font-family: "Roboto", sans-serif;
+          background-color: beige;
+          color:;
+          margin-right: 4px;
+          font-size: 18px;
+          padding: auto;
+        }
+        .pairCount {
+          font-weight: 700;
+          font-size: 17px;
+          color: brown;
+          font-family: "Roboto", sans-serif;
+        }
+        .pairShow2 {
+          font-weight: 900;
+          font-family: "Roboto", sans-serif;
+          background-color: rgb(139, 224, 222, 0.6);
+          color:;
+          margin-right: 4px;
+          font-size: 18px;
+        }
+        .pairCount2 {
+          font-weight: 700;
+          font-size: 17px;
+          color: brown;
+          font-family: "Roboto", sans-serif;
+        }
+        .bongterm {
+          position: relative;
+          display: inline-block;
+          vertical-align: middle;
+          text-align: center;
+          font-size: 16px;
+          font-weight: 600;
+          font-family: "Roboto", sans-serif;
+          color: orange;
+          background-color: grey;
+          border-radius: 5px;
+          border: 1px black solid;
+          padding: 4px 4px 2px 4px;
+          margin-left: 2px;
+        }
+        .bongdate {
+          position: relative;
+          display: inline-block;
+          vertical-align: middle;
+          text-align: center;
+          font-size: 16px;
+          font-weight: 700;
+          font-family: "Roboto", sans-serif;
+          color: white;
+          background-color: blue;
+          border-radius: 5px;
+          border: 1px black solid;
+          padding: 4px 4px 2px 4px;
+          margin-left: 6px;
+        }
+        .bongcloud {
+          border-left: 1px black solid;
+          background-color: rgb(54, 54, 54, 0.9);
+          color: yellow;
+          font-family: "Roboto", sans-serif;
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          font-size: 1.2em;
+        }
+        .bongcloud:last-child {
+          margin-right: 0;
+        }
+        .bongcloud-green {
+          border: 2px black solid;
+          background-color: RGB(37, 160, 9, 0.7);
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+        }
+        .bongcloud-purple {
+          border: 2px black solid;
+          background-color: RGB(168, 5, 252, 0.9);
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+        }
+        .bongcloud-red {
+          border: 2px black solid;
+          background-color: RGB(255, 15, 15, 0.7);
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+        }
+        .bongcloud-orange {
+          border: 2px black solid;
+          background-color: orange;
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+        }
+        .bongcloud-pink {
+          border: 2px black solid;
+          background-color: RGB(206, 114, 203, 0.7);
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: black;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.3em;
+        }
+        .bongcloud-white:last-child {
+          margin-right: 0;
+        }
+        .bongterm2 {
+          position: relative;
+          display: inline-block;
+          vertical-align: middle;
+          text-align: center;
+          font-size: 16px;
+          font-weight: 600;
+          font-family: "Roboto", sans-serif;
+          color: orange;
+          background-color: grey;
+          border-radius: 5px;
+          border: 1px black solid;
+          padding: 4px 4px 2px 4px;
+          margin-left: 2px;
+        }
+        .bongdate2 {
+          position: relative;
+          display: inline-block;
+          vertical-align: middle;
+          text-align: center;
+          font-size: 16px;
+          font-weight: 700;
+          font-family: "Roboto", sans-serif;
+          color: white;
+          background-color: blue;
+          border-radius: 5px;
+          border: 1px black solid;
+          padding: 4px 4px 2px 4px;
+          margin-left: 6px;
+        }
+        .bongcloud2 {
+          border-left: 1px black solid;
+          background-color: orange;
+          font-family: "Roboto", sans-serif;
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          font-size: 1.2em;
+        }
+        .bongcloud2:last-child {
+          margin-right: 0;
+        }
+        .bongcloud-white2 {
+          border: 1px black solid;
+          background-color: black;
+          border-radius: 5px;
+          margin-left: 3px;
+          padding: 0 1px;
+          padding-right: 2px;
+          color: white;
+          font-family: "Roboto", sans-serif;
+          font-size: 1.2em;
+        }
+        .bongcloud-white2:last-child {
+          margin-right: 0;
+        }
+        input {
+          position: relative;
+          display: inline-block;
+          outline: none;
+          font-height: 0.6em;
+          font-size: 20px;
+          width: 2.5em;
+          height: 1.3em;
+          margin: 2px 1px;
+          vertical-align: middle;
+        }
+
+        .pure-material-button-contained {
+          position: relative;
+          display: inline-block;
+          box-sizing: border-box;
+          border: none;
+          border-radius: 4px;
+          padding: 0 6px;
+          min-width: 52px;
+          height: 36px;
+          vertical-align: middle;
+          text-align: center;
+          text-overflow: ellipsis;
+          text-transform: uppercase;
+          color: rgb(var(--pure-material-onprimary-rgb, 255, 255, 255));
+          background-color: rgb(var(--pure-material-primary-rgb, 33, 150, 243));
+          box-shadow:
+            0 3px 1px -2px rgba(0, 0, 0, 0.2),
+            0 2px 2px 0 rgba(0, 0, 0, 0.14),
+            0 1px 5px 0 rgba(0, 0, 0, 0.12);
+          font-family: var(
+            --pure-material-font,
+            "Roboto",
+            "Segoe UI",
+            BlinkMacSystemFont,
+            system-ui,
+            -apple-system
+          );
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 36px;
+          overflow: hidden;
+          outline: none;
+          cursor: pointer;
+          transition: box-shadow 0.2s;
+          margin-right: 3px;
+        }
+        .pure-material-button-contained:last-child {
+          margin-right: 0;
+        }
+
+        .pure-material-button-contained::-moz-focus-inner {
+          border: none;
+        }
+
+        /* Overlay */
+        .pure-material-button-contained::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background-color: rgb(
+            var(--pure-material-onprimary-rgb, 255, 255, 255)
+          );
+          opacity: 0;
+          transition: opacity 0.2s;
+        }
+
+        /* Ripple */
+        .pure-material-button-contained::after {
+          content: "";
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          border-radius: 50%;
+          padding: 50%;
+          width: 32px; /* Safari */
+          height: 32px; /* Safari */
+          background-color: rgb(
+            var(--pure-material-onprimary-rgb, 255, 255, 255)
+          );
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1);
+          transition:
+            opacity 1s,
+            transform 0.5s;
+        }
+
+        /* Hover, Focus */
+        .pure-material-button-contained:hover,
+        .pure-material-button-contained:focus {
+          box-shadow:
+            0 2px 4px -1px rgba(0, 0, 0, 0.2),
+            0 4px 5px 0 rgba(0, 0, 0, 0.14),
+            0 1px 10px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        .pure-material-button-contained:hover::before {
+          opacity: 0.08;
+        }
+
+        .pure-material-button-contained:focus::before {
+          opacity: 0.24;
+        }
+
+        .pure-material-button-contained:hover:focus::before {
+          opacity: 0.3;
+        }
+
+        /* Active */
+        .pure-material-button-contained:active {
+          box-shadow:
+            0 5px 5px -3px rgba(0, 0, 0, 0.2),
+            0 8px 10px 1px rgba(0, 0, 0, 0.14),
+            0 3px 14px 2px rgba(0, 0, 0, 0.12);
+        }
+
+        .pure-material-button-contained:active::after {
+          opacity: 0.32;
+          transform: translate(-50%, -50%) scale(0);
+          transition: transform 0s;
+        }
+
+        /* Disabled */
+        .pure-material-button-contained:disabled {
+          color: rgba(var(--pure-material-onsurface-rgb, 0, 0, 0), 0.38);
+          background-color: rgba(
+            var(--pure-material-onsurface-rgb, 0, 0, 0),
+            0.12
+          );
+          box-shadow: none;
+          cursor: initial;
+        }
+
+        .pure-material-button-contained:disabled::before {
+          opacity: 0;
+        }
+
+        .pure-material-button-contained:disabled::after {
+          opacity: 0;
+        }
+
+        #latest_result > span {
+          position: relative;
+          display: inline-block;
+          vertical-align: middle;
+          text-align: center;
+          font-size: 20px;
+          font-weight: 600;
+          font-family: "Helvetica";
+          color: orange;
+          background-color: grey;
+          border-radius: 6px;
+          padding: 4px 8px 2px 8px;
+          margin-left: 2px;
+        }
+
+        #latest_result > span:first-child {
+          margin-left: 4px;
+          border-left: none;
+        }
+        .box1 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: RGB(37, 160, 9, 0.7);
+          text-align: center;
+        }
+        .box2 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: RGB(117, 6, 229, 0.7);
+          text-align: center;
+        }
+        .box3 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: rgb(211, 6, 6, 0.7);
+          text-align: center;
+        }
+        .box4 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: orange;
+          text-align: center;
+        }
+        .box5 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: RGB(206, 114, 203, 0.7);
+          text-align: center;
+        }
+        .box6 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: rgb(14, 141, 244, 0.7);
+          text-align: center;
+      }

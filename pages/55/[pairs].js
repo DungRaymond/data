@@ -424,6 +424,14 @@ export function Page({ aData }) {
           findLast40(event, "box5");
         }}
       />
+      <input
+        className="textInput box6"
+        type="text"
+        id={"last40Indicator5"}
+        onKeyDown={(event) => {
+          findLast40(event, "box6");
+        }}
+      />
 
       <br />
 

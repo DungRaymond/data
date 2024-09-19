@@ -437,6 +437,14 @@ export function Page({ aData }) {
           findLast40(event, "box5");
         }}
       />
+      <input
+        className="textInput box6"
+        type="text"
+        id={"last40Indicator5"}
+        onKeyDown={(event) => {
+          findLast40(event, "box6");
+        }}
+      />
 
       <br />
       <br />
@@ -936,6 +944,12 @@ export function Page({ aData }) {
           background-color: RGB(206, 114, 203, 0.7);
           text-align: center;
         }
+        .box6 {
+          border: 1px solid black;
+          border-radius: 3px;
+          background-color: rgb(14, 141, 244, 0.7);
+          text-align: center;
+      }
       `}</style>
     </>
   );
