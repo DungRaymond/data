@@ -80,19 +80,22 @@ export function Page({ aData }) {
     }
   };
 
-  const findAllNext = (pick, setState) => {
-    const pivot = document.getElementById(pick).value;
+  const findAllNext = (pickId, setState) => {
+    const pivot = document.getElementById(pickId).value;
     let arr = aData.getResult;
     if (!pivot) {
       setState([]);
     } else if (pivot <= 55) {
       let temp = [];
-      for (let i = 0; i < arr.length - 1; i++) {
+      for (let i = 0; i < arr.length - 2; i++) {
         if (arr[i].jackpot.includes(pivot < 10 ? "0" + pivot : pivot)) {
-          temp.push(...arr[i + 1].jackpot);
+          temp.push(...arr[i + 2].jackpot);
         }
       }
       let items = {};
+      /**
+       * counter of numbers repeat
+       **/
       temp.forEach(function (x) {
         items[x] = (items[x] || 0) + 1;
       });
