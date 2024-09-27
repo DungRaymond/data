@@ -99,9 +99,9 @@ export function Page({ aData }) {
       setState([]);
     } else if (pivot <= 45) {
       let temp = [];
-      for (let i = 0; i < arr.length - 2; i++) {
+      for (let i = 0; i < arr.length - 1; i++) {
         if (arr[i].jackpot.includes(pivot < 10 ? "0" + pivot : pivot)) {
-          temp.push(...arr[i + 2].jackpot);
+          temp.push(...arr[i + 1].jackpot);
         }
       }
       let items = {};
@@ -1010,7 +1010,7 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1190].stat[i]
+        sortPivotValue: statData[1220].stat[i]
         // last100: freqData[freqData.length - 1].stat[i]
       });
     }

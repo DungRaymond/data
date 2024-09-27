@@ -87,9 +87,9 @@ export function Page({ aData }) {
       setState([]);
     } else if (pivot <= 55) {
       let temp = [];
-      for (let i = 0; i < arr.length - 2; i++) {
+      for (let i = 0; i < arr.length - 1; i++) {
         if (arr[i].jackpot.includes(pivot < 10 ? "0" + pivot : pivot)) {
-          temp.push(...arr[i + 2].jackpot);
+          temp.push(...arr[i + 1].jackpot);
         }
       }
       let items = {};
@@ -233,7 +233,7 @@ export function Page({ aData }) {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
                     "/55/0-" +
-                      (aData.dataLength - 118) +
+                      (aData.dataLength - 39) +
                       "-" +
                       aData.dataLength,
                   );
@@ -595,7 +595,7 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1020].stat[i]
+        sortPivotValue: statData[1050].stat[i]
       });
     }
 
