@@ -84,11 +84,16 @@ async function lott(a, b) {
 }
 
 async function printArr(a, b) {
-  let res = await lott(a, b);
+  if(b - 1 >= 0) {
+    let res = await lott(a, b);  
+  } else {
+    let res = await lott(a, 0);
+  }
+  
   let temp = JSON.stringify(arr);
   temp = temp.slice(1, temp.length - 1);
   temp = temp.replaceAll("},","},\n");
   console.log(",\n" + temp);
 }
 
-printArr(2, 1);
+printArr(1);

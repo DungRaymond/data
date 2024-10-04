@@ -8,7 +8,7 @@ function waitUI() {
 }
 
 
-async function lott655(a, b) {
+async function lott(a, b) {
   let chonkyquay = document.getElementsByTagName('select')[1];
   for(let i = a; i > b; i--) {
     // let doso = document.getElementsByClassName('choi_ngay')[11];
@@ -50,11 +50,15 @@ async function lott655(a, b) {
 
 
 async function printArr(a, b) {
-  let res = await lott655(a, b);
+  if(b - 1 >= 0) {
+    let res = await lott(a, b);  
+  } else {
+    let res = await lott(a, 0);
+  }
   let temp = JSON.stringify(arr55)
   temp = temp.slice(1, temp.length - 1);
   temp = temp.replaceAll("},","},\n");
   console.log(",\n" + temp);
 }
 
-printArr(2, 1);
+printArr(1);
