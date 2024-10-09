@@ -671,7 +671,7 @@ export async function getServerSideProps(context) {
         },
         y: {
           stacked: true,
-          display: true,
+          display: false,
         },
         min: 0,
         max: 400,
