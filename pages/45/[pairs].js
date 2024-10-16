@@ -8,7 +8,7 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
-import { Button, Grid, useMediaQuery } from "@mui/material";
+import { Button, Grid2, useMediaQuery } from "@mui/material";
 
 `use client`;
 
@@ -154,8 +154,8 @@ export function Page({ aData }) {
       <Head>
         <title>Mega</title>
       </Head>
-      <Grid container spacing={1} justifyContent="space-between">
-        <Grid item lg={1} sm={1}>
+      <Grid2 container spacing={1} justifyContent="space-between">
+        <Grid2 item lg={1} sm={1}>
           <button
             type="button"
             className="pure-material-button-contained"
@@ -165,9 +165,9 @@ export function Page({ aData }) {
           >
             /
           </button>
-        </Grid>
+        </Grid2>
 
-        <Grid item sm={5}>
+        <Grid2 item sm={5}>
           <div className="arrowInput">
             <button
               type="button"
@@ -251,9 +251,9 @@ export function Page({ aData }) {
               Last
             </button>
           </div>
-        </Grid>
+        </Grid2>
 
-        <Grid item sm={3}>
+        <Grid2 item sm={3}>
           <div className="numberInput">
             <input
               className="textInput"
@@ -286,12 +286,12 @@ export function Page({ aData }) {
               }}
             />
           </div>
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
       <br />
 
-      <Grid container item justifyContent="space-evenly">
-        <Grid item sm={6}>
+      <Grid2 container item justifyContent="space-evenly">
+        <Grid2 item sm={6}>
           <div id="latest_result">
             {aData.next.value.map((each) => {
               return (
@@ -301,16 +301,16 @@ export function Page({ aData }) {
               );
             })}
           </div>
-        </Grid>
-        <Grid item sm={2}>
+        </Grid2>
+        <Grid2 item sm={2}>
           <span className="bongterm">{queryParam[2] - 0}</span>
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
       <br />
 
-      <Grid container sx={{ height: "50vh", width: "1680px" }}>
+      <Grid2 container sx={{ height: "50vh", width: "1680px" }}>
         <Bar options={aData.options} data={aData.data} />
-      </Grid>
+      </Grid2>
 
       <hr style={{ padding: "1px 0" }} />
 
@@ -333,8 +333,8 @@ export function Page({ aData }) {
       ].map((each, i) => {
         return (
           <>
-            <Grid container spacing={1} key={"pick" + i}>
-              <Grid item xs={1}>
+            <Grid2 container spacing={1} key={"pick" + i}>
+              <Grid2 item xs={1}>
                 <input
                   className="textInput"
                   type="text"
@@ -346,14 +346,14 @@ export function Page({ aData }) {
                     }
                   }}
                 />
-              </Grid>
+              </Grid2>
 
-              <Grid item container sm={12}>
+              <Grid2 item container sm={12}>
                 {
                   showCurrent ? (each[1].map((each, i) => {
                     return (
                       <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"}
+                        <Grid2 item xs={1} sm={0.5} textAlign={"center"}
                         >
                           <p className="pairShow" key={i}>
                             {each.number}
@@ -362,13 +362,13 @@ export function Page({ aData }) {
                               {each.count}
                             </span>
                           </p>
-                        </Grid>
+                        </Grid2>
                       </>
                     );
                   })) : (each[3].map((each, i) => {
                     return (
                       <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"}>
+                        <Grid2 item xs={1} sm={0.5} textAlign={"center"}>
                           <p className="pairShow2" key={i}>
                             {each[0]}
                             <span className="pairCount2">
@@ -376,14 +376,14 @@ export function Page({ aData }) {
                               {each[1]}
                             </span>
                           </p>
-                        </Grid>
+                        </Grid2>
                       </>
                     );
                   }))
                   
                 }
-              </Grid>
-            </Grid>
+              </Grid2>
+            </Grid2>
             <hr />
           </>
         );
@@ -455,10 +455,10 @@ export function Page({ aData }) {
       <br />
       <hr />
 
-      <Grid item container sm={12} lg={11}>
+      <Grid2 item container sm={12} lg={11}>
         {last40.map((each) => {
           return (
-            <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
+            <Grid2 item lg={4} xs={4} sm={4} borderRight="2px solid black">
               <>
                 <p>
                   <span className="bongterm">{each.term}</span>
@@ -504,13 +504,13 @@ export function Page({ aData }) {
                   })}
                 </p>
               </>
-            </Grid>
+            </Grid2>
           );
         })}
-      </Grid>
+      </Grid2>
 
-      <Grid item container>
-        <Grid item sm={3}>
+      <Grid2 item container>
+        <Grid2 item sm={3}>
           <input
             className="textInput"
             type="text"
@@ -519,12 +519,12 @@ export function Page({ aData }) {
               findByTerm(event);
             }}
           />
-        </Grid>
+        </Grid2>
 
-        <Grid item container sm={12} lg={12}>
+        <Grid2 item container sm={12} lg={12}>
           {termplus6.map((each) => {
             return (
-              <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
+              <Grid2 item lg={4} xs={4} sm={4} borderRight="2px solid black">
                 <>
                   <p>
                     <span className="bongterm2">{each.term}</span>
@@ -550,18 +550,18 @@ export function Page({ aData }) {
                     })}
                   </p>
                 </>
-              </Grid>
+              </Grid2>
             );
           })}
-        </Grid>
+        </Grid2>
 
         {/* SECTION */}
         {/* //bar2 */}
-      </Grid>
+      </Grid2>
       {/*
-        <Grid container sx={{ height: "46vh", width: "1680px" }}>
+        <Grid2 container sx={{ height: "46vh", width: "1680px" }}>
         <Bar options={aData.options} data={aData.data} />
-        </Grid>
+        </Grid2>
       */}
 
 
