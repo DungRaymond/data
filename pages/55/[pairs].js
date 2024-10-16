@@ -7,8 +7,8 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { Button } from "@mui/material";
-import Grid from "@mui/material/Grid2"
+import { Button, Grid } from "@mui/material";
+// import Grid from "@mui/material/Grid2"
 import { Bar } from "react-chartjs-2";
 
 ChartJS.register(

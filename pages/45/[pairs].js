@@ -8,8 +8,8 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
-import { Button, useMediaQuery } from "@mui/material";
-import Grid from "@mui/material/Grid2"
+import { Button, useMediaQuery, Grid } from "@mui/material";
+// import Grid from "@mui/material/Grid2"
 
 `use client`;
 
@@ -354,7 +354,7 @@ export function Page({ aData }) {
                   showCurrent ? (each[1].map((each, i) => {
                     return (
                       <>
-                        <Grid item xs={1} sm={1} textAlign={"center"}
+                        <Grid item xs={1} sm={0.66} textAlign={"center"}
                         >
                           <p className="pairShow" key={i}>
                             {each.number}
@@ -369,7 +369,7 @@ export function Page({ aData }) {
                   })) : (each[3].map((each, i) => {
                     return (
                       <>
-                        <Grid item xs={1} sm={1} textAlign={"center"}>
+                        <Grid item xs={1} sm={0.66} textAlign={"center"}>
                           <p className="pairShow2" key={i}>
                             {each[0]}
                             <span className="pairCount2">
