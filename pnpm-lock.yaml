@@ -9,37 +9,37 @@ importers:
   .:
     dependencies:
       '@emotion/react':
-        specifier: ^11.10.6
+        specifier: ^11.13.3
         version: 11.13.3(@types/react@18.3.11)(react@18.3.1)
       '@emotion/styled':
-        specifier: ^11.10.6
+        specifier: ^11.13.0
         version: 11.13.0(@emotion/react@11.13.3(@types/react@18.3.11)(react@18.3.1))(@types/react@18.3.11)(react@18.3.1)
       '@mui/material':
-        specifier: ^5.11.14
+        specifier: ^5.16.7
         version: 5.16.7(@emotion/react@11.13.3(@types/react@18.3.11)(react@18.3.1))(@emotion/styled@11.13.0(@emotion/react@11.13.3(@types/react@18.3.11)(react@18.3.1))(@types/react@18.3.11)(react@18.3.1))(@types/react@18.3.11)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@visx/visx':
-        specifier: ^3.3.0
+        specifier: ^3.11.0
         version: 3.11.0(@react-spring/web@9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       axios:
-        specifier: ^1.4.0
+        specifier: ^1.7.7
         version: 1.7.7
       chart.js:
         specifier: 4.2.1
         version: 4.2.1
       next:
-        specifier: ^13.1.1
+        specifier: ^13.5.7
         version: 13.5.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
-        specifier: ^18.2.0
+        specifier: ^18.3.1
         version: 18.3.1
       react-chartjs-2:
         specifier: ^5.2.0
         version: 5.2.0(chart.js@4.2.1)(react@18.3.1)
       react-dom:
-        specifier: ^18.2.0
+        specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
       swr:
-        specifier: ^2.0.3
+        specifier: ^2.2.5
         version: 2.2.5(react@18.3.1)
     devDependencies:
       '@types/node':
