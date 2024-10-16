@@ -77,7 +77,7 @@ export function Page({ aData }) {
         return b.count - a.count;
       });
 
-      setState(sorted.slice(0, 24));
+      setState(sorted.slice(0, 18));
     }
   };
 
@@ -109,7 +109,7 @@ export function Page({ aData }) {
         return item[0] - pivot != 0;
       });
 
-      setState(sliced.slice(0, 24));
+      setState(sliced.slice(0, 18));
     }
   };
 
