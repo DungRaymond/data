@@ -13,11 +13,11 @@
   "dependencies": {
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
-    "@mui/material": "^5.16.7",
+    "@mui/material": "^6.1.4",
     "@visx/visx": "^3.11.0",
     "axios": "^1.7.7",
     "chart.js": "4.2.1",
-    "next": "^13.5.7",
+    "next": "^14.2.15",
     "react": "^18.3.1",
     "react-chartjs-2": "^5.2.0",
     "react-dom": "^18.3.1",
