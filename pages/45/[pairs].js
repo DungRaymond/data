@@ -8,14 +8,8 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
-import { Button, useMediaQuery, Grid } from "@mui/material";
 // import Grid from "@mui/material/Grid2"
-
-`use client`;
-
-import { useState } from "react";
-import Head from "next/head";
-import isInclude from "../../modules/combination.js";
+import { Button, useMediaQuery, Grid } from "@mui/material";
 
 ChartJS.register(
   CategoryScale,
@@ -26,15 +20,25 @@ ChartJS.register(
   Legend,
 );
 
-import useSWR from "swr";
+import { useState } from "react";
+// import useSWR from "swr";
 import { useRouter } from "next/router";
+import Head from "next/head";
+
+import isInclude from "../../modules/combination.js";
 
 // PAGE COMPONENT
 
-ChartJS.defaults.font.weight = "700";
 ChartJS.defaults.font.size = 17;
+ChartJS.defaults.font.weight = "700";
 
 export function Page({ aData }) {
+  const plainArr = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+    41, 42, 43, 44, 45,
+  ];
+
   const [pick1, setPick1] = useState([]);
   const [pick2, setPick2] = useState([]);
   const [pick3, setPick3] = useState([]);
@@ -44,7 +48,6 @@ export function Page({ aData }) {
   const [showCurrent, setShowCurrent] = useState(false)
   const [last40, setLast40] = useState([]);
   const [termplus6, setTermplus6] = useState([]);
-  // const [data, setData] = useState([])
   const [next1, setNext1] = useState([]);
   const [next2, setNext2] = useState([]);
   const [next3, setNext3] = useState([]);
@@ -52,29 +55,14 @@ export function Page({ aData }) {
   const [next5, setNext5] = useState([]);
   const [next6, setNext6] = useState([]);
 
-  const plainArr = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-    41, 42, 43, 44, 45,
-  ];
-
   const router = useRouter();
   const queryParam = router.query.pairs.split("-");
-  // console.log(aData.data.datasets);
-
-  const matches = useMediaQuery("(max-width: 896px)", { defaultMatches: true });
 
   const checkHandler = () => {
     setShowCurrent(!showCurrent)
   }
 
-  const setTerm = () => {
-    const param1 = document.getElementById("first").value || queryParam[0];
-    const param2 = document.getElementById("second").value || queryParam[1];
-    const param3 = document.getElementById("third").value || queryParam[2];
-    router.push("/45/" + param1 + "-" + param2 + "-" + param3);
-  };
-
+  
   const findMost20 = (pick, setState) => {
     const pivot = document.getElementById(pick).value;
     if (!pivot) {
@@ -88,11 +76,11 @@ export function Page({ aData }) {
       let sorted = sliced.sort((a, b) => {
         return b.count - a.count;
       });
-
+      
       setState(sorted.slice(0, 18));
     }
   };
-
+  
   const findAllNext = (pickId, setState) => {
     const pivot = document.getElementById(pickId).value;
     let arr = aData.getResult;
@@ -108,8 +96,8 @@ export function Page({ aData }) {
       let items = {};
       /**
        * counter of numbers repeat
-       **/
-      temp.forEach(function (x) {
+      **/
+     temp.forEach(function (x) {
         items[x] = (items[x] || 0) + 1;
       });
 
@@ -120,7 +108,7 @@ export function Page({ aData }) {
       let sliced = sorted.filter((item) => {
         return item[0] - pivot != 0;
       });
-
+      
       setState(sliced.slice(0, 18));
     }
   };
@@ -136,7 +124,14 @@ export function Page({ aData }) {
       });
     }
   };
-
+  
+  const setTerm = () => {
+    const param1 = document.getElementById("first").value || queryParam[0];
+    const param2 = document.getElementById("second").value || queryParam[1];
+    const param3 = document.getElementById("third").value || queryParam[2];
+    router.push("/45/" + param1 + "-" + param2 + "-" + param3);
+  };
+  
   const findLast40 = (event, box) => {
     if (event.key === "Enter") {
       const count = document.getElementById("last40Input").value;

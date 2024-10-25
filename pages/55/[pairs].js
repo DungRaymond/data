@@ -139,6 +139,8 @@ export function Page({ aData }) {
     }
   };
 
+   //SECTION - VIEW CONTENT START HERE
+
   return (
     <>
       <Head>
