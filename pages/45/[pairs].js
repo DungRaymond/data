@@ -315,7 +315,7 @@ export function Page({ aData }) {
       {/* //SECTION single number review */}
 
       <input type="checkbox" name="sc_check" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
-      <label for="sc_check">
+      <label htmlFor="sc_check">
         Show compatible number pairs  
       </label>
 
@@ -335,6 +335,7 @@ export function Page({ aData }) {
                   className="textInput"
                   type="text"
                   id={each[0]}
+                  key={"inputKey" + each[0]}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       findMost20(each[0], each[2]);
