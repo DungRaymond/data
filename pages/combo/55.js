@@ -124,7 +124,7 @@ export default function Page({aData}) {
       <Grid item xs={8} sm={5} lg={4}>
         {[1,2,3,4,5].map((each) => {
             return (
-              <input className='textInput' type='text' id={"has" + each} onKeyDown={event => {
+              <input className='textInput' type='text' key={"search" + each} id={"has" + each} onKeyDown={event => {
                 findByCombo(event)
               }} />
             )
