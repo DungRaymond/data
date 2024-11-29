@@ -53,7 +53,11 @@ async function printArr(a, b) {
   if(b - 1 >= 0) {
     let res = await lott(a, b);  
   } else {
-    let res = await lott(a, 0);
+    if(a == 1) {
+      let res = await lott(a, 0);  
+    } else if(a == 2) {
+      let res = await lott(a, 1);
+    }
   }
   let temp = JSON.stringify(arr55)
   temp = temp.slice(1, temp.length - 1);
