@@ -14,12 +14,12 @@
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@mui/material": "^5.16.7",
-    "next": "^13",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
     "axios": "^1.7.7",
     "chart.js": "4.2.1",
+    "next": "12",
+    "react": "17",
     "react-chartjs-2": "^5.2.0",
+    "react-dom": "17",
     "swr": "^2.2.5"
   },
   "devDependencies": {
