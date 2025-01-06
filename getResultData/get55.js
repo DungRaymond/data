@@ -50,7 +50,7 @@ async function lott(a, b) {
 
 
 async function printArr(a, b) {
-  if(b - 1 >= 0) {
+  if(b !== undefined) {
     let res = await lott(a, b);  
   } else {
     if(a == 1) {
