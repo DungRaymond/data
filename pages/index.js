@@ -1,20 +1,22 @@
 import { useRouter } from 'next/router'
 import {Button, Link} from '@mui/material'
+import axios from 'axios';
 
-export function HomePage() {
+
+export function HomePage({gameCount}) {
   const router = useRouter();
 
   return(
   <>
     <div className="btn-bar">
       <Button>
-        <Link href='/45/0-1120-1160'>Mega</Link>
+        <Link href={gameCount.megaParam}>Mega</Link>
       </Button>
       <Button>
-        <Link href='/55/0-1000-1050'>Power</Link>
+        <Link href={gameCount.powerParam}>Power</Link>
       </Button>
       <Button>
-        <Link href='/56/0-1000-1050'>Power 6</Link>
+        <Link href={gameCount.power6Param}>Power 6</Link>
       </Button>
     </div>
     <div className="btn-bar">
@@ -90,6 +92,26 @@ export function HomePage() {
 }
 
 
+export async function getServerSideProps(context) {
+  let gameCount = { 
+      megaParam: "",
+      powerParam: "",
+      power6Param: ""
+    };
+  try {
+    const res = await axios.get(process.env.basepath + "/api/gameCount");
+    gameCount.megaParam = "/45/0-" + (res.data.mega - 27) + "-" + res.data.mega
+    gameCount.powerParam = "/55/0-" + (res.data.power - 36) + "-" + res.data.power
+    gameCount.power6Param = "/56/0-" + (res.data.power - 36) + "-" + res.data.power
+  } catch (error) {
+    console.error(error);
+  }
+  return {
+    props: { gameCount }
+  };
+  
+}
 
 export default HomePage
+
 
