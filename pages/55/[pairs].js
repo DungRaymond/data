@@ -353,10 +353,10 @@ export function Page({ aData }) {
                         >
                           <p className="pairShow" key={i}>
                             {each.number}
-                            <span className="pairCount">
+                            {/* <span className="pairCount">
                               <br />
                               {each.count}
-                            </span>
+                            </span> */}
                           </p>
                         </Grid>
                       </>
@@ -367,10 +367,10 @@ export function Page({ aData }) {
                         <Grid item xs={1} sm={0.5} textAlign={"center"}>
                           <p className="pairShow2" key={i}>
                             {each[0]}
-                            <span className="pairCount2">
+                            {/* <span className="pairCount2">
                               <br />
                               {each[1]}
-                            </span>
+                            </span> */}
                           </p>
                         </Grid>
                       </>
@@ -697,6 +697,7 @@ export async function getServerSideProps(context) {
           label: "Total",
           data: finalData.data2,
           backgroundColor: "rgb(24, 61, 61, 0.8)",
+          hidden: true
         },
         {
           label: "Last",
