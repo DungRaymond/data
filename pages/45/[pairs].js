@@ -129,7 +129,11 @@ export function Page({ aData }) {
     const param1 = document.getElementById("first").value || queryParam[0];
     const param2 = document.getElementById("second").value || queryParam[1];
     const param3 = document.getElementById("third").value || queryParam[2];
-    router.push("/45/" + param1 + "-" + param2 + "-" + param3);
+    if(param1 != 0) {
+      router.push("/45/" + param1 + "-" + (param1 - 0 + 15) + "-" + (param1 - 0 + 23) );  
+    } else {
+      router.push("/45/" + param1 + "-" + param2 + "-" + param3);
+    }
   };
   
   const findLast40 = (event, box) => {
