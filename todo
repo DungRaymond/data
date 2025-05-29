@@ -6,3 +6,21 @@ làm Bar sắp xếp total theo mốc tuỳ chọn (ví dụ lấy phân bổ t�
 Thay đổi lại cách render data của các bar = các input vì vốn đã load toàn bộ data từ server -> không cần slug link nữa //FIXME
 Làm chức năng sort theo last cùng với total. Nói chung là theo range tùy chọn //FIXME
 Fix cứng vị trí các phần tử số để theo dõi sự biến thiên phổ //ANCHOR
+
+Tìm chu kỳ phân bố đều sự xuất hiện của mỗi số sao cho gần với tỉ lệ xuất hiện trung bình nhất.
+Ví dụ:  400 kỳ tỉ lệ của 19: 0.1575
+        450 kỳ tỉ lệ của 19: 0.1511
+        500 kỳ tỉ lệ của 19: 0.154
+        ...
+        800 kỳ tỉ lệ của 19: 0.1625
+        850: 0.158823
+        900 kỳ tỉ lệ của 19: 0.16
+        950 kỳ tỉ lệ của 19: 0.155789
+        1000 kỳ tỉ lệ của 19: 0.151
+        1100: 0.15181818
+        1200: 0.15083333
+        1300: 0.151538
+        1350: 0.1496296
+        1358: 0.14948
+
+Hướng đi này khá hay thực sự có thể dự đoán được.
