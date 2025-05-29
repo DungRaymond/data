@@ -1,0 +1,62 @@
+import fs from "fs"
+
+// let sData;
+// fs.readFile('./json/data55.json', 'utf8', (err,data) => {
+//     if(err) throw err;
+//     sData = JSON.parse("[" + data + "]")
+// })
+// let length;
+// fs.readFile('./json/dataLength.json', 'utf8', (err,data) => {
+//     length = data;
+// })
+
+// console.log(sData[0]);
+
+let sData = JSON.parse("[" + fs.readFileSync('./json/data55.json') + "]")
+let length = fs.readFileSync('./json/dataLength.json')
+fs.writeFileSync('./json/ratio55.json',"")
+const interval = 50
+
+async function ratio55() {
+    for await (const [index, obj] of sData.entries()) {
+        if((index + 1) % interval === 0) {
+            let mapped = obj.stat.map(each => {
+                return (each/(index + 1))
+            })
+            // let mapped = obj.stat
+            let res =   '{\n' + 
+                        '"term": ' + (index + 1) + ',' +
+                        '"ratio": ' + JSON.stringify(mapped) +
+                        '},\n'
+            fs.appendFileSync('./json/ratio55.json', res)
+            
+        }
+    }
+    // console.log(sData[1].stat)
+}
+
+ratio55();
+
+let dData = JSON.parse("[" + fs.readFileSync('./json/data45.json') + "]")
+// let length = fs.readFileSync('./json/dataLength.json')
+fs.writeFileSync('./json/ratio45.json',"")
+
+async function ratio45() {
+    for await (const [index, obj] of dData.entries()) {
+        if((index + 1) % interval === 0) {
+            let mapped = obj.stat.map(each => {
+                return (each/(index + 1))
+            })
+            // let mapped = obj.stat
+            let res =   '{\n' + 
+                        '"term": ' + (index + 1) + ',' +
+                        '"ratio": ' + JSON.stringify(mapped) +
+                        '},\n'
+            fs.appendFileSync('./json/ratio45.json', res)
+            
+        }
+    }
+    // console.log(sData[1].stat)
+}
+
+ratio45();
