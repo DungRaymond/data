@@ -14,7 +14,7 @@ import fs from "fs"
 
 let sData = JSON.parse("[" + fs.readFileSync('./json/data55.json') + "]")
 let length = fs.readFileSync('./json/dataLength.json')
-fs.writeFileSync('./json/ratio55.json',"")
+fs.writeFileSync('./json/ratio55.json',"[\n")
 const interval = 24
 
 async function ratio55() {
@@ -27,11 +27,12 @@ async function ratio55() {
             let res =   '{\n' + 
                         '"term": ' + (index + 1) + ',' +
                         '"ratio": ' + JSON.stringify(mapped) +
-                        '},\n'
+                        '\n},\n'
             fs.appendFileSync('./json/ratio55.json', res)
             
         }
     }
+    fs.appendFileSync('./json/ratio55.json', "\n]")
     // console.log(sData[1].stat)
 }
 
@@ -39,7 +40,7 @@ ratio55();
 
 let dData = JSON.parse("[" + fs.readFileSync('./json/data45.json') + "]")
 // let length = fs.readFileSync('./json/dataLength.json')
-fs.writeFileSync('./json/ratio45.json',"")
+fs.writeFileSync('./json/ratio45.json',"[\n")
 
 async function ratio45() {
     for await (const [index, obj] of dData.entries()) {
@@ -51,11 +52,12 @@ async function ratio45() {
             let res =   '{\n' + 
                         '"term": ' + (index + 1) + ',' +
                         '"ratio": ' + JSON.stringify(mapped) +
-                        '},\n'
+                        '\n},\n'
             fs.appendFileSync('./json/ratio45.json', res)
             
         }
     }
+    fs.appendFileSync('./json/ratio45.json', "\n]")
     // console.log(sData[1].stat)
 }
 
