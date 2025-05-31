@@ -14,25 +14,30 @@ import fs from "fs"
 
 let sData = JSON.parse("[" + fs.readFileSync('./json/data55.json') + "]")
 let length = fs.readFileSync('./json/dataLength.json')
-fs.writeFileSync('./json/ratio55.json',"[\n")
+// fs.writeFileSync('./json/ratio55.json',"[\n")
 const interval = 24
 
 async function ratio55() {
+    let arr = []
     for await (const [index, obj] of sData.entries()) {
         if((index + 1) % interval === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
-            // let mapped = obj.stat
-            let res =   '{\n' + 
-                        '"term": ' + (index + 1) + ',' +
-                        '"ratio": ' + JSON.stringify(mapped) +
-                        '\n},\n'
-            fs.appendFileSync('./json/ratio55.json', res)
+            arr.push({  term: index + 1,
+                        ratio: mapped
+            })
+            
+            // let res =   '{\n' + 
+            //             '"term": ' + (index + 1) + ',\n' +
+            //             '"ratio": ' + JSON.stringify(mapped) +
+            //             '\n},\n'
             
         }
     }
-    fs.appendFileSync('./json/ratio55.json', "\n]")
+    
+    fs.writeFileSync('./json/ratioUnmapped55.json', JSON.stringify(arr))
+    // fs.appendFileSync('./json/ratio55.json', "\n]")
     // console.log(sData[1].stat)
 }
 
@@ -40,24 +45,29 @@ ratio55();
 
 let dData = JSON.parse("[" + fs.readFileSync('./json/data45.json') + "]")
 // let length = fs.readFileSync('./json/dataLength.json')
-fs.writeFileSync('./json/ratio45.json',"[\n")
+// fs.writeFileSync('./json/ratio45.json',"[\n")
 
 async function ratio45() {
+    let arr = []
     for await (const [index, obj] of dData.entries()) {
         if((index + 1) % 15 === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
+
+            arr.push({  term: index + 1,
+                        ratio: mapped
+            })
             // let mapped = obj.stat
-            let res =   '{\n' + 
-                        '"term": ' + (index + 1) + ',' +
-                        '"ratio": ' + JSON.stringify(mapped) +
-                        '\n},\n'
-            fs.appendFileSync('./json/ratio45.json', res)
+            // let res =   '{\n' + 
+            //             '"term": ' + (index + 1) + ',\n' +
+            //             '"ratio": ' + JSON.stringify(mapped) +
+            //             '\n},\n'
             
         }
     }
-    fs.appendFileSync('./json/ratio45.json', "\n]")
+    fs.writeFileSync('./json/ratioUnmapped45.json', JSON.stringify(arr))
+    // fs.appendFileSync('./json/ratio45.json', "\n]")
     // console.log(sData[1].stat)
 }
 
