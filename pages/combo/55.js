@@ -9,6 +9,8 @@ import { useRouter } from "next/router";
 
 export default function Page({aData}) {
 
+  const router = useRouter();
+
   const [checked, setChecked] = useState([])
   const [pair, setPair] = useState([])
   const [pick1, setPick1] = useState([])

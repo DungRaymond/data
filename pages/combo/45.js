@@ -11,7 +11,7 @@ export default function Page({aData}) {
 
   const [checked, setChecked] = useState([])
   const [pair, setPair] = useState([])
-
+  const router = useRouter();
 
   const findByCombo = (event) => {
     if(event.key === 'Enter') {
