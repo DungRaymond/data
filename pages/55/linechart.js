@@ -1,27 +1,32 @@
 import LineChartWithTrend from "../../modules/RatioDotsLineChart.js";
 import axios from "axios";
 
-function Page(parsedData) {
+function Page({parsedData}) {
 
     return( <>
-        <LineChartWithTrend />
+        <LineChartWithTrend parsedData={parsedData.data}/>
     </>)
 }
 
 export default Page;
 
 export async function getServerSideProps(context) {
+    let parsedData = {
+        data: []
+    };
     try {
     const response = await axios.get(process.env.basepath + `/api/ratio55`); // get analyzed from result
     let ratioDatas = JSON.parse(response.data);
-    let parsedData = ratioDatas[1].ratios.map(each => {
+    parsedData.data = ratioDatas[1].ratios.map(each => {
         return {x: each.term, y: each.ratio}
+        
     })
+    console.log(parsedData);
 
+    } catch (error) {
+        console.error(error);
+    }
     return{
         props: {parsedData}
     }
-  } catch (error) {
-    console.error(error);
-  }
 }

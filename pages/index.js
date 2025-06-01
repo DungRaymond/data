@@ -13,7 +13,13 @@ export function HomePage({gameCount}) {
         <Link href={gameCount.megaParam}>Mega</Link>
       </Button>
       <Button>
+        <Link href={gameCount.megaline}>Line</Link>
+      </Button>
+      <Button>
         <Link href={gameCount.powerParam}>Power</Link>
+      </Button>
+      <Button>
+        <Link href={gameCount.powerline}>Power</Link>
       </Button>
       <Button>
         <Link href={gameCount.power6Param}>Power 6</Link>
@@ -96,7 +102,9 @@ export async function getServerSideProps(context) {
   let gameCount = { 
       megaParam: "",
       powerParam: "",
-      power6Param: ""
+      power6Param: "",
+      megaline: "/45/linechart",
+      powerline: "/55/linechart"
     };
   try {
     const res = await axios.get(process.env.basepath + "/api/gameCount");

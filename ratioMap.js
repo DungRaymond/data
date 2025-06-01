@@ -50,7 +50,7 @@ let dData = JSON.parse("[" + fs.readFileSync('./json/data45.json') + "]")
 async function ratio45() {
     let arr = []
     for await (const [index, obj] of dData.entries()) {
-        if((index + 1) % 15 === 0) {
+        if((index + 1) % 12 === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
