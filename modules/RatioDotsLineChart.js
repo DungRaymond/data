@@ -39,13 +39,30 @@ function LineChartWithTrend({parsedData}) {
   // ];
   const realData = parsedData;
 
-  // Calculate linear regression for trend line
+  // ANCHOR: Calculate linear regression for trend line v1
+  // const calculateLinearRegression = (data) => {
+  //   const n = data.length;
+  //   const sumX = data.reduce((sum, point) => sum + point.x, 0);
+  //   const sumY = data.reduce((sum, point) => sum + point.y, 0);
+  //   const sumXY = data.reduce((sum, point) => sum + point.x * point.y, 0);
+  //   const sumXX = data.reduce((sum, point) => sum + point.x * point.x, 0);
+
+  //   const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+  //   const intercept = (sumY - slope * sumX) / n;
+
+  //   return { slope, intercept };
+  // };
+
+  // ANCHOR: Calculate linear regression excluding first 20 data points
   const calculateLinearRegression = (data) => {
-    const n = data.length;
-    const sumX = data.reduce((sum, point) => sum + point.x, 0);
-    const sumY = data.reduce((sum, point) => sum + point.y, 0);
-    const sumXY = data.reduce((sum, point) => sum + point.x * point.y, 0);
-    const sumXX = data.reduce((sum, point) => sum + point.x * point.x, 0);
+    // Filter out first 20 data points
+    const filteredData = data.filter(point => point.x > 580);
+    
+    const n = filteredData.length;
+    const sumX = filteredData.reduce((sum, point) => sum + point.x, 0);
+    const sumY = filteredData.reduce((sum, point) => sum + point.y, 0);
+    const sumXY = filteredData.reduce((sum, point) => sum + point.x * point.y, 0);
+    const sumXX = filteredData.reduce((sum, point) => sum + point.x * point.x, 0);
 
     const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
     const intercept = (sumY - slope * sumX) / n;

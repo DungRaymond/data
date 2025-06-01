@@ -1,10 +1,140 @@
+import { Button, Grid } from "@mui/material";
 import LineChartWithTrend from "../../modules/RatioDotsLineChart.js";
 import axios from "axios";
+import { useState } from "react";
 
 function Page({parsedData}) {
+  const [numberInput1, setNumberInput1] = useState(23)
+  const [lineData1, setLineData1] = useState(parsedData.parsed[numberInput1])
+  const [numberInput2, setNumberInput2] = useState(18)
+  const [lineData2, setLineData2] = useState(parsedData.parsed[numberInput2])
+  const [numberInput3, setNumberInput3] = useState(43)
+  const [lineData3, setLineData3] = useState(parsedData.parsed[numberInput3])
+  const [numberInput4, setNumberInput4] = useState(3)
+  const [lineData4, setLineData4] = useState(parsedData.parsed[numberInput4])
+  const [numberInput5, setNumberInput5] = useState(28)
+  const [lineData5, setLineData5] = useState(parsedData.parsed[numberInput5])
+  const [numberInput6, setNumberInput6] = useState(30)
+  const [lineData6, setLineData6] = useState(parsedData.parsed[numberInput6])
 
-    return( <>
-        <LineChartWithTrend parsedData={parsedData.data}/>
+  const setTrendingLineNumber1 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput1').value;
+      if(par < 56 && par > 0) {
+        setNumberInput1(par - 1)
+        setLineData1(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber2 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput2').value;
+      if(par < 56 && par > 0) {
+        setNumberInput2(par - 1)
+        setLineData2(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber3 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput3').value;
+      if(par < 56 && par > 0) {
+        setNumberInput3(par - 1)
+        setLineData3(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber4 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput4').value;
+      if(par < 56 && par > 0) {
+        setNumberInput4(par - 1)
+        setLineData4(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber5 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput5').value;
+      if(par < 56 && par > 0) {
+        setNumberInput5(par - 1)
+        setLineData5(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber6 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput6').value;
+      if(par < 56 && par > 0) {
+        setNumberInput6(par - 1)
+        setLineData6(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+    return( 
+    <>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput1'} onKeyDown={event => {
+                setTrendingLineNumber1(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData1}/>
+        <h1>Showing number: {numberInput1 + 1}</h1>
+
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput2'} onKeyDown={event => {
+                setTrendingLineNumber2(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData2}/>
+        <h1>Showing number: {numberInput2 + 1}</h1>
+
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput3'} onKeyDown={event => {
+                setTrendingLineNumber3(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData3}/>
+        <h1>Showing number: {numberInput3 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput4'} onKeyDown={event => {
+                setTrendingLineNumber4(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData4}/>
+        <h1>Showing number: {numberInput4 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput5'} onKeyDown={event => {
+                setTrendingLineNumber5(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData5}/>
+        <h1>Showing number: {numberInput5 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput6'} onKeyDown={event => {
+                setTrendingLineNumber6(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing number: {numberInput6 + 1}</h1>
     </>)
 }
 
@@ -12,16 +142,25 @@ export default Page;
 
 export async function getServerSideProps(context) {
     let parsedData = {
-        data: []
+        unparsed: [],
+        parsed: []
     };
     try {
     const response = await axios.get(process.env.basepath + `/api/ratio55`); // get analyzed from result
     let ratioDatas = JSON.parse(response.data);
-    parsedData.data = ratioDatas[1].ratios.map(each => {
-        return {x: each.term, y: each.ratio}
+    for( let [index, each] of ratioDatas.entries()) {
+      let arr = each.ratios.map(ea => {
+        return {x: ea.term, y: ea.ratio}
+      })
+      parsedData.parsed.push(arr);
+    }
+    // parsedData.parsed = ratioDatas[43].ratios.map(each => {
+    //     return {x: each.term, y: each.ratio}
         
-    })
-    console.log(parsedData);
+    // })
+    console.log(parsedData.parsed);
+    
+    parsedData.unparsed = ratioDatas
 
     } catch (error) {
         console.error(error);

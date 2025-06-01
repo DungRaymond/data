@@ -10,7 +10,7 @@ let toParse = ratioDatas[1].ratios
 let parsed = toParse.map(each => {
     return {x: each.term, y: each.ratio}
 })
-console.log(parsed);
+// console.log(parsed);
 
 
 fs.writeFileSync('./temp', JSON.stringify(parsed))
