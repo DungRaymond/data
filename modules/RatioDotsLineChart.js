@@ -144,7 +144,7 @@ function LineChartWithTrend({parsedData}) {
         callbacks: {
           label: function(context) {
             const label = context.dataset.label || '';
-            const value = context.parsed.y.toFixed(2);
+            const value = context.parsed.y.toFixed(4);
             return `${label}: ${value}`;
           }
         }
