@@ -13,13 +13,13 @@ export function HomePage({gameCount}) {
         <Link href={gameCount.megaParam}>Mega</Link>
       </Button>
       <Button>
-        <Link href={gameCount.megaline}>Line</Link>
+        <Link href={gameCount.megaline}>Mega Line</Link>
       </Button>
       <Button>
         <Link href={gameCount.powerParam}>Power</Link>
       </Button>
       <Button>
-        <Link href={gameCount.powerline}>Power</Link>
+        <Link href={gameCount.powerline}>Power Line</Link>
       </Button>
       <Button>
         <Link href={gameCount.power6Param}>Power 6</Link>

@@ -116,10 +116,11 @@ export function Page({ aData }) {
   const findByTerm = (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      const count = document.getElementById("term").value;
+      const count1 = document.getElementById("startTerm").value;
+      const count2 = document.getElementById("endTerm").value;
       axios.get(aData.basepath + "/api/getResult45").then((res) => {
         let arr = JSON.parse(res.data);
-        let slicedArr = arr.slice(count - 4, count - 0 + 2);
+        let slicedArr = arr.slice(count1 - 1, count2 - 0);
         setTermplus6(slicedArr);
       });
     }
@@ -515,7 +516,15 @@ export function Page({ aData }) {
           <input
             className="textInput"
             type="text"
-            id={"term"}
+            id={"startTerm"}
+            onKeyDown={(event) => {
+              findByTerm(event);
+            }}
+          />
+          <input
+            className="textInput"
+            type="text"
+            id={"endTerm"}
             onKeyDown={(event) => {
               findByTerm(event);
             }}

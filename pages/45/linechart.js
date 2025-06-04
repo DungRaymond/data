@@ -16,6 +16,18 @@ function Page({parsedData}) {
   const [lineData5, setLineData5] = useState(parsedData.parsed[numberInput5])
   const [numberInput6, setNumberInput6] = useState(30)
   const [lineData6, setLineData6] = useState(parsedData.parsed[numberInput6])
+  const [numberInput7, setNumberInput7] = useState(30)
+  const [lineData7, setLineData7] = useState(parsedData.parsed[numberInput7])
+  const [numberInput8, setNumberInput8] = useState(30)
+  const [lineData8, setLineData8] = useState(parsedData.parsed[numberInput8])
+  const [numberInput9, setNumberInput9] = useState(30)
+  const [lineData9, setLineData9] = useState(parsedData.parsed[numberInput9])
+  const [numberInput10, setNumberInput10] = useState(30)
+  const [lineData10, setLineData10] = useState(parsedData.parsed[numberInput10])
+  const [numberInput11, setNumberInput11] = useState(30)
+  const [lineData11, setLineData11] = useState(parsedData.parsed[numberInput11])
+  const [numberInput12, setNumberInput12] = useState(30)
+  const [lineData12, setLineData12] = useState(parsedData.parsed[numberInput12])
 
   const setTrendingLineNumber1 = (event) => {
     if(event.key === 'Enter') {
@@ -87,7 +99,7 @@ function Page({parsedData}) {
           
         </Grid>
         <LineChartWithTrend parsedData={lineData1}/>
-        <h1>Showing number: {numberInput1 + 1}</h1>
+        <h1>Showing 1: {numberInput1 + 1}</h1>
 
         <Grid>
           
@@ -97,7 +109,7 @@ function Page({parsedData}) {
           
         </Grid>
         <LineChartWithTrend parsedData={lineData2}/>
-        <h1>Showing number: {numberInput2 + 1}</h1>
+        <h1>Showing 2: {numberInput2 + 1}</h1>
 
         <Grid>
           
@@ -107,7 +119,7 @@ function Page({parsedData}) {
           
         </Grid>
         <LineChartWithTrend parsedData={lineData3}/>
-        <h1>Showing number: {numberInput3 + 1}</h1>
+        <h1>Showing 3: {numberInput3 + 1}</h1>
         <Grid>
           
             <input className='textInput' type='text' id={'numberInput4'} onKeyDown={event => {
@@ -116,7 +128,7 @@ function Page({parsedData}) {
           
         </Grid>
         <LineChartWithTrend parsedData={lineData4}/>
-        <h1>Showing number: {numberInput4 + 1}</h1>
+        <h1>Showing 4: {numberInput4 + 1}</h1>
         <Grid>
           
             <input className='textInput' type='text' id={'numberInput5'} onKeyDown={event => {
@@ -125,7 +137,7 @@ function Page({parsedData}) {
           
         </Grid>
         <LineChartWithTrend parsedData={lineData5}/>
-        <h1>Showing number: {numberInput5 + 1}</h1>
+        <h1>Showing 5: {numberInput5 + 1}</h1>
         <Grid>
           
             <input className='textInput' type='text' id={'numberInput6'} onKeyDown={event => {
@@ -134,7 +146,62 @@ function Page({parsedData}) {
           
         </Grid>
         <LineChartWithTrend parsedData={lineData6}/>
-        <h1>Showing number: {numberInput6 + 1}</h1>
+        <h1>Showing 6: {numberInput6 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput7'} onKeyDown={event => {
+                setTrendingLineNumber7(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing 7: {numberInput7 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput8'} onKeyDown={event => {
+                setTrendingLineNumber8(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing 8: {numberInput8 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput9'} onKeyDown={event => {
+                setTrendingLineNumber9(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing 9: {numberInput9 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput10'} onKeyDown={event => {
+                setTrendingLineNumber10(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing 10: {numberInput10 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput11'} onKeyDown={event => {
+                setTrendingLineNumber11(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing 11: {numberInput11 + 1}</h1>
+        <Grid>
+          
+            <input className='textInput' type='text' id={'numberInput12'} onKeyDown={event => {
+                setTrendingLineNumber12(event)
+              }} />
+          
+        </Grid>
+        <LineChartWithTrend parsedData={lineData6}/>
+        <h1>Showing 12: {numberInput12 + 1}</h1>
+
     </>)
 }
 
