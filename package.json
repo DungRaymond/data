@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "raw": "node a45.js && node a55.js && node a56.js && node c45.js && node c55.js && node c56.js && node d45.js && node d55.js && node d56.js",
-    "ratio": "node dataToRatioByTerm.js && node toRatioByNumber.js && node toLineChartDataScheme.js",
+    "ratio": "node dataToRatioByTerm.js && node toRatioByNumber.js",
     "dtr": "node dataToRatioByTerm.js && node toRatioByNumber.js"
   },
   "dependencies": {

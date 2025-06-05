@@ -89,6 +89,66 @@ function Page({parsedData}) {
 
     }
   }
+  const setTrendingLineNumber7 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput7').value;
+      if(par < 56 && par > 0) {
+        setNumberInput7(par - 1)
+        setLineData7(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber8 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput8').value;
+      if(par < 56 && par > 0) {
+        setNumberInput8(par - 1)
+        setLineData8(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber9 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput9').value;
+      if(par < 56 && par > 0) {
+        setNumberInput9(par - 1)
+        setLineData9(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber10 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput10').value;
+      if(par < 56 && par > 0) {
+        setNumberInput10(par - 1)
+        setLineData10(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber11 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput11').value;
+      if(par < 56 && par > 0) {
+        setNumberInput11(par - 1)
+        setLineData11(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
+  const setTrendingLineNumber12 = (event) => {
+    if(event.key === 'Enter') {
+      const par = document.getElementById('numberInput12').value;
+      if(par < 56 && par > 0) {
+        setNumberInput12(par - 1)
+        setLineData12(parsedData.parsed[par - 1])
+      }
+
+    }
+  }
     return( 
     <>
         <Grid>

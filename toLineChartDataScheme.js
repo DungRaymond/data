@@ -1,6 +1,7 @@
 import fs from 'fs'
 
-let a = fs.readFileSync('./json/ratio55.json')
+let a = fs.readFileSync('./json/ratio45.json')
+let b = fs.readFileSync('./json/ratio55.json')
 
 
 let ratioDatas = JSON.parse(a);
