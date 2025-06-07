@@ -17,7 +17,7 @@ let fData = JSON.parse("[" + fs.readFileSync('./json/data56.json') + "]")
 let length = fs.readFileSync('./json/dataLength.json')
 // fs.writeFileSync('./json/ratio55.json',"[\n")
 const interval55 = 24
-const interval45 = 12
+const interval45 = 15
 const interval57 = 20
 
 
