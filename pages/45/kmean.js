@@ -30,7 +30,7 @@ export async function getServerSideProps() {
   let error = null;
   
   try {
-    const response = await axios.get(process.env.basepath + `/api/apikmeans`);
+    const response = await axios.get(process.env.basepath + `/api/apikmeans45`);
     let sumData = JSON.parse(response.data);
     
     if (!Array.isArray(sumData)) {
