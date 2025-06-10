@@ -45,6 +45,7 @@ export function Page({ aData }) {
   const [pick4, setPick4] = useState([]);
   const [pick5, setPick5] = useState([]);
   const [pick6, setPick6] = useState([]);
+  const [pick7, setPick7] = useState([]);
   const [showCurrent, setShowCurrent] = useState(false)
   const [termplus6, setTermplus6] = useState([]);
   const [last40, setLast40] = useState([]);
@@ -54,6 +55,7 @@ export function Page({ aData }) {
   const [next4, setNext4] = useState([]);
   const [next5, setNext5] = useState([]);
   const [next6, setNext6] = useState([]);
+  const [next7, setNext7] = useState([]);
   const [numberBoxBorder, setBorder] = useState({})
 
   const router = useRouter();
@@ -89,8 +91,8 @@ export function Page({ aData }) {
     } else if (pivot <= 55) {
       let temp = [];
       for (let i = 0; i < arr.length - 1; i++) {
-        if (arr[i].jackpot.includes(pivot < 10 ? "0" + pivot : pivot)) {
-          temp.push(...arr[i + 1].jackpot);
+        if (arr[i].ketqua.includes(pivot < 10 ? "0" + pivot : pivot)) {
+          temp.push(...arr[i + 1].ketqua);
         }
       }
       let items = {};
@@ -327,6 +329,7 @@ export function Page({ aData }) {
         ["pick4", pick4, setPick4, next4, setNext4],
         ["pick5", pick5, setPick5, next5, setNext5],
         ["pick6", pick6, setPick6, next6, setNext6],
+        ["pick7", pick7, setPick7, next7, setNext7],
       ].map((each) => {
         return (
           <>
@@ -458,7 +461,7 @@ export function Page({ aData }) {
                   <span className="bongdate">{each.date}</span>
                 </p>
                 <p>
-                  {each.jackpot.map((bong) => {
+                  {each.ketqua.map((bong) => {
                     const param1 =
                       document.getElementById("last40Indicator").value;
                     const param2 =
@@ -524,7 +527,7 @@ export function Page({ aData }) {
                     <span className="bongdate2">{each.date}</span>
                   </p>
                   <p>
-                    {each.jackpot.map((bong) => {
+                    {each.ketqua.map((bong) => {
                       const param1 =
                         document.getElementById("last40Indicator").value;
                       const param2 =

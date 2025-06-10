@@ -40,11 +40,13 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(918, 1200);
+    let trimmed = sumData.slice(999, 1200);
+    // let trimmed = sumData
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
-    let trimmedAvg = sumAvgData.slice(1000, 1200);
+    let trimmedAvg = sumAvgData.slice(0, 1200);
+    // let trimmedAvg = sumAvgData
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
     });
@@ -94,10 +96,10 @@ export default function ChartPage({ data, avgData, error }) {
         backgroundColor: 'rgba(75,192,192,0.4)',
         tension: 0.3,
       },
-      // Red line at y=199
+      // Red line at y=196
       {
-        label: 'Threshold (220)',
-        data: data.map(() => 199), // Same length as main data, all values = 138
+        label: 'Threshold (196)',
+        data: data.map(() => 196), // Same length as main data, all values = 196
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
@@ -119,10 +121,10 @@ export default function ChartPage({ data, avgData, error }) {
         backgroundColor: 'rgba(75,192,192,0.4)',
         tension: 0.3,
       },
-      // Red line at y=199
+      // Red line at y=196
       {
-        label: 'Threshold (199)',
-        data: avgData.map(() => 199), // Same length as main data, all values = 220
+        label: 'Threshold (196)',
+        data: avgData.map(() => 196), // Same length as main data, all values = 196
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
