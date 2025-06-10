@@ -31,15 +31,22 @@ export async function getServerSideProps() {
   
   try {
     const response = await axios.get(process.env.basepath + `/api/apikmeans45`);
+    const responseAvg = await axios.get(process.env.basepath + `/api/apikmeansSumAvg45`);
     let sumData = JSON.parse(response.data);
+    let sumAvgData = JSON.parse(responseAvg.data);
     
     if (!Array.isArray(sumData)) {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(1199, 1362);
+    let trimmed = sumData.slice(1199, 1363);
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
+    });
+    let trimmedAvg = sumAvgData.slice(0, 1363);
+    // let trimmedAvg = sumAvgData
+    avgData = trimmedAvg.map(each => {
+      return {x: each.term, y: each.sumAvg}
     });
 
   } catch (err) {
@@ -98,6 +105,31 @@ export default function ChartPage({ data, error }) {
       },
     ],
   };
+  const chartAvgData = {
+    labels: avgData.map(point => point.x),
+    datasets: [
+      {
+        label: 'Expectation Series',
+        data: avgData.map(point => point.y),
+        fill: false,
+        borderColor: 'rgba(75,192,192,1)',
+        backgroundColor: 'rgba(75,192,192,0.4)',
+        tension: 0.3,
+      },
+      // Red line at y=196
+      {
+        label: 'Threshold (196)',
+        data: avgData.map(() => 196), // Same length as main data, all values = 196
+        fill: false,
+        borderColor: 'rgba(255, 0, 0, 1)', // Red color
+        backgroundColor: 'rgba(255, 0, 0, 0.1)',
+        borderWidth: 2,
+        borderDash: [5, 5], // Dashed line
+        pointRadius: 0, // No points on the line
+        tension: 0,
+      },
+    ],
+  };
 
   const options = {
     responsive: true,
@@ -129,10 +161,18 @@ export default function ChartPage({ data, error }) {
 
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom>
-        Chart.js Line Chart with Next.js, React 18 & MUI
-      </Typography>
-      <Line data={chartData} options={options} />
-    </Container>
+          <Typography variant="h4" gutterBottom>
+            Line Chart showing Average Of Sum
+          </Typography>
+          <Line data={chartAvgData} options={options} />
+    
+          <hr/>
+          <hr/>
+    
+          <Typography variant="h4" gutterBottom>
+            Line Chart showing Sum Of Each Draw
+          </Typography>
+          <Line data={chartData} options={options} />
+        </Container>
   );
 }

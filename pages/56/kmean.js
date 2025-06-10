@@ -2,6 +2,9 @@ import React from 'react';
 import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 import axios from 'axios'
+import fs from 'fs'
+
+const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
 // Import Chart.js components and register them
 import {
@@ -40,12 +43,12 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(999, 1200);
+    let trimmed = sumData.slice(999, revLength.power);
     // let trimmed = sumData
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
-    let trimmedAvg = sumAvgData.slice(0, 1200);
+    let trimmedAvg = sumAvgData.slice(0, revLength.power);
     // let trimmedAvg = sumAvgData
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
