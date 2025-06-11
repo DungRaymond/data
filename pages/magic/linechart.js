@@ -268,6 +268,8 @@ function Page({parsedData}) {
         </Grid>
         <LineChartWithTrend parsedData={lineData12}/>
 
+        {/* <GaussianSumChart /> */}
+
     </>)
 }
 
