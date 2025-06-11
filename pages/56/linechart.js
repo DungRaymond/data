@@ -291,7 +291,7 @@ export async function getServerSideProps(context) {
     //     return {x: each.term, y: each.ratio}
         
     // })
-    console.log(parsedData.parsed);
+    // console.log(parsedData.parsed);
     
     parsedData.unparsed = ratioDatas
 

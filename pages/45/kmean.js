@@ -2,6 +2,9 @@ import React from 'react';
 import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 import axios from 'axios'
+import fs from 'fs'
+
+const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
 // Import Chart.js components and register them
 import {
@@ -27,6 +30,7 @@ ChartJS.register(
 
 export async function getServerSideProps() {
   let data = [];
+  let avgData = [];
   let error = null;
   
   try {
@@ -39,11 +43,11 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(1199, 1363);
+    let trimmed = sumData.slice(1199, revLength.mega);
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
-    let trimmedAvg = sumAvgData.slice(0, 1363);
+    let trimmedAvg = sumAvgData.slice(0, revLength.mega);
     // let trimmedAvg = sumAvgData
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
@@ -57,12 +61,13 @@ export async function getServerSideProps() {
   return {
     props: {
       data,
+      avgData,
       error
     }
   };
 }
 
-export default function ChartPage({ data, error }) {
+export default function ChartPage({ data, avgData, error }) {
   if (error) {
     return (
       <Container maxWidth="lg" sx={{ mt: 4 }}>
@@ -118,8 +123,8 @@ export default function ChartPage({ data, error }) {
       },
       // Red line at y=196
       {
-        label: 'Threshold (196)',
-        data: avgData.map(() => 196), // Same length as main data, all values = 196
+        label: 'Threshold (138)',
+        data: avgData.map(() => 138), // Same length as main data, all values = 196
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
