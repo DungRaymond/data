@@ -47,7 +47,7 @@ export async function getServerSideProps() {
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
-    let trimmedAvg = sumAvgData.slice(0, revLength.mega);
+    let trimmedAvg = sumAvgData.slice(1290, revLength.mega);
     // let trimmedAvg = sumAvgData
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
