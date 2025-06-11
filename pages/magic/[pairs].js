@@ -552,7 +552,7 @@ export function Page({ aData }) {
                     <span className="bongdate2">{each.date}</span>
                   </p>
                   <p>
-                    {each.ketqua.map((bong) => {
+                    {each.jackpot.map((bong) => {
                       const param1 =
                         document.getElementById("last40Indicator").value;
                       const param2 =
