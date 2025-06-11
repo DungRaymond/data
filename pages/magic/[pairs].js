@@ -119,9 +119,13 @@ export function Page({ aData }) {
   const findByTerm = (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      const count = document.getElementById("term").value;
-      let slicedArr = aData.getResult.slice(count - 4, count - 0 + 2);
-      setTermplus6(slicedArr);
+      const count1 = document.getElementById("startTerm").value;
+      const count2 = document.getElementById("endTerm").value;
+      axios.get(aData.basepath + "/api/getResult45").then((res) => {
+        let arr = JSON.parse(res.data);
+        let slicedArr = arr.slice(count1 - 1, count2 - 0);
+        setTermplus6(slicedArr);
+      });
     }
   };
 
@@ -130,9 +134,9 @@ export function Page({ aData }) {
     const param2 = document.getElementById("second").value || queryParam[1];
     const param3 = document.getElementById("third").value || queryParam[2];
     if(param1 != 0) {
-      router.push("/56/" + param1 + "-" + (param1 - 0 + 21) + "-" + (param1 - 0 + 31) );  
+      router.push("/magic/" + param1 + "-" + (param1 - 0 + 21) + "-" + (param1 - 0 + 31) );  
     } else {
-      router.push("/56/" + param1 + "-" + param2 + "-" + param3);
+      router.push("/magic/" + param1 + "-" + param2 + "-" + param3);
     }
   };
 
@@ -172,7 +176,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/56/" +
+                  "/magic/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 1) +
@@ -189,7 +193,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] <= aData.dataLength) {
                   router.push(
-                    "/56/" +
+                    "/magic/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0 + 1) +
@@ -206,7 +210,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/56/" +
+                  "/magic/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 0) +
@@ -223,7 +227,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/56/" +
+                    "/magic/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0) +
@@ -241,7 +245,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/56/0-" +
+                    "/magic/0-" +
                       (aData.dataLength - 39) +
                       "-" +
                       aData.dataLength,
@@ -448,6 +452,14 @@ export function Page({ aData }) {
           findLast40(event, "box6");
         }}
       />
+      <input
+        className="textInput box7"
+        type="text"
+        id={"last40Indicator7"}
+        onKeyDown={(event) => {
+          findLast40(event, "box7");
+        }}
+      />
 
       <br />
 
@@ -474,25 +486,30 @@ export function Page({ aData }) {
                       document.getElementById("last40Indicator5").value;
                     const param6 =
                       document.getElementById("last40Indicator6").value;
+                    const param7 =
+                      document.getElementById("last40Indicator7").value;
                     let psyBong = parseInt(bong);
                     switch (psyBong) {
                       case parseInt(param1):
-                        return <span className="bongcloud-green">{bong}</span>;
+                        return <span className="bongcloud-1">{bong}</span>;
                         break;
                       case parseInt(param2):
-                        return <span className="bongcloud-purple">{bong}</span>;
+                        return <span className="bongcloud-2">{bong}</span>;
                         break;
                       case parseInt(param3):
-                        return <span className="bongcloud-red">{bong}</span>;
+                        return <span className="bongcloud-3">{bong}</span>;
                         break;
                       case parseInt(param4):
-                        return <span className="bongcloud-orange">{bong}</span>;
+                        return <span className="bongcloud-4">{bong}</span>;
                         break;
                       case parseInt(param5):
-                        return <span className="bongcloud-pink">{bong}</span>;
+                        return <span className="bongcloud-5">{bong}</span>;
                         break;
                       case parseInt(param6):
-                        return <span className="bongcloud-blue">{bong}</span>;
+                        return <span className="bongcloud-6">{bong}</span>;
+                        break;
+                      case parseInt(param7):
+                        return <span className="bongcloud-7">{bong}</span>;
                         break;
                       default:
                         return <span className="bongcloud">{bong}</span>;
@@ -510,7 +527,15 @@ export function Page({ aData }) {
           <input
             className="textInput"
             type="text"
-            id={"term"}
+            id={"startTerm"}
+            onKeyDown={(event) => {
+              findByTerm(event);
+            }}
+          />
+          <input
+            className="textInput"
+            type="text"
+            id={"endTerm"}
             onKeyDown={(event) => {
               findByTerm(event);
             }}

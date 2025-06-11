@@ -131,9 +131,9 @@ export function Page({ aData }) {
     const param2 = document.getElementById("second").value || queryParam[1];
     const param3 = document.getElementById("third").value || queryParam[2];
     if(param1 != 0) {
-      router.push("/45/" + param1 + "-" + (param1 - 0 + 15) + "-" + (param1 - 0 + 23) );  
+      router.push("/mega/" + param1 + "-" + (param1 - 0 + 15) + "-" + (param1 - 0 + 23) );  
     } else {
-      router.push("/45/" + param1 + "-" + param2 + "-" + param3);
+      router.push("/mega/" + param1 + "-" + param2 + "-" + param3);
     }
   };
   
@@ -175,7 +175,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/45/" +
+                  "/mega/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 1) +
@@ -192,7 +192,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] <= aData.dataLength) {
                   router.push(
-                    "/45/" +
+                    "/mega/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0 + 1) +
@@ -209,7 +209,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/45/" +
+                  "/mega/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 0) +
@@ -226,7 +226,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/45/" +
+                    "/mega/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0) +
@@ -244,7 +244,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/45/0-" + (aData.dataLength - 90) + "-" + aData.dataLength,
+                    "/mega/0-" + (aData.dataLength - 90) + "-" + aData.dataLength,
                   );
                 }
               }}
