@@ -16,15 +16,15 @@ let sData = JSON.parse("[" + fs.readFileSync('./json/data55.json') + "]")
 let fData = JSON.parse("[" + fs.readFileSync('./json/data56.json') + "]")
 let length = fs.readFileSync('./json/dataLength.json')
 // fs.writeFileSync('./json/ratio55.json',"[\n")
-const interval55 = 24
-const interval45 = 15
-const interval57 = 20
+const interval_power = 24
+const interval_mega = 15
+const interval_magic = 20
 
 
 async function ratio57() {
     let arr = []
     for await (const [index, obj] of fData.entries()) {
-        if((index + 1) % interval57 === 0) {
+        if((index + 1) % interval_magic === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
@@ -50,7 +50,7 @@ ratio57();
 async function ratio55() {
     let arr = []
     for await (const [index, obj] of sData.entries()) {
-        if((index + 1) % interval55 === 0) {
+        if((index + 1) % interval_power === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
@@ -80,7 +80,7 @@ let dData = JSON.parse("[" + fs.readFileSync('./json/data45.json') + "]")
 async function ratio45() {
     let arr = []
     for await (const [index, obj] of dData.entries()) {
-        if((index + 1) % interval45 === 0) {
+        if((index + 1) % interval_mega === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
