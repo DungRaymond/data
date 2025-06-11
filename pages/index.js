@@ -19,7 +19,7 @@ export function HomePage({gameName}) {
         <Link href={gameName.megaCombo}>Combo Mega</Link>
       </Button>
       <Button>
-        <Link href={gameName.megaKmeans}>Combo Kmeans</Link>
+        <Link href={gameName.megaKmeans}>Mega Kmeans</Link>
       </Button>
     </div>
     <div id="power" className="btn-bar">

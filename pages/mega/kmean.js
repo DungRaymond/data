@@ -43,7 +43,7 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(1199, revLength.mega);
+    let trimmed = sumData.slice(0, revLength.mega);
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });

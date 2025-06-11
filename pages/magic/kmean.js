@@ -43,15 +43,15 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(999, revLength.power);
-    // let trimmed = sumData
-    data = trimmed.map(each => {
-      return {x: each.term, y: each.sum}
-    });
-    let trimmedAvg = sumAvgData.slice(0, revLength.power);
+    let trimmedAvg = sumAvgData.slice(385, revLength.power);
     // let trimmedAvg = sumAvgData
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
+    });
+    let trimmed = sumData.slice(0, revLength.power);
+    // let trimmed = sumData
+    data = trimmed.map(each => {
+      return {x: each.term, y: each.sum}
     });
 
   } catch (err) {
