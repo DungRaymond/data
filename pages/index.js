@@ -3,38 +3,52 @@ import {Button, Link} from '@mui/material'
 import axios from 'axios';
 
 
-export function HomePage({gameCount}) {
+export function HomePage({gameName}) {
   const router = useRouter();
 
   return(
   <>
-    <div className="btn-bar">
+    <div id="mega" className="btn-bar">
       <Button>
-        <Link href={gameCount.megaParam}>Mega</Link>
+        <Link href={gameName.megaParam}>Mega</Link>
       </Button>
       <Button>
-        <Link href={gameCount.megaline}>Mega Line</Link>
+        <Link href={gameName.megaline}>Mega Line</Link>
       </Button>
       <Button>
-        <Link href={gameCount.powerParam}>Power</Link>
+        <Link href={gameName.megaCombo}>Combo Mega</Link>
       </Button>
       <Button>
-        <Link href={gameCount.powerline}>Power Line</Link>
-      </Button>
-      <Button>
-        <Link href={gameCount.power6Param}>Power 7</Link>
-      </Button>
-
-      <Button>
-        <Link href={gameCount.power7line}>7 Line</Link>
+        <Link href={gameName.megaKmeans}>Combo Kmeans</Link>
       </Button>
     </div>
-    <div className="btn-bar">
+    <div id="power" className="btn-bar">
       <Button>
-        <Link href='/combo/45'>Combo Mega</Link>
+        <Link href={gameName.magicParam}>Magic</Link>
+      </Button>
+      <Button>
+        <Link href={gameName.magicLine}>Magic Line</Link>
+      </Button>
+       <Button >
+        <Link href={gameName.magicCombo}>Combo Magic</Link>
+      </Button>
+      <Button>
+        <Link href={gameName.magicKmeans}>Magic Kmeans</Link>
+      </Button>
+
+    </div>
+    <div id="power" className="btn-bar">
+      <Button>
+        <Link href={gameName.powerParam}>Power</Link>
+      </Button>
+      <Button>
+        <Link href={gameName.powerline}>Power Line</Link>
       </Button>
       <Button >
-        <Link href='/combo/55'>Combo Power</Link>
+        <Link href={gameName.powerCombo}>Combo Power</Link>
+      </Button>
+      <Button>
+        <Link href={gameName.powerKmeans}>Power Kmeans</Link>
       </Button>
     </div>
     
@@ -103,24 +117,31 @@ export function HomePage({gameCount}) {
 
 
 export async function getServerSideProps(context) {
-  let gameCount = { 
+  let gameName = { 
       megaParam: "",
       powerParam: "",
-      power6Param: "",
-      megaline: "/45/linechart",
-      powerline: "/55/linechart",
-      power7line: "/56/linechart"
+      magicParam: "",
+      megaline: "/mega/linechart",
+      powerline: "/power/linechart",
+      magicLine: "/magic/linechart",
+      megaCombo: "/combo/mega",
+      powerCombo: "/combo/power",
+      magicCombo: "/combo/magic",
+      megaKmeans: "/mega/kmean",
+      powerKmeans: "/power/kmean",
+      magicKmeans: "/magic/kmean"
+
     };
   try {
-    const res = await axios.get(process.env.basepath + "/api/gameCount");
-    gameCount.megaParam = "/45/0-" + (res.data.mega - 27) + "-" + res.data.mega
-    gameCount.powerParam = "/55/0-" + (res.data.power - 36) + "-" + res.data.power
-    gameCount.power6Param = "/56/0-" + (res.data.power - 36) + "-" + res.data.power
+    const res = await axios.get(process.env.basepath + "/api/gameName");
+    gameName.megaParam = "/mega/0-" + (res.data.mega - 27) + "-" + res.data.mega
+    gameName.powerParam = "/power/0-" + (res.data.power - 36) + "-" + res.data.power
+    gameName.magicParam = "/magic/0-" + (res.data.power - 36) + "-" + res.data.power
   } catch (error) {
     console.error(error);
   }
   return {
-    props: { gameCount }
+    props: { gameName }
   };
   
 }
