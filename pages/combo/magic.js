@@ -1,11 +1,11 @@
-import { Button, Grid, useMediaQuery } from '@mui/material';
+import { Grid } from '@mui/material';
 import Head from 'next/head'
 
 `use client`
 
 import {useState} from 'react';
-import isInclude from '../../modules/combination.js'
-import isInclude4 from '../../modules/combination4.js'
+import isInclude from '../../modules/combinationMagic.js'
+// import isInclude4 from '../../modules/combination4.js'
 import { useRouter } from "next/router";
 
 export default function Page({aData}) {
@@ -23,6 +23,7 @@ export default function Page({aData}) {
       const param4 = document.getElementById('has4').value;
       const param5 = document.getElementById('has5').value;
       const param6 = document.getElementById('has6').value;
+      const param7 = document.getElementById('has7').value;
       
         let includeArr = aData.data;
         if(param1 && param1 < 56) {
@@ -52,7 +53,12 @@ export default function Page({aData}) {
         }
         if(param6 && param6 < 56) {
           includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param6 < 10 ? '0' + param5 : param5)
+            return item.ketqua.includes(param6 < 10 ? '0' + param6 : param6)
+          })
+        }
+        if(param7 && param7 < 56) {
+          includeArr = includeArr.filter((item) => {
+            return item.ketqua.includes(param7 < 10 ? '0' + param7 : param7)
           })
         }
         
@@ -75,7 +81,7 @@ export default function Page({aData}) {
               param4 < 10 ? '0' + param4 : param4,
               param5 < 10 ? '0' + param5 : param5,
               param6 < 10 ? '0' + param6 : param6,
-              param7 < 10 ? '0' + param6 : param7,
+              param7 < 10 ? '0' + param7 : param7,
             
             ]
     
@@ -100,7 +106,7 @@ export default function Page({aData}) {
 
 <Grid container alignItems={'center'} justifyContent={'flex-start'}>
       <Grid item xs={8} sm={5} lg={4}>
-        {[1,2,3,4,5,6].map((each) => {
+        {[1,2,3,4,5,6,7].map((each) => {
             return (
               <input className='textInput' type='text' id={"has" + each} onKeyDown={event => {
                 findByCombo(event)
@@ -136,10 +142,13 @@ export default function Page({aData}) {
                     const param4 = document.getElementById('has4').value;
                     const param5 = document.getElementById('has5').value;
                     const param6 = document.getElementById('has6').value;
+                    const param7 = document.getElementById('has7').value;
                     let psyBong = parseInt(bong)
                     if(psyBong == parseInt(param1) || psyBong == parseInt(param2) 
                     || psyBong == parseInt(param3) || psyBong == parseInt(param4) 
-                    || psyBong == parseInt(param5) || psyBong == parseInt(param6)){
+                    || psyBong == parseInt(param5) || psyBong == parseInt(param6)
+                    || psyBong == parseInt(param7)
+                      ){
                       return <span className='bongcloud-white'>
                         {bong}
                       </span>
@@ -161,11 +170,11 @@ export default function Page({aData}) {
 <hr/>
 <hr/>
     
-    <Grid container justifyContent={'center'}>
-      <Grid item container md={6} sm={12} spacing={1} direction={'row'} justifyContent={'center'}>
+    <Grid container alignItems={'center'} justifyContent={'flex-start'}>
+      <Grid item container xs={8} sm={5} lg={5} spacing={1} direction={'row'}>
         {[1,2,3,4,5,6,7].map((each) => {
           return (
-            <Grid item md={2} sm={3}>
+            <Grid item lg={1} md={2} sm={3}>
               <input className='textInput nb' type='text' id={"check" + each} onKeyDown={(event) => {
                 if(event.key === "Enter") {
                   findAllCombo()
