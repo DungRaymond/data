@@ -20,6 +20,8 @@ ChartJS.register(
   Legend,
 );
 
+// import fs from "fs";
+
 import { useState } from "react";
 // import useSWR from 'swr';
 import { useRouter } from "next/router";
@@ -39,6 +41,7 @@ export function Page({ aData }) {
     41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
   ];
 
+  const [allNext, setAllNext] = useState([])
   const [pick1, setPick1] = useState([]);
   const [pick2, setPick2] = useState([]);
   const [pick3, setPick3] = useState([]);
@@ -111,7 +114,9 @@ export function Page({ aData }) {
         return item[0] - pivot != 0;
       });
 
-      setState(sliced.slice(0, 18));
+      setState(sliced.slice(0, 12));
+      // setAllNext(allNext + sliced.slice(0,15))
+      
     }
   };
 
@@ -325,6 +330,8 @@ export function Page({ aData }) {
       <label htmlFor="sc_check">
         Show compatible number pairs  
       </label>
+      <br/>
+      {allNext}
 
       {[
         ["pick1", pick1, setPick1, next1, setNext1],
