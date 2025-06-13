@@ -77,7 +77,7 @@ export function Page({ aData }) {
         return b.count - a.count;
       });
       
-      setState(sorted.slice(0, 18));
+      setState(sorted.slice(0, 15));
     }
   };
   
