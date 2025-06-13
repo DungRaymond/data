@@ -109,7 +109,7 @@ export function Page({ aData }) {
         return item[0] - pivot != 0;
       });
       
-      setState(sliced.slice(0, 18));
+      setState(sliced.slice(0, 15));
     }
   };
 

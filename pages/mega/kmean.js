@@ -3,6 +3,8 @@ import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 import axios from 'axios'
 import fs from 'fs'
+import GaussianSixNumbersChart from '../../modules/GaussianMegaChart';
+import GaussianMegaLatest from '../../modules/GaussianMega30Latest'
 
 const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
@@ -43,7 +45,7 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(0, revLength.mega);
+    let trimmed = sumData.slice(1000, revLength.mega);
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
@@ -166,6 +168,8 @@ export default function ChartPage({ data, avgData, error }) {
 
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
+          <GaussianSixNumbersChart />
+          <GaussianMegaLatest />
           <Typography variant="h4" gutterBottom>
             Line Chart showing Average Of Sum
           </Typography>
