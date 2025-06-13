@@ -35,12 +35,13 @@ output += "Finding combinations of 6 numbers that sum to 136...\n\n";
 
 const combinations = findSixNumbersSum136(numberArray);
 
+// Unsorted results, don't use
 if (combinations.length > 0) {
-    output += `Found ${combinations.length} combination(s):\n`;
-    combinations.forEach((combo, index) => {
-        const sum = combo.reduce((a, b) => a + b, 0);
-        output += `${index + 1}: [${combo.join(', ')}] = ${sum}\n`;
-    });
+    // output += `Found ${combinations.length} combination(s):\n`;
+    // combinations.forEach((combo, index) => {
+    //     const sum = combo.reduce((a, b) => a + b, 0);
+    //     output += `${index + 1}: [${combo.join(', ')}] = ${sum}\n`;
+    // });
 } else {
     output += "No combinations found that sum to 136\n";
 }
