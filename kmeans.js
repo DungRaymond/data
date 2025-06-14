@@ -32,3 +32,18 @@ for(let [index, obj] of ar.entries()) {
 
 fs.writeFileSync('./json/sumList56.json', JSON.stringify(ar))
 fs.writeFileSync('./json/sumAvg56.json', JSON.stringify(ar2))
+
+let a = rev55.map(each => {
+    return {term: each.term, sum:   Number(each.jackpot[0]) + Number(each.jackpot[1]) + 
+                                    Number(each.jackpot[2]) + Number(each.jackpot[3]) + 
+                                    Number(each.jackpot[4]) + Number(each.jackpot[5])}
+})
+let sum55 = 0;
+let a2 = [];
+for(let [index, obj] of a.entries()) {
+    sum55 += Number(obj.sum);
+    a2.push({term: obj.term, sumAvg: sum55/(Number(index) + 1)})
+}
+
+fs.writeFileSync('./json/sumList55.json', JSON.stringify(a))
+fs.writeFileSync('./json/sumAvg55.json', JSON.stringify(a2))
