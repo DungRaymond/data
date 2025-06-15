@@ -21,13 +21,13 @@ function findSixNumbersSum136(numbers) {
         }
     }
     
-    generateCombinations(numbers, 0, [], 136);
+    generateCombinations(numbers, 0, [], 168);
     return results;
 }
 
 // Example usage:
 import fs from 'fs';
-const numberArray = [19,44,27,4,37,15,32,35,43,23,29];
+const numberArray = [5,34,24,26,11,16,37,44,15,18,21,33,6,22,31,7,14,28,17,27,10,19,30,42,4,35,41,23,40,8,29,43,39,32];
 
 let output = "";
 output += `Array: [${numberArray.join(', ')}]\n`;
@@ -43,7 +43,7 @@ if (combinations.length > 0) {
     //     output += `${index + 1}: [${combo.join(', ')}] = ${sum}\n`;
     // });
 } else {
-    output += "No combinations found that sum to 136\n";
+    output += "No combinations found that sum to 168\n";
 }
 
 // Alternative optimized version with early termination
@@ -81,7 +81,7 @@ function findSixNumbersSum136Optimized(numbers) {
         }
     }
     
-    backtrack(0, [], 0, 136);
+    backtrack(0, [], 0, 168);
     return results;
 }
 
