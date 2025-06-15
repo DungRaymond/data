@@ -449,4 +449,4 @@ const GaussianSum30Chart = () => {
   );
 };
 
-export default GaussianSumChart;
+export default GaussianSum30Chart;

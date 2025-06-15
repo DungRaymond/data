@@ -25,18 +25,6 @@ ChartJS.register(
 
 function LineChartWithTrend({parsedData}) {
   // Sample data - you can replace this with your actual data
-  // const realData = [
-  //   { x: 1, y: 12 },
-  //   { x: 2, y: 19 },
-  //   { x: 3, y: 15 },
-  //   { x: 4, y: 25 },
-  //   { x: 5, y: 22 },
-  //   { x: 6, y: 30 },
-  //   { x: 7, y: 28 },
-  //   { x: 8, y: 35 },
-  //   { x: 9, y: 32 },
-  //   { x: 10, y: 40 },
-  // ];
   const realData = parsedData;
 
   // ANCHOR: Calculate linear regression for trend line v1
