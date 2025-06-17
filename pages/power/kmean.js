@@ -170,10 +170,10 @@ export default function ChartPage({ data, avgData, error }) {
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
           <GaussianSumChart />
           <GaussianSum30Chart />
-          <Typography variant="h4" gutterBottom>
+          {/* <Typography variant="h4" gutterBottom>
             Line Chart showing Average Of Sum
-          </Typography>
-          <Line data={chartAvgData} options={options} />
+          </Typography> */}
+          {/* <Line data={chartAvgData} options={options} /> */}
     
           <hr/>
           <hr/>
