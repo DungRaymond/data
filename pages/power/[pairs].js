@@ -478,22 +478,22 @@ export function Page({ aData }) {
                     let psyBong = parseInt(bong);
                     switch (psyBong) {
                       case parseInt(param1):
-                        return <span className="bongcloud-green">{bong}</span>;
+                        return <span className="bongcloud-1">{bong}</span>;
                         break;
                       case parseInt(param2):
-                        return <span className="bongcloud-purple">{bong}</span>;
+                        return <span className="bongcloud-2">{bong}</span>;
                         break;
                       case parseInt(param3):
-                        return <span className="bongcloud-red">{bong}</span>;
+                        return <span className="bongcloud-3">{bong}</span>;
                         break;
                       case parseInt(param4):
-                        return <span className="bongcloud-orange">{bong}</span>;
+                        return <span className="bongcloud-4">{bong}</span>;
                         break;
                       case parseInt(param5):
-                        return <span className="bongcloud-pink">{bong}</span>;
+                        return <span className="bongcloud-5">{bong}</span>;
                         break;
                       case parseInt(param6):
-                        return <span className="bongcloud-blue">{bong}</span>;
+                        return <span className="bongcloud-6">{bong}</span>;
                         break;
                       default:
                         return <span className="bongcloud">{bong}</span>;
