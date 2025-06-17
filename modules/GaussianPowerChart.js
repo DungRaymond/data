@@ -459,29 +459,6 @@ const GaussianSumChart = () => {
         </div>
       </div>
 
-      {/* <div style={styles.description}>
-        <h3>About This Analysis</h3>
-        <p>
-          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 6 distinct numbers from 1 to 55. 
-          The <strong style={{color: '#4CAF50'}}>green area/bars</strong> show the actual frequency distribution of your data, 
-          while the <strong style={{color: '#FF9800'}}>orange line</strong> shows the theoretical Gaussian curve based on your data's mean and standard deviation.
-        </p>
-        <p>
-          <strong>Key insights:</strong> The theoretical minimum sum is 21 (1+2+3+4+5+6) and maximum is 315 (50+51+52+53+54+55). 
-          However, your data shows a range of 52-288, with specific minimum of 1+2+7+10+13+19 and maximum of 34+46+50+51+52+55,
-          indicating specific constraints or a subset of all possible combinations.
-          Most combinations will cluster around the mean value, creating the characteristic bell curve shape.
-        </p>
-        <p>
-          <strong>Statistical Interpretation:</strong>
-        </p>
-        <ul style={{ marginLeft: '20px' }}>
-          <li><strong>Skewness:</strong> Measures asymmetry. Values near 0 indicate symmetry, positive values indicate right tail, negative values indicate left tail.</li>
-          <li><strong>Kurtosis:</strong> Measures tail heaviness compared to normal distribution. Values near 0 are normal, positive values have heavier tails, negative values have lighter tails.</li>
-          <li><strong>Perfect Gaussian:</strong> Would have skewness = 0 and excess kurtosis = 0.</li>
-          <li><strong>6-number combinations:</strong> From 1-55, there are C(55,6) = 28,989,675 total possible combinations.</li>
-        </ul>
-      </div> */}
     </div>
   );
 };
