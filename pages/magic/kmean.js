@@ -3,7 +3,8 @@ import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 import axios from 'axios'
 import fs from 'fs'
-import GaussianSumChart from "../../modules/GaussianSumChart.js";
+import GaussianSumChart from "../../modules/GaussianMagicChart.js";
+import GaussianSumLatest from '../../modules/GaussianMagic30Latest.js';
 
 const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
@@ -171,6 +172,7 @@ export default function ChartPage({ data, avgData, error }) {
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
       <GaussianSumChart />
+      <GaussianSumLatest />
       <Typography variant="h4" gutterBottom>
         Line Chart showing Average Of Sum
       </Typography>
