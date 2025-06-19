@@ -45,7 +45,7 @@ export async function getServerSideProps() {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(1000, revLength.mega);
+    let trimmed = sumData.slice(1100, revLength.mega);
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
@@ -171,17 +171,18 @@ export default function ChartPage({ data, avgData, error }) {
           <GaussianSixNumbersChart />
           <GaussianMegaLatest />
           <Typography variant="h4" gutterBottom>
+          Line Chart showing Sum Of Each Draw
+          </Typography>
+          <Line data={chartData} options={options} />
+    
+          <hr/>
+          <hr/>
+    
+        
+          <Typography variant="h4" gutterBottom>
             Line Chart showing Average Of Sum
           </Typography>
           <Line data={chartAvgData} options={options} />
-    
-          <hr/>
-          <hr/>
-    
-          <Typography variant="h4" gutterBottom>
-            Line Chart showing Sum Of Each Draw
-          </Typography>
-          <Line data={chartData} options={options} />
         </Container>
   );
 }

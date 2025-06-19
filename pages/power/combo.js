@@ -1,19 +1,52 @@
-import { Grid } from '@mui/material';
+import { Button, Grid, useMediaQuery } from '@mui/material';
 import Head from 'next/head'
 
 `use client`
 
 import {useState} from 'react';
-import isInclude from '../../modules/combinationMagic.js'
-// import isInclude4 from '../../modules/combination4.js'
+import isInclude from '../../modules/combination.js'
 import { useRouter } from "next/router";
 
 export default function Page({aData}) {
 
   const router = useRouter();
+
   const [checked, setChecked] = useState([])
   const [pair, setPair] = useState([])
+  const [pick1, setPick1] = useState([])
+  const [pick2, setPick2] = useState([])
+  const [pick3, setPick3] = useState([])
+  const [pick4, setPick4] = useState([])
+  const [pick5, setPick5] = useState([])
+  const [pick6, setPick6] = useState([])
+  const [next1, setNext1] = useState([])
+  const [next2, setNext2] = useState([])
+  const [next3, setNext3] = useState([])
+  const [next4, setNext4] = useState([])
+  const [next5, setNext5] = useState([])
+  const [next6, setNext6] = useState([])
+  const [sumtobreak, setSumtobreak] = useState(175)
 
+
+
+  const findMost20 = (pick, setState) => {
+    const pivot = document.getElementById(pick).value;
+    if(!pivot) {
+      setState([]);
+    } else
+    if(pivot <= 55) {
+      let arr = aData.getMode
+      arr = arr[pivot - 1].modeList;
+      let sliced = arr.slice(0, pivot - 1);
+      sliced = sliced.concat(arr.slice(pivot, arr.length))
+      
+      let sorted = sliced.sort((a,b) => {
+        return b.count - a.count
+      })
+
+      setState(sorted.slice(0, 24))
+    }
+  }
 
   const findByCombo = (event) => {
     if(event.key === 'Enter') {
@@ -22,43 +55,31 @@ export default function Page({aData}) {
       const param3 = document.getElementById('has3').value;
       const param4 = document.getElementById('has4').value;
       const param5 = document.getElementById('has5').value;
-      const param6 = document.getElementById('has6').value;
-      const param7 = document.getElementById('has7').value;
       
         let includeArr = aData.data;
         if(param1 && param1 < 56) {
           includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param1 < 10 ? '0' + param1 : param1)
+            return item.jackpot.includes(param1 < 10 ? '0' + param1 : param1)
           })
         }
         if(param2 && param2 < 56) {
           includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param2 < 10 ? '0' + param2 : param2)
+            return item.jackpot.includes(param2 < 10 ? '0' + param2 : param2)
           })
         }
         if(param3 && param3 < 56) {
           includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param3 < 10 ? '0' + param3 : param3)
+            return item.jackpot.includes(param3 < 10 ? '0' + param3 : param3)
           })
         }
         if(param4 && param4 < 56) {
           includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param4 < 10 ? '0' + param4 : param4)
+            return item.jackpot.includes(param4 < 10 ? '0' + param4 : param4)
           })
         }
         if(param5 && param5 < 56) {
           includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param5 < 10 ? '0' + param5 : param5)
-          })
-        }
-        if(param6 && param6 < 56) {
-          includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param6 < 10 ? '0' + param6 : param6)
-          })
-        }
-        if(param7 && param7 < 56) {
-          includeArr = includeArr.filter((item) => {
-            return item.ketqua.includes(param7 < 10 ? '0' + param7 : param7)
+            return item.jackpot.includes(param5 < 10 ? '0' + param5 : param5)
           })
         }
         
@@ -73,19 +94,17 @@ export default function Page({aData}) {
     const param4 = document.getElementById('check4').value;
     const param5 = document.getElementById('check5').value;
     const param6 = document.getElementById('check6').value;
-    const param7 = document.getElementById('check7').value;
-    const ketqua = [
+    const jackpot = [
               param1 < 10 ? '0' + param1 : param1,
               param2 < 10 ? '0' + param2 : param2,
               param3 < 10 ? '0' + param3 : param3,
               param4 < 10 ? '0' + param4 : param4,
               param5 < 10 ? '0' + param5 : param5,
-              param6 < 10 ? '0' + param6 : param6,
-              param7 < 10 ? '0' + param7 : param7,
+              param6 < 10 ? '0' + param6 : param6
             
             ]
     
-      const test = isInclude(aData.data, ketqua);
+      const test = isInclude(aData.data, jackpot);
       setChecked(test)
   }
 
@@ -106,9 +125,9 @@ export default function Page({aData}) {
 
 <Grid container alignItems={'center'} justifyContent={'flex-start'}>
       <Grid item xs={8} sm={5} lg={4}>
-        {[1,2,3,4,5,6,7].map((each) => {
+        {[1,2,3,4,5].map((each) => {
             return (
-              <input className='textInput' type='text' id={"has" + each} onKeyDown={event => {
+              <input className='textInput' type='text' key={"search" + each} id={"has" + each} onKeyDown={event => {
                 findByCombo(event)
               }} />
             )
@@ -135,20 +154,16 @@ export default function Page({aData}) {
                   <span className='bongdate'>{each.date}</span>
                 </h2>
                 <h2>
-                  {each.ketqua.map((bong) => {
+                  {each.jackpot.map((bong) => {
                     const param1 = document.getElementById('has1').value;
                     const param2 = document.getElementById('has2').value;
                     const param3 = document.getElementById('has3').value;
                     const param4 = document.getElementById('has4').value;
                     const param5 = document.getElementById('has5').value;
-                    const param6 = document.getElementById('has6').value;
-                    const param7 = document.getElementById('has7').value;
                     let psyBong = parseInt(bong)
                     if(psyBong == parseInt(param1) || psyBong == parseInt(param2) 
                     || psyBong == parseInt(param3) || psyBong == parseInt(param4) 
-                    || psyBong == parseInt(param5) || psyBong == parseInt(param6)
-                    || psyBong == parseInt(param7)
-                      ){
+                    || psyBong == parseInt(param5)){
                       return <span className='bongcloud-white'>
                         {bong}
                       </span>
@@ -170,11 +185,11 @@ export default function Page({aData}) {
 <hr/>
 <hr/>
     
-    <Grid container alignItems={'center'} justifyContent={'flex-start'}>
-      <Grid item container xs={8} sm={5} lg={5} spacing={1} direction={'row'}>
-        {[1,2,3,4,5,6,7].map((each) => {
+    <Grid container justifyContent={'center'}>
+      <Grid item container md={6} sm={12} spacing={1} direction={'row'} justifyContent={'center'}>
+        {[1,2,3,4,5,6].map((each) => {
           return (
-            <Grid item lg={1} md={2} sm={3}>
+            <Grid item md={2} sm={3}>
               <input className='textInput nb' type='text' id={"check" + each} onKeyDown={(event) => {
                 if(event.key === "Enter") {
                   findAllCombo()
@@ -196,16 +211,16 @@ export default function Page({aData}) {
                     </span>
                   })}
                 </Grid>
-                  {each.filtered.map(eachketqua => {
+                  {each.filtered.map(eachJackpot => {
                     return (
                       <Grid item lg={3} xs={6} sm={6}>
                         <span>
                           <h2>
-                            <span className="bongterm">{eachketqua.term}</span>
-                            <span className='bongdate'>{eachketqua.date}</span>
+                            <span className="bongterm">{eachJackpot.term}</span>
+                            <span className='bongdate'>{eachJackpot.date}</span>
                           </h2>
                           <h2>
-                            {eachketqua.ketqua.map((bong) => {
+                            {eachJackpot.jackpot.map((bong) => {
                               const param1 = each.comb[0];
                               const param2 = each.comb[1];
                               const param3 = each.comb[2];
@@ -233,75 +248,59 @@ export default function Page({aData}) {
         </Grid>
       </Grid>
 
-
-<hr/>
-<hr/>
-<hr/>
-
-{/*     
-    <Grid container justifyContent={'center'}>
-      <Grid item container md={6} sm={12} spacing={1} direction={'row'} justifyContent={'center'}>
-        {[1,2,3,4,5,6,7].map((each) => {
-          return (
-            <Grid item md={2} sm={3}>
-              <input className='textInput nb' type='text' id={"check" + each} onKeyDown={(event) => {
-                if(event.code === "Enter") {
-                  findAllCombo()
+      {/* {[['pick1', pick1, setPick1, next1, setNext1],['pick2', pick2, setPick2, next2, setNext2],
+    ['pick3', pick3, setPick3, next3, setNext3], ['pick4', pick4, setPick4, next4, setNext4], 
+    ['pick5', pick5, setPick5, next5, setNext5], ['pick6', pick6, setPick6, next6, setNext6]].map((each) => {
+      return (
+        <>
+          <Grid container spacing={0}>
+            <Grid item xs={0}>
+              <input className='textInput' type='text' id={each[0]} 
+              onKeyDown={(event) => {
+                if(event.key === 'Enter') {
+                  findMost20(each[0], each[2]);
+                  findAllNext(each[0], each[4])
                 }
               }}/>
             </Grid>
-          )
-        })}
-      </Grid>
 
-        <Grid container item xs={12} justifyContent={'space-between'}>
-          {checked.map(each => {
-            return (
-              <>
-                <Grid item xs={12}>
-                  {each.comb.map(item => {
-                    return <span className='bongcloud'>
-                      {item}
-                    </span>
-                  })}
-                </Grid>
-                  {each.filtered.map(eachketqua => {
-                    return (
-                      <Grid item lg={3} xs={6} sm={6}>
-                        <span>
-                          <h2>
-                            <span className="bongterm">{eachketqua.term}</span>
-                            <span className='bongdate'>{eachketqua.date}</span>
-                          </h2>
-                          <h2>
-                            {eachketqua.ketqua.map((bong) => {
-                              const param1 = each.comb[0];
-                              const param2 = each.comb[1];
-                              const param3 = each.comb[2];
-                              const param4 = each.comb[3];
-                              if(bong == param1 || bong == param2 || bong == param3 || bong == param4){
-                                return <span className='bongcloud-white'>
-                                  {bong}
-                                </span>
-                              }
-                              return <span className='bongcloud'>
-                                {bong}
-                              </span>
-                            })}
-                          </h2>
-          
+            <Grid item container sm={12}>
+
+              {each[1].map((each,i) => {
+                return(
+                  <>
+                    <Grid item xs={1} sm={0.5} textAlign={'center'} >
+                      <p className='pairShow' key={i}>
+                        {each.number} 
+                        <span className='pairCount'>
+                          <br/>
+                          {each.count}
+
                         </span>
-                      </Grid>
-                    )
-                  })}
-                <Grid item xs={12}>
-                  <hr/>
-                </Grid>
-              </>
-            )
-          })}
+                      </p>
+                    </Grid>              
+                  </>
+                  )
+                })}                
+
+
+
+            </Grid>
+
+
+          </Grid>
+        <hr />
+        </>
+          )
+        })} */}
+        <Grid container item xs={12}>
+          <input className='textInput nb' type='text' id={"sumtobreak"} onKeyDown={(event) => {
+                if(event.key === "Enter") {
+                  setSumtobreak(document.getElementById('sumtobreak').value)
+                }
+              }}/>
+
         </Grid>
-      </Grid> */}
 
       <style jsx>{`
      .pairShow {
@@ -523,15 +522,17 @@ export default function Page({aData}) {
 import axios from 'axios';
 
 export async function getServerSideProps(context) {
-
   let aData = {
     basepath: process.env.basepath,
-    data: []
+    data: [],
+    modeData: []
   }
 
   const reverb = await axios.get(process.env.basepath + '/api/getResult55'); // get results term by term
     aData.data = JSON.parse(reverb.data);
-  
+  const modeList = await axios.get(process.env.basepath + '/api/getMode56');
+    aData.modeData = JSON.parse(modeList.data)
+
   return {
     props: { aData }, // will be passed to the page component as props
     // props: { data: 'hello'}

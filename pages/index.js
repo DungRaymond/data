@@ -124,9 +124,9 @@ export async function getServerSideProps(context) {
       megaline: "/mega/linechart",
       powerline: "/power/linechart",
       magicLine: "/magic/linechart",
-      megaCombo: "/combo/mega",
-      powerCombo: "/combo/power",
-      magicCombo: "/combo/magic",
+      megaCombo: "/mega/combo",
+      powerCombo: "/power/combo",
+      magicCombo: "/magic/combo",
       megaKmeans: "/mega/kmean",
       powerKmeans: "/power/kmean",
       magicKmeans: "/magic/kmean"
