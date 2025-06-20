@@ -246,7 +246,7 @@ const GaussianSum30Chart = () => {
 
   const styles = {
     container: {
-      maxWidth: '1200px',
+      maxWidth: '1600px',
       margin: '0 auto',
       padding: '20px',
       fontFamily: 'Arial, sans-serif'
@@ -334,8 +334,9 @@ const GaussianSum30Chart = () => {
       color: '#2e7d32'
     },
     chipContainer: {
-      maxHeight: '120px',
-      overflowY: 'auto',
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '4px',
       marginTop: '10px'
     },
     description: {

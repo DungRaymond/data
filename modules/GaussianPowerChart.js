@@ -356,9 +356,10 @@ const GaussianSumChart = () => {
       color: '#1976d2'
     },
     chipContainer: {
-      maxHeight: '100px',
-      overflowY: 'auto',
-      marginTop: '10px'
+      display: 'flex',
+  flexWrap: 'wrap',
+  gap: '4px',
+  marginTop: '10px'
     },
     description: {
       marginTop: '20px',

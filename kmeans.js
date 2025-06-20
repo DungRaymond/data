@@ -1,7 +1,7 @@
 import fs from 'fs'
 
-let rev45 = JSON.parse(fs.readFileSync('./json/reverb45.json'))
-let rev55 = JSON.parse(fs.readFileSync('./json/reverb55.json'))
+let rev45 = JSON.parse(fs.readFileSync('./json/reverb.45.json'))
+let rev55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 
 
 let arr = rev45.map(each => {
@@ -15,7 +15,7 @@ for(let [index, obj] of arr.entries()) {
     arr2.push({term: obj.term, sumAvg: sum45/(Number(index) + 1)})
 }
 
-fs.writeFileSync('./json/sumList45.json', JSON.stringify(arr))
+fs.writeFileSync('./json/sumList.45.json', JSON.stringify(arr))
 fs.writeFileSync('./json/sumAvg45.json', JSON.stringify(arr2))
 
 let ar = rev55.map(each => {
@@ -30,7 +30,7 @@ for(let [index, obj] of ar.entries()) {
     ar2.push({term: obj.term, sumAvg: sum56/(Number(index) + 1)})
 }
 
-fs.writeFileSync('./json/sumList56.json', JSON.stringify(ar))
+fs.writeFileSync('./json/sumList.56.json', JSON.stringify(ar))
 fs.writeFileSync('./json/sumAvg56.json', JSON.stringify(ar2))
 
 let a = rev55.map(each => {
@@ -45,5 +45,5 @@ for(let [index, obj] of a.entries()) {
     a2.push({term: obj.term, sumAvg: sum55/(Number(index) + 1)})
 }
 
-fs.writeFileSync('./json/sumList55.json', JSON.stringify(a))
+fs.writeFileSync('./json/sumList.55.json', JSON.stringify(a))
 fs.writeFileSync('./json/sumAvg55.json', JSON.stringify(a2))

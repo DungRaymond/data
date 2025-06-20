@@ -9,7 +9,8 @@ import {
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 // import Grid from "@mui/material/Grid2"
-import { Button, useMediaQuery, Grid } from "@mui/material";
+import { Button, Grid } from "@mui/material";
+import { postfetch } from "../../modules/postfetch.js"
 
 ChartJS.register(
   CategoryScale,
@@ -118,11 +119,17 @@ export function Page({ aData }) {
       event.preventDefault();
       const count1 = document.getElementById("startTerm").value;
       const count2 = document.getElementById("endTerm").value;
-      axios.get(aData.basepath + "/api/getResult45").then((res) => {
-        let arr = JSON.parse(res.data);
-        let slicedArr = arr.slice(count1 - 1, count2 - 0);
-        setTermplus6(slicedArr);
-      });
+      axios.post(aData.basepath + "api/getrawlog", {
+        message: 'mega'  // Send message in the request body
+      })
+        .then((res) => {
+          let arr = res.data;
+          let slicedArr = arr.slice(count1 - 1, count2 - 0);
+          setTermplus6(slicedArr);
+        })
+        .catch((error) => {
+          console.error("Error during axios request:", error);
+        });
     }
   };
   
@@ -140,11 +147,9 @@ export function Page({ aData }) {
   const findLast40 = (event, box) => {
     if (event.key === "Enter") {
       const count = document.getElementById("last40Input").value;
-      axios.get(aData.basepath + "/api/getResult45").then((res) => {
-        let arr = JSON.parse(res.data);
-        let slicedArr = arr.slice(arr.length - count, arr.length);
-        setLast40(slicedArr);
-      });
+      let slicedArr = aData.getResult
+      let slicedArr2 = slicedArr.slice(slicedArr.length - count, slicedArr.length);
+      setLast40(slicedArr2);
     }
   };
 
@@ -554,9 +559,9 @@ export function Page({ aData }) {
                         psyBong == parseInt(param2) ||
                         psyBong == parseInt(param3)
                       ) {
-                        return <span className="bongcloud-white2">{bong}</span>;
+                        return <span className="bongcloud-white2" >{bong}</span>;
                       }
-                      return <span className="bongcloud2">{bong}</span>;
+                      return <span className="bongcloud2" >{bong}</span>;
                     })}
                   </p>
                 </>
@@ -1004,14 +1009,72 @@ export async function getServerSideProps(context) {
   };
 
   try {
-    const response = await axios.get(process.env.basepath + `/api/getData45`); // get analyzed from result
-    let statData = JSON.parse("[" + response.data + "]");
+    const countlog = await fetch(process.env.basepath + "api/getcountlog", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get analyzed from result
+    let statData = countlog;
+                        // console.log(countlog)
 
-    const reverb = await axios.get(process.env.basepath + "/api/getResult45"); // get results term by term
-    finalData.resultData = JSON.parse(reverb.data);
+    const reverb = await fetch(process.env.basepath + "api/getrawlog", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get results term by term
+    finalData.resultData = reverb;
 
-    const modeList = await axios.get(process.env.basepath + "/api/getMode45");
-    finalData.modeData = JSON.parse(modeList.data);
+    // const reverb = await postfetch(process.env.basepath + "api/getrawlog", {message: 'mega'})
+    // finalData.resultData = reverb
+
+    const duo = await fetch(process.env.basepath + "api/getduo", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get mode list
+    finalData.modeData = duo;
 
     // THE DATA WE NEED
     for (let i = 0; i < 45; i++) {

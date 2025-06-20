@@ -3,8 +3,8 @@ import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 import axios from 'axios'
 import fs from 'fs'
-import GaussianSumChart from "../../modules/GaussianMagicChart.js";
-import GaussianSumLatest from '../../modules/GaussianMagic30Latest.js';
+import GaussianSumChart from "../../modules/GaussianSuperChart.js";
+import GaussianSumLatest from '../../modules/GaussianSuper30Latest.js';
 
 const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 

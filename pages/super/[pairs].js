@@ -27,7 +27,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 
-import isInclude from "../../modules/combination.js";
+// import isInclude from "../../modules/combination.js";
 
 // PAGE COMPONENT
 
@@ -139,9 +139,9 @@ export function Page({ aData }) {
     const param2 = document.getElementById("second").value || queryParam[1];
     const param3 = document.getElementById("third").value || queryParam[2];
     if(param1 != 0) {
-      router.push("/magic/" + param1 + "-" + (param1 - 0 + 21) + "-" + (param1 - 0 + 31) );  
+      router.push("/super/" + param1 + "-" + (param1 - 0 + 21) + "-" + (param1 - 0 + 31) );  
     } else {
-      router.push("/magic/" + param1 + "-" + param2 + "-" + param3);
+      router.push("/super/" + param1 + "-" + param2 + "-" + param3);
     }
   };
 
@@ -181,7 +181,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/magic/" +
+                  "/super/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 1) +
@@ -198,7 +198,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] <= aData.dataLength) {
                   router.push(
-                    "/magic/" +
+                    "/super/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0 + 1) +
@@ -215,7 +215,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/magic/" +
+                  "/super/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 0) +
@@ -232,7 +232,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/magic/" +
+                    "/super/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0) +
@@ -250,7 +250,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/magic/0-" +
+                    "/super/0-" +
                       (aData.dataLength - 39) +
                       "-" +
                       aData.dataLength,
@@ -621,14 +621,72 @@ export async function getServerSideProps(context) {
   };
 
   try {
-    const response = await axios.get(process.env.basepath + `/api/getData56`); // get analyzed from result
-    let statData = JSON.parse("[" + response.data + "]");
+    const countlog = await fetch(process.env.basepath + "api/getcountlog", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "super" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get analyzed from result
+    let statData = countlog;
+                        // console.log(countlog)
 
-    const reverb = await axios.get(process.env.basepath + "/api/getResult55"); // get results term by term
-    finalData.resultData = JSON.parse(reverb.data);
+    const reverb = await fetch(process.env.basepath + "api/getrawlog", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "super" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get results term by term
+    finalData.resultData = reverb;
 
-    const modeList = await axios.get(process.env.basepath + "/api/getMode56");
-    finalData.modeData = JSON.parse(modeList.data);
+    // const reverb = await postfetch(process.env.basepath + "api/getrawlog", {message: 'mega'})
+    // finalData.resultData = reverb
+
+    const duo = await fetch(process.env.basepath + "api/getduo", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "super" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get mode list
+    finalData.modeData = duo;
 
     // THE DATA WE NEED
     for (let i = 0; i < 55; i++) {

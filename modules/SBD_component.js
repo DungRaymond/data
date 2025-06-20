@@ -1,215 +1,447 @@
+// pages/duplicate-analyzer.js or components/DuplicateAnalyzer.js
 import React, { useState, useEffect } from 'react';
+import {
+  Container,
+  Typography,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Box,
+  Chip,
+  Grid,
+  Card,
+  CardContent,
+  Divider,
+  Alert,
+  AlertTitle,
+  Tabs,
+  Tab
+} from '@mui/material';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+import {
+  Timeline,
+  Numbers,
+  Assessment,
+  ViewList
+} from '@mui/icons-material';
+
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#1976d2',
+    },
+    secondary: {
+      main: '#dc004e',
+    },
+    success: {
+      main: '#2e7d32',
+    },
+    warning: {
+      main: '#ed6c02',
+    },
+    error: {
+      main: '#d32f2f',
+    },
+  },
+  typography: {
+    h3: {
+      fontWeight: 700,
+    },
+    h5: {
+      fontWeight: 600,
+    },
+  },
+});
 
 const DuplicateNumberAnalyzer = ({sbd}) => {
-  const [numberCounts, setNumberCounts] = useState({});
-  const [duplicates, setDuplicates] = useState([]);
+  const [duplicates, setDuplicates] = useState({});
+  const [allNumbers, setAllNumbers] = useState({});
   const [totalDuplicates, setTotalDuplicates] = useState(0);
+  const [uniqueNumbers, setUniqueNumbers] = useState(0);
+  const [tabValue, setTabValue] = useState(0);
 
   const data = sbd;
 
   useEffect(() => {
-    const counts = {};
-    const allNumbers = data.flat();
+    const numberCount = {};
     
     // Count occurrences of each number
-    allNumbers.forEach(num => {
-      counts[num] = (counts[num] || 0) + 1;
+    data.forEach(row => {
+      row.forEach(num => {
+        numberCount[num] = (numberCount[num] || 0) + 1;
+      });
     });
-    
-    // Find duplicates (numbers that appear more than once)
-    const duplicateNumbers = Object.entries(counts)
-      .filter(([num, count]) => count > 1)
-      .sort((a, b) => b[1] - a[1]); // Sort by count descending
-    
-    // Calculate total duplicate occurrences
-    const totalDups = duplicateNumbers.reduce((sum, [num, count]) => sum + (count - 1), 0);
-    
-    setNumberCounts(counts);
-    setDuplicates(duplicateNumbers);
-    setTotalDuplicates(totalDups);
-  }, []);
 
-  const getChipStyle = (count) => {
-    if (count === 1) return 'bg-gray-100 text-gray-700 border border-gray-300';
-    if (count === 2) return 'bg-blue-500 text-white';
-    if (count === 3) return 'bg-purple-500 text-white';
-    if (count === 4) return 'bg-red-500 text-white';
-    return 'bg-red-700 text-white';
+    // Filter duplicates (numbers that appear more than once)
+    const duplicateNumbers = {};
+    let duplicateCount = 0;
+
+    Object.entries(numberCount).forEach(([num, count]) => {
+      if (count > 1) {
+        duplicateNumbers[num] = count;
+        duplicateCount += count - 1; // Count extra occurrences
+      }
+    });
+
+    setDuplicates(duplicateNumbers);
+    setAllNumbers(numberCount);
+    setTotalDuplicates(duplicateCount);
+    setUniqueNumbers(Object.keys(numberCount).length);
+  }, [data]);
+
+  const sortedDuplicates = Object.entries(duplicates).sort((a, b) => b[1] - a[1]);
+  const sortedAllNumbers = Object.entries(allNumbers).sort((a, b) => b[1] - a[1]);
+
+  const getChipColor = (frequency) => {
+    if (frequency >= 6) return 'error';
+    if (frequency >= 5) return 'warning';
+    if (frequency >= 4) return 'info';
+    if (frequency >= 3) return 'secondary';
+    return 'primary';
+  };
+
+  const getStatusLabel = (frequency) => {
+    if (frequency >= 6) return 'Critical';
+    if (frequency >= 5) return 'Very High';
+    if (frequency >= 4) return 'High';
+    if (frequency >= 3) return 'Medium';
+    return 'Low';
+  };
+
+  const duplicateRate = ((Object.keys(duplicates).length / uniqueNumbers) * 100).toFixed(1);
+
+  const handleTabChange = (event, newValue) => {
+    setTabValue(newValue);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Duplicate Number Analysis
-          </h1>
-          <p className="text-lg text-gray-600">
-            Analyzing duplicate numbers in your lottery number arrays
-          </p>
-        </div>
+    <ThemeProvider theme={theme}>
+      <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Box textAlign="center" mb={4}>
+          <Typography variant="h3" component="h1" gutterBottom color="primary">
+            Lottery Numbers Duplicate Analysis
+          </Typography>
+          <Typography variant="subtitle1" color="text.secondary">
+            Statistical analysis of {data.length} number sets
+          </Typography>
+        </Box>
         
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-md p-6 text-center">
-            <h3 className="text-3xl font-bold text-blue-600 mb-2">
-              {Object.keys(numberCounts).length}
-            </h3>
-            <p className="text-gray-600">Unique Numbers</p>
-          </div>
-          <div className="bg-white rounded-lg shadow-md p-6 text-center">
-            <h3 className="text-3xl font-bold text-purple-600 mb-2">
-              {duplicates.length}
-            </h3>
-            <p className="text-gray-600">Numbers with Duplicates</p>
-          </div>
-          <div className="bg-white rounded-lg shadow-md p-6 text-center">
-            <h3 className="text-3xl font-bold text-red-600 mb-2">
-              {totalDuplicates}
-            </h3>
-            <p className="text-gray-600">Total Duplicate Occurrences</p>
-          </div>
-        </div>
+        {/* Key Metrics Cards */}
+        <Grid container spacing={3} sx={{ mb: 4 }}>
+          <Grid item xs={12} sm={6} md={3}>
+            <Card elevation={3}>
+              <CardContent sx={{ textAlign: 'center' }}>
+                <Timeline color="primary" sx={{ fontSize: 40, mb: 1 }} />
+                <Typography variant="h4" color="primary" fontWeight="bold">
+                  {data.length}
+                </Typography>
+                <Typography variant="h6" color="text.secondary">
+                  Total Sets
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+          
+          <Grid item xs={12} sm={6} md={3}>
+            <Card elevation={3}>
+              <CardContent sx={{ textAlign: 'center' }}>
+                <Numbers color="error" sx={{ fontSize: 40, mb: 1 }} />
+                <Typography variant="h4" color="error.main" fontWeight="bold">
+                  {Object.keys(duplicates).length}
+                </Typography>
+                <Typography variant="h6" color="text.secondary">
+                  Duplicate Numbers
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+          
+          <Grid item xs={12} sm={6} md={3}>
+            <Card elevation={3}>
+              <CardContent sx={{ textAlign: 'center' }}>
+                <Assessment color="success" sx={{ fontSize: 40, mb: 1 }} />
+                <Typography variant="h4" color="success.main" fontWeight="bold">
+                  {uniqueNumbers}
+                </Typography>
+                <Typography variant="h6" color="text.secondary">
+                  Unique Numbers
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+          
+          <Grid item xs={12} sm={6} md={3}>
+            <Card elevation={3}>
+              <CardContent sx={{ textAlign: 'center' }}>
+                <Typography variant="h4" color="warning.main" fontWeight="bold">
+                  {duplicateRate}%
+                </Typography>
+                <Typography variant="h6" color="text.secondary">
+                  Duplicate Rate
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
 
-        {/* Duplicate Numbers Table */}
-        <div className="bg-white rounded-lg shadow-md mb-8">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900">
-              Duplicate Numbers Details
-            </h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Number
-                  </th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Total Count
-                  </th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Extra Occurrences
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {duplicates.map(([number, count]) => (
-                  <tr key={number} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getChipStyle(count)}`}>
-                        {number}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <span className="text-2xl font-bold text-blue-600">
-                        {count}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <span className="text-2xl font-bold text-red-600">
-                        {count - 1}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        {/* Duplicate Numbers Visual Summary */}
+        <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
+          <Typography variant="h5" gutterBottom color="primary">
+            Duplicate Numbers Overview
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {sortedDuplicates.map(([number, count]) => (
+              <Chip
+                key={number}
+                label={`${number} (${count}×)`}
+                color={getChipColor(count)}
+                variant="filled"
+                size="medium"
+                sx={{ 
+                  fontWeight: 'bold',
+                  fontSize: '0.875rem'
+                }}
+              />
+            ))}
+          </Box>
+        </Paper>
 
-        {/* All Numbers with Counts */}
-        <div className="bg-white rounded-lg shadow-md mb-8">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              All Numbers with Their Counts
-            </h2>
-            <p className="text-sm text-gray-600">
-              Numbers are colored based on frequency: Gray (1x), Blue (2x), Purple (3x), Red (4x), Dark Red (5+x)
-            </p>
-          </div>
-          <div className="p-6">
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(numberCounts)
-                .sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
-                .map(([number, count]) => (
-                  <span
-                    key={number}
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getChipStyle(count)}`}
-                  >
-                    {number} ({count}x)
-                  </span>
-                ))}
-            </div>
-          </div>
-        </div>
+        {/* Tables with Tabs */}
+        <Paper elevation={3}>
+          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <Tabs value={tabValue} onChange={handleTabChange} aria-label="analysis tables">
+              <Tab 
+                icon={<Numbers />} 
+                label="Duplicate Numbers" 
+                sx={{ fontWeight: 'bold' }}
+              />
+              <Tab 
+                icon={<ViewList />} 
+                label="All Numbers" 
+                sx={{ fontWeight: 'bold' }}
+              />
+            </Tabs>
+          </Box>
 
-        {/* Original Data Display */}
-        <div className="bg-white rounded-lg shadow-md">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900">
-              Original Data Arrays
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              Duplicate numbers are highlighted in color
-            </p>
-          </div>
-          <div className="p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {data.map((array, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg p-4">
-                  <h3 className="text-sm font-medium text-gray-600 mb-3">
-                    Array {index + 1}
-                  </h3>
-                  <div className="flex flex-wrap gap-1">
-                    {array.map((num, numIndex) => (
-                      <span
-                        key={numIndex}
-                        className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                          numberCounts[num] > 1 
-                            ? 'bg-red-100 text-red-800 border border-red-200' 
-                            : 'bg-gray-100 text-gray-700 border border-gray-200'
-                        }`}
-                      >
-                        {num}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+          {/* Duplicate Numbers Table */}
+          {tabValue === 0 && (
+            <>
+              <Box sx={{ p: 2, backgroundColor: 'primary.main' }}>
+                <Typography variant="h5" sx={{ color: 'white', fontWeight: 'bold' }}>
+                  Detailed Frequency Analysis - Duplicates Only
+                </Typography>
+              </Box>
+              
+              <TableContainer>
+                <Table stickyHeader>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Number
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Frequency
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Percentage
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Status
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Extra Occurrences
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {sortedDuplicates.map(([number, count]) => {
+                      const percentage = ((count / data.length) * 100).toFixed(1);
+                      const extraOccurrences = count - 1;
+                      
+                      return (
+                        <TableRow 
+                          key={number} 
+                          hover
+                          sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                        >
+                          <TableCell>
+                            <Chip
+                              label={number}
+                              color="primary"
+                              variant="outlined"
+                              size="small"
+                              sx={{ fontWeight: 'bold', minWidth: 50 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body1" fontWeight="medium">
+                              {count} times
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body2" color="text.secondary">
+                              {percentage}%
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Chip
+                              label={getStatusLabel(count)}
+                              color={getChipColor(count)}
+                              size="small"
+                              variant="filled"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Typography 
+                              variant="body2" 
+                              color={extraOccurrences > 2 ? 'error.main' : 'text.secondary'}
+                              fontWeight={extraOccurrences > 2 ? 'bold' : 'normal'}
+                            >
+                              +{extraOccurrences}
+                            </Typography>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </>
+          )}
 
-        {/* Legend */}
-        <div className="mt-8 bg-blue-50 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-3">Color Legend</h3>
-          <div className="flex flex-wrap gap-4 text-sm">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 bg-gray-100 border border-gray-300 rounded"></span>
-              <span>Appears 1 time</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 bg-blue-500 rounded"></span>
-              <span>Appears 2 times</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 bg-purple-500 rounded"></span>
-              <span>Appears 3 times</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 bg-red-500 rounded"></span>
-              <span>Appears 4 times</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 bg-red-700 rounded"></span>
-              <span>Appears 5+ times</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          {/* All Numbers Table */}
+          {tabValue === 1 && (
+            <>
+              <Box sx={{ p: 2, backgroundColor: 'success.main' }}>
+                <Typography variant="h5" sx={{ color: 'white', fontWeight: 'bold' }}>
+                  Complete Number Frequency Analysis
+                </Typography>
+              </Box>
+              
+              <TableContainer>
+                <Table stickyHeader>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Number
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Frequency
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Percentage
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Type
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.100' }}>
+                        Status
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {sortedAllNumbers.map(([number, count]) => {
+                      const percentage = ((count / data.length) * 100).toFixed(1);
+                      const isDuplicate = count > 1;
+                      
+                      return (
+                        <TableRow 
+                          key={number} 
+                          hover
+                          sx={{ 
+                            '&:nth-of-type(odd)': { backgroundColor: 'action.hover' },
+                            backgroundColor: isDuplicate ? 'warning.light' : 'inherit',
+                            '&:hover': {
+                              backgroundColor: isDuplicate ? 'warning.main' : 'action.hover',
+                              '& .MuiTableCell-root': {
+                                color: isDuplicate ? 'white' : 'inherit'
+                              }
+                            }
+                          }}
+                        >
+                          <TableCell>
+                            <Chip
+                              label={number}
+                              color={isDuplicate ? "warning" : "success"}
+                              variant={isDuplicate ? "filled" : "outlined"}
+                              size="small"
+                              sx={{ fontWeight: 'bold', minWidth: 50 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Typography 
+                              variant="body1" 
+                              fontWeight={isDuplicate ? "bold" : "medium"}
+                            >
+                              {count} {count === 1 ? 'time' : 'times'}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body2" color="text.secondary">
+                              {percentage}%
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Chip
+                              label={isDuplicate ? "Duplicate" : "Unique"}
+                              color={isDuplicate ? "warning" : "success"}
+                              size="small"
+                              variant="outlined"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            {isDuplicate ? (
+                              <Chip
+                                label={getStatusLabel(count)}
+                                color={getChipColor(count)}
+                                size="small"
+                                variant="filled"
+                              />
+                            ) : (
+                              <Typography variant="body2" color="text.secondary">
+                                Normal
+                              </Typography>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </>
+          )}
+        </Paper>
+
+        {/* Footer Statistics */}
+        <Box sx={{ mt: 4, p: 2, backgroundColor: 'grey.50', borderRadius: 2 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={4}>
+              <Typography variant="body2" color="text.secondary">
+                <strong>Most Frequent:</strong> {sortedDuplicates[0]?.[0] || 'N/A'} 
+                ({sortedDuplicates[0]?.[1] || 0} occurrences)
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <Typography variant="body2" color="text.secondary">
+                <strong>Unique Numbers:</strong> {uniqueNumbers - Object.keys(duplicates).length} 
+                (appear only once)
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <Typography variant="body2" color="text.secondary">
+                <strong>Analysis Date:</strong> {new Date().toLocaleDateString()}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Box>
+      </Container>
+    </ThemeProvider>
   );
 };
 

@@ -24,16 +24,16 @@ export function HomePage({gameName}) {
     </div>
     <div id="power" className="btn-bar">
       <Button>
-        <Link href={gameName.magicParam}>Magic</Link>
+        <Link href={gameName.superParam}>Super</Link>
       </Button>
       <Button>
-        <Link href={gameName.magicLine}>Magic Line</Link>
+        <Link href={gameName.superLine}>Super Line</Link>
       </Button>
        <Button >
-        <Link href={gameName.magicCombo}>Combo Magic</Link>
+        <Link href={gameName.superCombo}>Combo Super</Link>
       </Button>
       <Button>
-        <Link href={gameName.magicKmeans}>Magic Kmeans</Link>
+        <Link href={gameName.superKmeans}>Super Kmeans</Link>
       </Button>
 
     </div>
@@ -70,7 +70,7 @@ export function HomePage({gameName}) {
         background: #2196F3;
       }
       
-      /* Ripple magic */
+      /* Ripple super */
       button{
         position: relative;
         overflow: hidden;
@@ -120,23 +120,23 @@ export async function getServerSideProps(context) {
   let gameName = { 
       megaParam: "",
       powerParam: "",
-      magicParam: "",
+      superParam: "",
       megaline: "/mega/linechart",
       powerline: "/power/linechart",
-      magicLine: "/magic/linechart",
+      superLine: "/super/linechart",
       megaCombo: "/mega/combo",
       powerCombo: "/power/combo",
-      magicCombo: "/magic/combo",
+      superCombo: "/super/combo",
       megaKmeans: "/mega/kmean",
       powerKmeans: "/power/kmean",
-      magicKmeans: "/magic/kmean"
+      superKmeans: "/super/kmean"
 
     };
   try {
     const res = await axios.get(process.env.basepath + "/api/gameName");
     gameName.megaParam = "/mega/0-" + (res.data.mega - 27) + "-" + res.data.mega
     gameName.powerParam = "/power/0-" + (res.data.power - 36) + "-" + res.data.power
-    gameName.magicParam = "/magic/0-" + (res.data.power - 36) + "-" + res.data.power
+    gameName.superParam = "/super/0-" + (res.data.power - 36) + "-" + res.data.power
   } catch (error) {
     console.error(error);
   }
