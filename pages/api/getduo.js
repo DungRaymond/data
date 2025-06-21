@@ -11,9 +11,9 @@ export default async function handler(req, res) {
     if (message === 'mega') {
       fileName = 'modeList45.json';
     } else if (message === 'power') {
-      fileName = 'moseList55.json';
+      fileName = 'modeList55.json';
     } else if (message === 'super') {
-      fileName = 'mostList56.json';
+      fileName = 'modeList56.json';
     } else {
       return res.status(400).json({ error: 'Invalid message value' });
     }

@@ -1,5 +1,6 @@
-import { Button, Grid, useMediaQuery } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 import Head from 'next/head'
+import DuplicateNumberAnalyzer from '../../modules/SBD_component.js';
 
 `use client`
 
@@ -106,6 +107,11 @@ export default function Page({aData}) {
     
       const test = isInclude(aData.data, jackpot);
       setChecked(test)
+  }
+
+  const setsum = () => {
+    const sum = document.getElementById('sumtobreak').value;
+    setSumtobreak(sum)
   }
 
   return(
@@ -296,10 +302,15 @@ export default function Page({aData}) {
         <Grid container item xs={12}>
           <input className='textInput nb' type='text' id={"sumtobreak"} onKeyDown={(event) => {
                 if(event.key === "Enter") {
-                  setSumtobreak(document.getElementById('sumtobreak').value)
+                  setsum()
                 }
               }}/>
 
+        </Grid>
+
+        <Grid container>
+              <DuplicateNumberAnalyzer sbd={aData.sumbreakdown[sumtobreak]} />
+              {/* {console.log(aData.sumbreakdown[sumtobreak])} */}
         </Grid>
 
       <style jsx>{`
@@ -525,13 +536,50 @@ export async function getServerSideProps(context) {
   let aData = {
     basepath: process.env.basepath,
     data: [],
-    modeData: []
+    sumbreakdown: {}
   }
 
-  const reverb = await axios.get(process.env.basepath + '/api/getResult55'); // get results term by term
-    aData.data = JSON.parse(reverb.data);
-  const modeList = await axios.get(process.env.basepath + '/api/getMode56');
-    aData.modeData = JSON.parse(modeList.data)
+  const reverb = await await fetch(process.env.basepath + "api/getrawlog", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get results term by term
+  const sbd = await await fetch(process.env.basepath + "api/getsumbreakdown", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get results term by term
+
+    aData.data = reverb;
+    aData.sumbreakdown = sbd;
 
   return {
     props: { aData }, // will be passed to the page component as props

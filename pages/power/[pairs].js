@@ -119,11 +119,9 @@ export function Page({ aData }) {
       event.preventDefault();
       const count1 = document.getElementById("startTerm").value;
       const count2 = document.getElementById("endTerm").value;
-      axios.get(aData.basepath + "/api/getResult45").then((res) => {
-        let arr = JSON.parse(res.data);
-        let slicedArr = arr.slice(count1 - 1, count2 - 0);
-        setTermplus6(slicedArr);
-      });
+      let arr = aData.getResult;
+      let slicedArr = arr.slice(count1 - 1, count2 - 0);
+      setTermplus6(slicedArr);
     }
   };
 
@@ -603,7 +601,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -625,11 +623,11 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
-                            throw new Error("Network response was not ok");
+                            throw new Error("reverb Network response was not ok");
                           }
                           return res.json(); // Parse the response JSON
                         })
@@ -641,7 +639,7 @@ export async function getServerSideProps(context) {
                         }); // get results term by term
     finalData.resultData = reverb;
 
-    // const reverb = await postfetch(process.env.basepath + "api/getrawlog", {message: 'mega'})
+    // const reverb = await postfetch(process.env.basepath + "api/getrawlog", {message: 'power'})
     // finalData.resultData = reverb
 
     const duo = await fetch(process.env.basepath + "api/getduo", {
@@ -649,11 +647,11 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
-                            throw new Error("Network response was not ok");
+                            throw new Error("Duo Network response was not ok");
                           }
                           return res.json(); // Parse the response JSON
                         })

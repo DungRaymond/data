@@ -11,9 +11,9 @@ export default async function handler(req, res) {
     if (message === 'mega') {
       fileName = 'reverb.45.json';
     } else if (message === 'power') {
-      fileName = 'sumList.55.json';
+      fileName = 'reverb.55.json';
     } else if (message === 'super') {
-      fileName = 'sumList.55.json';
+      fileName = 'reverb.55.json';
     } else {
       return res.status(400).json({ error: 'Invalid message value' });
     }

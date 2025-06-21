@@ -33,13 +33,71 @@ ChartJS.register(
 export async function getServerSideProps() {
   let data = [];
   let avgData = [];
+  let onlysum = [];
   let error = null;
   
   try {
-    const response = await axios.get(process.env.basepath + `/api/apikmeans55`);
-    const responseAvg = await axios.get(process.env.basepath + `/api/apikmeansSumAvg55`);
-    let sumData = JSON.parse(response.data);
-    let sumAvgData = JSON.parse(responseAvg.data);
+    const fullsum = await fetch(process.env.basepath + "api/getfullsumlist", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        });
+    const fullsumavg = await fetch(process.env.basepath + "api/getavgsum", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        });;
+    const onlysumlist = await fetch(process.env.basepath + "api/getonlysum", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        });;
+    let sumData = fullsum;
+    let sumAvgData = fullsumavg;
+    onlysum = onlysumlist;
+    // console.log(onlysum)
     
     if (!Array.isArray(sumData)) {
       throw new Error('Invalid data format');
@@ -69,7 +127,7 @@ export async function getServerSideProps() {
   };
 }
 
-export default function ChartPage({ data, avgData, error }) {
+export default function ChartPage({ data, avgData, onlysum, error }) {
   if (error) {
     return (
       <Container maxWidth="lg" sx={{ mt: 4 }}>
@@ -168,8 +226,8 @@ export default function ChartPage({ data, avgData, error }) {
 
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
-          <GaussianSumChart />
-          <GaussianSum30Chart />
+          <GaussianSumChart sum={onlysum} />
+          <GaussianSum30Chart sum={onlysum} />
           {/* <Typography variant="h4" gutterBottom>
             Line Chart showing Average Of Sum
           </Typography> */}
