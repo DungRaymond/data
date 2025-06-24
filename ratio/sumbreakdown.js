@@ -14,12 +14,12 @@ for(let each of r55) {
   if(big[sum] == undefined) {
     big[sum] = [];
     big[sum].push(each.jackpot)
-    if(sum == 202) {
+    if(sum == 175) {
       sums.push({term: each.term, jackpot: each.jackpot})
     }
   } else {
     big[sum].push(each.jackpot)
-    if(sum == 202) {
+    if(sum == 175) {
       sums.push({term: each.term, jackpot: each.jackpot})
     }
   }
