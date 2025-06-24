@@ -37,7 +37,6 @@ export async function getServerSideProps() {
   let error = null;
   
   try {
-    // const response = await axios.get(process.env.basepath + `/api/apikmeans45`);
     const fullsum = await fetch(process.env.basepath + "api/getfullsumlist", {
                         method: "POST", // Use POST method
                         headers: {

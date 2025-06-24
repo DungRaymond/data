@@ -122,6 +122,7 @@ export async function getServerSideProps() {
     props: {
       data,
       avgData,
+      onlysum,
       error
     }
   };

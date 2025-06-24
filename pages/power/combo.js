@@ -1,6 +1,7 @@
 import { Button, Grid } from '@mui/material';
 import Head from 'next/head'
 import DuplicateNumberAnalyzer from '../../modules/SBD_component.js';
+import "../../styles/global.css"
 
 `use client`
 
