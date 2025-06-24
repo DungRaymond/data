@@ -26,7 +26,7 @@ ChartJS.register(
   Filler
 );
 
-const GaussianMegaLatest = ({sum}) => {
+const GaussianSixNumbersChart = ({sum}) => {
   const [chartType, setChartType] = useState('line');
   const [sumData, setSumData] = useState([]);
   const [inputSum, setInputSum] = useState('');
@@ -41,7 +41,7 @@ const GaussianMegaLatest = ({sum}) => {
   });
 
   // Sample data for 6 numbers from 1-45 - replace with your actual sum data
-  const [sampleSums] = useState(sum.slice(1300, sum.length));
+  const [sampleSums] = useState(sum.slice(1200, sum.length));
 
   // Initialize with sample data
   useEffect(() => {
@@ -75,9 +75,9 @@ const GaussianMegaLatest = ({sum}) => {
     });
   }, [sumData]);
 
-  // Create histogram bins
+  // Create histogram bins with fixed bin size of 4
   const createHistogramData = () => {
-    const binSize = 8;
+    const binSize = 4; // Changed from 3 to 4
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -105,11 +105,12 @@ const GaussianMegaLatest = ({sum}) => {
     const points = [];
     const labels = [];
     const { mean, stdDev } = statistics;
+    const binSize = 4; // Use bin size 4
     
-    for (let x = statistics.min; x <= statistics.max; x += 3) {
+    for (let x = statistics.min; x <= statistics.max; x += 1) { // Smaller step for smoother curve
       const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                 Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
-      points.push(y * sumData.length * 3); // Scale to match histogram
+      points.push(y * sumData.length * binSize); // Scale to match histogram with bin size 4
       labels.push(x);
     }
     
@@ -120,13 +121,13 @@ const GaussianMegaLatest = ({sum}) => {
   const gaussianCurve = generateGaussianCurve();
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 7}`),
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`), // Changed from bin + 2 to bin + 3
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 8);
+            const binIndex = Math.floor((x - bins[0]) / 4); // Use bin size 4
             return frequencies[binIndex] || 0;
           }) : frequencies,
         backgroundColor: 'rgba(76, 175, 80, 0.7)',
@@ -139,10 +140,10 @@ const GaussianMegaLatest = ({sum}) => {
         label: 'Theoretical Gaussian Curve',
         data: chartType === 'line' ? gaussianCurve.points : 
           bins.map(bin => {
-            const x = bin + 4; // Center of bin
+            const x = bin + 2; // Center of bin (bin size 4, so center is at +2)
             const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) * 
                      Math.exp(-0.5 * Math.pow((x - statistics.mean) / statistics.stdDev, 2));
-            return y * sumData.length * 8; // Scale to match histogram
+            return y * sumData.length * 4; // Scale to match histogram with bin size 4
           }),
         backgroundColor: 'rgba(255, 152, 0, 0.2)',
         borderColor: 'rgba(255, 152, 0, 1)',
@@ -228,6 +229,17 @@ const GaussianMegaLatest = ({sum}) => {
     }
   };
 
+  const removeLastSum = () => {
+    if (sumData.length > 0) {
+      setSumData(sumData.slice(0, -1));
+    }
+  };
+  const remove10LastSum = () => {
+    if (sumData.length > 0) {
+      setSumData(sumData.slice(0, -10));
+    }
+  };
+
   const clearData = () => {
     setSumData([]);
   };
@@ -264,7 +276,7 @@ const GaussianMegaLatest = ({sum}) => {
     },
     grid: {
       display: 'grid',
-      gridTemplateColumns: '320px 1fr',
+      gridTemplateColumns: '320px calc(100% - 360px)',
       gap: '20px',
       alignItems: 'start'
     },
@@ -279,7 +291,8 @@ const GaussianMegaLatest = ({sum}) => {
       padding: '20px',
       borderRadius: '8px',
       border: '1px solid #e0e0e0',
-      height: '500px'
+      height: '500px',
+       minWidth: '1000px'
     },
     statItem: {
       margin: '8px 0',
@@ -321,6 +334,16 @@ const GaussianMegaLatest = ({sum}) => {
       cursor: 'pointer',
       fontSize: '14px'
     },
+    buttonDanger: {
+      padding: '8px 16px',
+      margin: '5px',
+      backgroundColor: '#f44336',
+      color: 'white',
+      border: 'none',
+      borderRadius: '4px',
+      cursor: 'pointer',
+      fontSize: '14px'
+    },
     chip: {
       display: 'inline-block',
       padding: '4px 8px',
@@ -332,10 +355,10 @@ const GaussianMegaLatest = ({sum}) => {
       color: '#2e7d32'
     },
     chipContainer: {
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: '4px',
-      marginTop: '10px'
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '4px',
+    marginTop: '10px'
     },
     description: {
       marginTop: '20px',
@@ -356,16 +379,6 @@ const GaussianMegaLatest = ({sum}) => {
 
   return (
     <div style={styles.container}>
-      {/* <div style={styles.header}>
-        <h1 style={styles.title}>Gaussian Distribution Analysis</h1>
-        <p style={styles.subtitle}>Sum of 6 distinct numbers from 1 to 45</p>
-        <div style={styles.theoreticalNote}>
-          <strong>Theoretical Range:</strong> Minimum sum = 21 (1+2+3+4+5+6), Maximum sum = 255 (40+41+42+43+44+45)
-          <br />
-          <strong>Your Data Range:</strong> 47 to 234 (constraint-specific subset)
-        </div>
-      </div> */}
-
       <div style={styles.grid}>
         <div style={styles.sidebar}>
           <h3>Statistics</h3>
@@ -425,6 +438,20 @@ const GaussianMegaLatest = ({sum}) => {
             <button style={styles.button} onClick={addSum}>
               Add Sum
             </button>
+            <button 
+              style={styles.buttonDanger} 
+              onClick={removeLastSum}
+              disabled={sumData.length === 0}
+            >
+              Remove Last
+            </button>
+            <button 
+              style={styles.buttonDanger} 
+              onClick={remove10LastSum}
+              disabled={sumData.length === 0}
+            >
+              Remove 10 Last
+            </button>
           </div>
 
           <div style={{ marginTop: '20px' }}>
@@ -439,7 +466,7 @@ const GaussianMegaLatest = ({sum}) => {
           <div>
             <h4>Recent Sums:</h4>
             <div style={styles.chipContainer}>
-              {sumData.slice(-35).map((sum, index) => (
+              {sumData.map((sum, index) => (
                 <span key={index} style={styles.chip}>
                   {sum}
                 </span>
@@ -456,31 +483,8 @@ const GaussianMegaLatest = ({sum}) => {
           )}
         </div>
       </div>
-
-      {/* <div style={styles.description}>
-        <h3>About This Analysis</h3>
-        <p>
-          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 6 distinct numbers from 1 to 45. 
-          The <strong style={{color: '#4CAF50'}}>green area/bars</strong> show the actual frequency distribution of your data, 
-          while the <strong style={{color: '#FF9800'}}>orange line</strong> shows the theoretical Gaussian curve based on your data's mean and standard deviation.
-        </p>
-        <p>
-          <strong>Key insights:</strong> The theoretical minimum sum is 21 (1+2+3+4+5+6) and maximum is 255 (40+41+42+43+44+45). 
-          However, your data shows a range of 47-234, indicating specific constraints or a subset of all possible combinations.
-          Most combinations will cluster around the mean value, creating the characteristic bell curve shape.
-        </p>
-        <p>
-          <strong>Statistical Interpretation:</strong>
-        </p>
-        <ul style={{ marginLeft: '20px' }}>
-          <li><strong>Skewness:</strong> Measures asymmetry. Values near 0 indicate symmetry, positive values indicate right tail, negative values indicate left tail.</li>
-          <li><strong>Kurtosis:</strong> Measures tail heaviness compared to normal distribution. Values near 0 are normal, positive values have heavier tails, negative values have lighter tails.</li>
-          <li><strong>Perfect Gaussian:</strong> Would have skewness = 0 and excess kurtosis = 0.</li>
-          <li><strong>6-number combinations:</strong> From 1-45, there are C(45,6) = 5,886,775 total possible combinations.</li>
-        </ul>
-      </div> */}
     </div>
   );
 };
 
-export default GaussianMegaLatest;
+export default GaussianSixNumbersChart;

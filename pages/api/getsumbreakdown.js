@@ -9,7 +9,7 @@ export default async function handler(req, res) {
 
     let fileName;
     if (message === 'mega') {
-      fileName = 'sumbreakdown.json';
+      fileName = 'sumbreakdown45.json';
     } else if (message === 'power') {
       fileName = 'sumbreakdown55.json';
     } else if (message === 'super') {

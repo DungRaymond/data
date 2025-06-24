@@ -75,9 +75,9 @@ const GaussianSumChart = ({sum}) => {
     });
   }, [sumData]);
 
-  // Create histogram bins
+  // Create histogram bins with fixed bin size of 4
   const createHistogramData = () => {
-    const binSize = 8;
+    const binSize = 4; // Fixed bin size of 4
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -100,57 +100,80 @@ const GaussianSumChart = ({sum}) => {
     return { bins, frequencies };
   };
 
-  // Generate theoretical Gaussian curve
+  // Generate theoretical Gaussian curve - FIXED VERSION
   const generateGaussianCurve = () => {
     const points = [];
     const labels = [];
-    const { mean, stdDev } = statistics;
+    const { mean, stdDev, count } = statistics;
+    const binSize = 4;
     
-    for (let x = statistics.min; x <= statistics.max; x += 3) {
-      const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
-                Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
-      points.push(y * sumData.length * 3); // Scale to match histogram
+    // Generate points for the theoretical curve
+    for (let x = statistics.min; x <= statistics.max; x += 2) {
+      // Standard Gaussian probability density function
+      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+                           Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
+      
+      // Scale by total count and bin width to match histogram
+      // For continuous approximation, we multiply by the bin width (4) and total count
+      const scaledValue = gaussianValue * count * binSize;
+      
+      points.push(scaledValue);
       labels.push(x);
     }
     
     return { labels, points };
   };
 
+  // Generate theoretical Gaussian for bar chart
+  const generateGaussianForBars = (bins) => {
+    const { mean, stdDev, count } = statistics;
+    const binSize = 4;
+    
+    return bins.map(binStart => {
+      // Use the center of the bin for calculation
+      const binCenter = binStart + binSize / 2;
+      
+      // Calculate Gaussian probability density at bin center
+      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+                           Math.exp(-0.5 * Math.pow((binCenter - mean) / stdDev, 2));
+      
+      // Scale by total count and bin width
+      return gaussianValue * count * binSize;
+    });
+  };
+
   const { bins, frequencies } = createHistogramData();
   const gaussianCurve = generateGaussianCurve();
+  const gaussianBars = generateGaussianForBars(bins);
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 7}`),
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`),
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
+          // For line chart, map Gaussian curve labels to histogram frequencies
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 8);
-            return frequencies[binIndex] || 0;
+            const binIndex = Math.floor((x - bins[0]) / 4);
+            return binIndex >= 0 && binIndex < frequencies.length ? frequencies[binIndex] : 0;
           }) : frequencies,
         backgroundColor: 'rgba(54, 162, 235, 0.7)',
         borderColor: 'rgba(54, 162, 235, 1)',
         borderWidth: 2,
         fill: chartType === 'line',
-        tension: 0.4
+        tension: 0.4,
+        type: chartType === 'line' ? 'line' : 'bar'
       },
       {
         label: 'Theoretical Gaussian Curve',
-        data: chartType === 'line' ? gaussianCurve.points : 
-          bins.map(bin => {
-            const x = bin + 4; // Center of bin
-            const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) * 
-                     Math.exp(-0.5 * Math.pow((x - statistics.mean) / statistics.stdDev, 2));
-            return y * sumData.length * 8; // Scale to match histogram
-          }),
+        data: chartType === 'line' ? gaussianCurve.points : gaussianBars,
         backgroundColor: 'rgba(255, 99, 132, 0.2)',
         borderColor: 'rgba(255, 99, 132, 1)',
         borderWidth: 3,
         type: 'line',
         fill: false,
         tension: 0.4,
-        pointRadius: 2
+        pointRadius: chartType === 'line' ? 0 : 2
       }
     ]
   };
@@ -169,7 +192,7 @@ const GaussianSumChart = ({sum}) => {
       },
       title: {
         display: true,
-        text: 'Gaussian Distribution of Sum Values (7 Distinct Numbers from 1-55)',
+        text: 'Gaussian Distribution of Sum Values (6 Distinct Numbers from 1-55)',
         font: {
           size: 18,
           weight: 'bold'
@@ -353,9 +376,9 @@ const GaussianSumChart = ({sum}) => {
     },
     chipContainer: {
       display: 'flex',
-  flexWrap: 'wrap',
-  gap: '4px',
-  marginTop: '10px'
+      flexWrap: 'wrap',
+      gap: '4px',
+      marginTop: '10px'
     },
     description: {
       marginTop: '20px',
@@ -457,7 +480,7 @@ const GaussianSumChart = ({sum}) => {
             </button>
           </div>
 
-          <div>
+          {/* <div>
             <h4>Recent Sums:</h4>
             <div style={styles.chipContainer}>
               {sumData.slice(-30).map((sum, index) => (
@@ -466,7 +489,7 @@ const GaussianSumChart = ({sum}) => {
                 </span>
               ))}
             </div>
-          </div>
+          </div> */}
         </div>
 
         <div style={styles.chartContainer}>
@@ -477,28 +500,6 @@ const GaussianSumChart = ({sum}) => {
           )}
         </div>
       </div>
-
-      {/* <div style={styles.description}>
-        <h3>About This Analysis</h3>
-        <p>
-          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 7 distinct numbers from 1 to 55. 
-          The <strong style={{color: '#2196f3'}}>blue area/bars</strong> show the actual frequency distribution of your data, 
-          while the <strong style={{color: '#f44336'}}>red line</strong> shows the theoretical Gaussian curve based on your data's mean and standard deviation.
-        </p>
-        <p>
-          <strong>Key insights:</strong> The minimum possible sum is 28 (1+2+3+4+5+6+7) and the maximum is 329 (49+50+51+52+53+54+55). 
-          However, your real data shows a range of 64-304, which suggests there may be additional constraints or this represents a subset of possible combinations.
-          Most combinations will cluster around the mean value, creating the characteristic bell curve shape of a normal distribution.
-        </p>
-        <p>
-          <strong>Statistical Interpretation:</strong>
-        </p>
-        <ul style={{ marginLeft: '20px' }}>
-          <li><strong>Skewness:</strong> Measures asymmetry. Values near 0 indicate symmetry, positive values indicate right tail, negative values indicate left tail.</li>
-          <li><strong>Kurtosis:</strong> Measures tail heaviness compared to normal distribution. Values near 0 are normal, positive values have heavier tails, negative values have lighter tails.</li>
-          <li><strong>Perfect Gaussian:</strong> Would have skewness = 0 and excess kurtosis = 0.</li>
-        </ul>
-      </div> */}
     </div>
   );
 };

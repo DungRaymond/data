@@ -1,7 +1,6 @@
 import { Button, Grid } from '@mui/material';
 import Head from 'next/head'
 import DuplicateNumberAnalyzer from '../../modules/SBD_component.js';
-import "../../styles/global.css"
 
 `use client`
 
@@ -309,7 +308,7 @@ export default function Page({aData}) {
 
         </Grid>
 
-        <Grid container>
+        <Grid container xs={12}>
               <DuplicateNumberAnalyzer sbd={aData.sumbreakdown[sumtobreak]} />
               {/* {console.log(aData.sumbreakdown[sumtobreak])} */}
         </Grid>
@@ -564,7 +563,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "power" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {

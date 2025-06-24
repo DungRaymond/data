@@ -273,9 +273,26 @@ export async function getServerSideProps(context) {
         parsed: []
     };
     try {
-    const response = await axios.get(process.env.basepath + `/api/ratio55`); // get analyzed from result
-    let ratioDatas = JSON.parse(response.data);
-    for( let [index, each] of ratioDatas.entries()) {
+    const response = await fetch(process.env.basepath + "api/getratio", {
+                        method: "POST", // Use POST method
+                        headers: {
+                          "Content-Type": "application/json" // Specify content type
+                        },
+                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
+                      })
+                        .then((res) => {
+                          if (!res.ok) {
+                            throw new Error("Network response was not ok");
+                          }
+                          return res.json(); // Parse the response JSON
+                        })
+                        .then((data) => {
+                          return data
+                        })
+                        .catch((error) => {
+                          console.error("Fetch error:", error); // Handle any fetch errors
+                        }); // get analyzed from result
+    for( let [index, each] of response.entries()) {
       let arr = each.ratios.map(ea => {
         return {x: ea.term, y: ea.ratio}
       })

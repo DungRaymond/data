@@ -75,9 +75,9 @@ const GaussianSixNumbersChart = ({sum}) => {
     });
   }, [sumData]);
 
-  // Create histogram bins
+  // Create histogram bins with fixed bin size of 4
   const createHistogramData = () => {
-    const binSize = 3; // Changed from 8 to 3
+    const binSize = 4; // Changed from 3 to 4
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -105,12 +105,12 @@ const GaussianSixNumbersChart = ({sum}) => {
     const points = [];
     const labels = [];
     const { mean, stdDev } = statistics;
-    const binSize = 3; // Use the same bin size
+    const binSize = 4; // Use bin size 4
     
     for (let x = statistics.min; x <= statistics.max; x += 1) { // Smaller step for smoother curve
       const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                 Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
-      points.push(y * sumData.length * binSize); // Scale to match histogram with correct bin size
+      points.push(y * sumData.length * binSize); // Scale to match histogram with bin size 4
       labels.push(x);
     }
     
@@ -121,13 +121,13 @@ const GaussianSixNumbersChart = ({sum}) => {
   const gaussianCurve = generateGaussianCurve();
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 2}`), // Changed from bin + 7 to bin + 2
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`), // Changed from bin + 2 to bin + 3
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 3); // Use bin size 3
+            const binIndex = Math.floor((x - bins[0]) / 4); // Use bin size 4
             return frequencies[binIndex] || 0;
           }) : frequencies,
         backgroundColor: 'rgba(76, 175, 80, 0.7)',
@@ -140,10 +140,10 @@ const GaussianSixNumbersChart = ({sum}) => {
         label: 'Theoretical Gaussian Curve',
         data: chartType === 'line' ? gaussianCurve.points : 
           bins.map(bin => {
-            const x = bin + 1.5; // Center of bin (bin size 3, so center is at +1.5)
+            const x = bin + 2; // Center of bin (bin size 4, so center is at +2)
             const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) * 
                      Math.exp(-0.5 * Math.pow((x - statistics.mean) / statistics.stdDev, 2));
-            return y * sumData.length * 3; // Scale to match histogram with bin size 3
+            return y * sumData.length * 4; // Scale to match histogram with bin size 4
           }),
         backgroundColor: 'rgba(255, 152, 0, 0.2)',
         borderColor: 'rgba(255, 152, 0, 1)',
@@ -463,7 +463,7 @@ const GaussianSixNumbersChart = ({sum}) => {
             </button>
           </div>
 
-          <div>
+          {/* <div>
             <h4>Recent Sums:</h4>
             <div style={styles.chipContainer}>
               {sumData.slice(-35).map((sum, index) => (
@@ -472,7 +472,7 @@ const GaussianSixNumbersChart = ({sum}) => {
                 </span>
               ))}
             </div>
-          </div>
+          </div> */}
         </div>
 
         <div style={styles.chartContainer}>

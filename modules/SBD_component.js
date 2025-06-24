@@ -49,15 +49,15 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
   };
 
   return (
-    <div style={{ maxWidth: '1800px', margin: '0 auto', padding: '20px' }}>
+    <div style={{ maxWidth: '1920px',width: '1600px', margin: '0 auto', padding: '20px', fontFamily: 'Helvetica' }}>
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 'bold', color: '#2563eb', marginBottom: '8px' }}>
+        {/* <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#2563eb', marginBottom: '8px' }}>
           Lottery Numbers Analysis
-        </h1>
-        <p style={{ color: '#6b7280', fontSize: '20px' }}>
+        </h1> */}
+        {/* <p style={{ color: '#6b7280', fontSize: '24px' }}>
           Statistical analysis of {data.length} number sets
-        </p>
+        </p> */}
       </div>
       
       {/* Key Metrics */}
@@ -74,8 +74,8 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           padding: '20px', 
           textAlign: 'center' 
         }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#2563eb' }}>{data.length}</div>
-          <div style={{ color: '#6b7280', fontSize: '14px' }}>Total Sets</div>
+          <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#2563eb' }}>{data.length}</div>
+          <div style={{ color: '#6b7280', fontSize: '16px' }}>Total Sets</div>
         </div>
         
         <div style={{ 
@@ -85,10 +85,10 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           padding: '20px', 
           textAlign: 'center' 
         }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#dc2626' }}>
+          <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#dc2626' }}>
             {Object.keys(duplicates).length}
           </div>
-          <div style={{ color: '#6b7280', fontSize: '14px' }}>Duplicates</div>
+          <div style={{ color: '#6b7280', fontSize: '16px' }}>Duplicates</div>
         </div>
         
         <div style={{ 
@@ -98,8 +98,8 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           padding: '20px', 
           textAlign: 'center' 
         }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#059669' }}>{uniqueNumbers}</div>
-          <div style={{ color: '#6b7280', fontSize: '14px' }}>Unique Numbers</div>
+          <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#059669' }}>{uniqueNumbers}</div>
+          <div style={{ color: '#6b7280', fontSize: '16px' }}>Unique Numbers</div>
         </div>
         
         <div style={{ 
@@ -109,8 +109,8 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           padding: '20px', 
           textAlign: 'center' 
         }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#ea580c' }}>{duplicateRate}%</div>
-          <div style={{ color: '#6b7280', fontSize: '14px' }}>Duplicate Rate</div>
+          <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#ea580c' }}>{duplicateRate}%</div>
+          <div style={{ color: '#6b7280', fontSize: '16px' }}>Duplicate Rate</div>
         </div>
       </div>
 
@@ -122,7 +122,7 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
         padding: '20px', 
         marginBottom: '30px' 
       }}>
-        <h3 style={{ fontSize: '18px', fontWeight: 'bold', color: '#2563eb', marginBottom: '15px' }}>
+        <h3 style={{ fontSize: '22px', fontWeight: 'bold', color: '#2563eb', marginBottom: '15px' }}>
           Duplicate Numbers Overview
         </h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -132,9 +132,9 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
               style={{
                 backgroundColor: getBadgeColor(count),
                 color: 'white',
-                padding: '4px 12px',
+                padding: '6px 14px',
                 borderRadius: '20px',
-                fontSize: '14px',
+                fontSize: '16px',
                 fontWeight: '500'
               }}
             >
@@ -154,13 +154,14 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           <button
             onClick={() => setActiveTab('duplicates')}
             style={{
-              padding: '12px 24px',
+              padding: '16px 28px',
               border: 'none',
               background: activeTab === 'duplicates' ? '#2563eb' : 'transparent',
               color: activeTab === 'duplicates' ? 'white' : '#6b7280',
               borderRadius: '8px 0 0 0',
               cursor: 'pointer',
-              fontWeight: '500'
+              fontWeight: '500',
+              fontSize: '16px'
             }}
           >
             Duplicate Numbers
@@ -168,12 +169,13 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           <button
             onClick={() => setActiveTab('all')}
             style={{
-              padding: '12px 24px',
+              padding: '16px 28px',
               border: 'none',
               background: activeTab === 'all' ? '#2563eb' : 'transparent',
               color: activeTab === 'all' ? 'white' : '#6b7280',
               cursor: 'pointer',
-              fontWeight: '500'
+              fontWeight: '500',
+              fontSize: '16px'
             }}
           >
             All Numbers
@@ -183,17 +185,17 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
         <div style={{ padding: '20px' }}>
           {activeTab === 'duplicates' ? (
             <>
-              <h4 style={{ fontSize: '16px', fontWeight: 'bold', color: '#2563eb', marginBottom: '15px' }}>
+              <h4 style={{ fontSize: '20px', fontWeight: 'bold', color: '#2563eb', marginBottom: '15px' }}>
                 Detailed Frequency Analysis - Duplicates Only
               </h4>
               
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#f9fafb' }}>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Number</th>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Frequency</th>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Percentage</th>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Extra Occurrences</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Number</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Frequency</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Percentage</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Extra Occurrences</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -203,23 +205,24 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
                     
                     return (
                       <tr key={number} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                        <td style={{ padding: '12px' }}>
+                        <td style={{ padding: '16px' }}>
                           <span style={{
                             backgroundColor: '#dbeafe',
                             color: '#2563eb',
-                            padding: '2px 8px',
+                            padding: '4px 10px',
                             borderRadius: '4px',
-                            fontSize: '14px'
+                            fontSize: '16px'
                           }}>
                             {number}
                           </span>
                         </td>
-                        <td style={{ padding: '12px', fontWeight: '500' }}>{count} times</td>
-                        <td style={{ padding: '12px', color: '#6b7280' }}>{percentage}%</td>
+                        <td style={{ padding: '16px', fontWeight: '500', fontSize: '16px' }}>{count} times</td>
+                        <td style={{ padding: '16px', color: '#6b7280', fontSize: '16px' }}>{percentage}%</td>
                         <td style={{ 
-                          padding: '12px',
+                          padding: '16px',
                           color: extraOccurrences > 2 ? '#dc2626' : '#6b7280',
-                          fontWeight: extraOccurrences > 2 ? 'bold' : 'normal'
+                          fontWeight: extraOccurrences > 2 ? 'bold' : 'normal',
+                          fontSize: '16px'
                         }}>
                           +{extraOccurrences}
                         </td>
@@ -231,17 +234,17 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
             </>
           ) : (
             <>
-              <h4 style={{ fontSize: '16px', fontWeight: 'bold', color: '#059669', marginBottom: '15px' }}>
+              <h4 style={{ fontSize: '20px', fontWeight: 'bold', color: '#059669', marginBottom: '15px' }}>
                 Complete Number Frequency Analysis
               </h4>
               
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#f9fafb' }}>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Number</th>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Frequency</th>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Percentage</th>
-                    <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>Type</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Number</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Frequency</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Percentage</th>
+                    <th style={{ padding: '16px', textAlign: 'left', borderBottom: '1px solid #e5e7eb', fontSize: '16px' }}>Type</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -257,31 +260,32 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
                           borderBottom: '1px solid #f3f4f6'
                         }}
                       >
-                        <td style={{ padding: '12px' }}>
+                        <td style={{ padding: '16px' }}>
                           <span style={{
                             backgroundColor: isDuplicate ? '#fbbf24' : '#d1fae5',
                             color: isDuplicate ? '#92400e' : '#065f46',
-                            padding: '2px 8px',
+                            padding: '4px 10px',
                             borderRadius: '4px',
-                            fontSize: '14px'
+                            fontSize: '16px'
                           }}>
                             {number}
                           </span>
                         </td>
                         <td style={{ 
-                          padding: '12px', 
-                          fontWeight: isDuplicate ? 'bold' : '500' 
+                          padding: '16px', 
+                          fontWeight: isDuplicate ? 'bold' : '500',
+                          fontSize: '16px'
                         }}>
                           {count} {count === 1 ? 'time' : 'times'}
                         </td>
-                        <td style={{ padding: '12px', color: '#6b7280' }}>{percentage}%</td>
-                        <td style={{ padding: '12px' }}>
+                        <td style={{ padding: '16px', color: '#6b7280', fontSize: '16px' }}>{percentage}%</td>
+                        <td style={{ padding: '16px' }}>
                           <span style={{
                             backgroundColor: isDuplicate ? '#fef3c7' : '#d1fae5',
                             color: isDuplicate ? '#92400e' : '#065f46',
-                            padding: '2px 8px',
+                            padding: '4px 10px',
                             borderRadius: '4px',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             border: `1px solid ${isDuplicate ? '#fbbf24' : '#059669'}`
                           }}>
                             {isDuplicate ? "Duplicate" : "Unique"}
@@ -300,22 +304,22 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
       {/* Footer Statistics */}
       <div style={{ 
         marginTop: '30px', 
-        padding: '15px', 
+        padding: '20px', 
         backgroundColor: '#f9fafb', 
         borderRadius: '8px',
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
         gap: '15px'
       }}>
-        <div style={{ fontSize: '14px', color: '#6b7280' }}>
+        <div style={{ fontSize: '16px', color: '#6b7280' }}>
           <strong>Most Frequent:</strong> {sortedDuplicates[0]?.[0] || 'N/A'} 
           ({sortedDuplicates[0]?.[1] || 0} occurrences)
         </div>
-        <div style={{ fontSize: '14px', color: '#6b7280' }}>
+        <div style={{ fontSize: '16px', color: '#6b7280' }}>
           <strong>Unique Numbers:</strong> {uniqueNumbers - Object.keys(duplicates).length} 
           (appear only once)
         </div>
-        <div style={{ fontSize: '14px', color: '#6b7280' }}>
+        <div style={{ fontSize: '16px', color: '#6b7280' }}>
           <strong>Analysis Date:</strong> {new Date().toLocaleDateString()}
         </div>
       </div>
