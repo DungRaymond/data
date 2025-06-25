@@ -81,9 +81,9 @@ const GaussianSumChart = ({sum = []}) => {
     searchSum === '' || sum.toString().includes(searchSum)
   );
 
-  // Create histogram bins with fixed bin size of 4
+  // Create histogram bins with fixed bin size of 2
   const createHistogramData = () => {
-    const binSize = 4; // Fixed bin size of 4
+    const binSize = 2; // Fixed bin size of 2
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -106,21 +106,20 @@ const GaussianSumChart = ({sum = []}) => {
     return { bins, frequencies };
   };
 
-  // Generate theoretical Gaussian curve - FIXED VERSION
+  // Generate theoretical Gaussian curve
   const generateGaussianCurve = () => {
     const points = [];
     const labels = [];
     const { mean, stdDev, count } = statistics;
-    const binSize = 4;
+    const binSize = 2;
     
     // Generate points for the theoretical curve
-    for (let x = statistics.min; x <= statistics.max; x += 2) {
+    for (let x = statistics.min; x <= statistics.max; x += 1) {
       // Standard Gaussian probability density function
       const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                            Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
       
       // Scale by total count and bin width to match histogram
-      // For continuous approximation, we multiply by the bin width (4) and total count
       const scaledValue = gaussianValue * count * binSize;
       
       points.push(scaledValue);
@@ -133,7 +132,7 @@ const GaussianSumChart = ({sum = []}) => {
   // Generate theoretical Gaussian for bar chart
   const generateGaussianForBars = (bins) => {
     const { mean, stdDev, count } = statistics;
-    const binSize = 4;
+    const binSize = 2;
     
     return bins.map(binStart => {
       // Use the center of the bin for calculation
@@ -153,14 +152,14 @@ const GaussianSumChart = ({sum = []}) => {
   const gaussianBars = generateGaussianForBars(bins);
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`),
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 1}`),
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
           // For line chart, map Gaussian curve labels to histogram frequencies
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 4);
+            const binIndex = Math.floor((x - bins[0]) / 2);
             return binIndex >= 0 && binIndex < frequencies.length ? frequencies[binIndex] : 0;
           }) : frequencies,
         backgroundColor: 'rgba(54, 162, 235, 0.7)',
@@ -198,7 +197,7 @@ const GaussianSumChart = ({sum = []}) => {
       },
       title: {
         display: true,
-        text: 'Gaussian Distribution of Sum Values (6 Distinct Numbers from 1-55)',
+        text: 'Gaussian Distribution of Sum Values - Bin Size 2',
         font: {
           size: 18,
           weight: 'bold'
@@ -449,7 +448,7 @@ const GaussianSumChart = ({sum = []}) => {
     <div style={styles.container}>
       <div style={styles.header}>
         <h1 style={styles.title}>Gaussian Distribution Analysis</h1>
-        <p style={styles.subtitle}>Sum of 6 distinct numbers from 1 to 55</p>
+        <p style={styles.subtitle}>Fixed Bin Size 2 - Sum of 6 distinct numbers from 1 to 55</p>
       </div>
 
       <div style={styles.grid}>
@@ -457,6 +456,12 @@ const GaussianSumChart = ({sum = []}) => {
           <h3>Statistics</h3>
           <div style={styles.statItem}>
             <strong>Sample Size:</strong> {statistics.count}
+          </div>
+          <div style={styles.statItem}>
+            <strong>Bin Size:</strong> 2 (Fixed)
+          </div>
+          <div style={styles.statItem}>
+            <strong>Number of Bins:</strong> {bins.length}
           </div>
           <div style={styles.statItem}>
             <strong>Mean:</strong> {statistics.mean.toFixed(2)}
