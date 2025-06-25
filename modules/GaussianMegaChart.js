@@ -26,7 +26,7 @@ ChartJS.register(
   Filler
 );
 
-const GaussianSixNumbersChart = ({sum}) => {
+const GaussianSumChart = ({sum}) => {
   const [chartType, setChartType] = useState('line');
   const [sumData, setSumData] = useState([]);
   const [inputSum, setInputSum] = useState('');
@@ -40,7 +40,7 @@ const GaussianSixNumbersChart = ({sum}) => {
     kurtosis: 0
   });
 
-  // Sample data for 6 numbers from 1-45 - replace with your actual sum data
+  // Sample data - replace with your actual sum data
   const [sampleSums] = useState(sum);
 
   // Initialize with sample data
@@ -77,7 +77,7 @@ const GaussianSixNumbersChart = ({sum}) => {
 
   // Create histogram bins with fixed bin size of 4
   const createHistogramData = () => {
-    const binSize = 4; // Changed from 3 to 4
+    const binSize = 4; // Fixed bin size of 4
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -100,58 +100,80 @@ const GaussianSixNumbersChart = ({sum}) => {
     return { bins, frequencies };
   };
 
-  // Generate theoretical Gaussian curve
+  // Generate theoretical Gaussian curve - FIXED VERSION
   const generateGaussianCurve = () => {
     const points = [];
     const labels = [];
-    const { mean, stdDev } = statistics;
-    const binSize = 4; // Use bin size 4
+    const { mean, stdDev, count } = statistics;
+    const binSize = 4;
     
-    for (let x = statistics.min; x <= statistics.max; x += 1) { // Smaller step for smoother curve
-      const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
-                Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
-      points.push(y * sumData.length * binSize); // Scale to match histogram with bin size 4
+    // Generate points for the theoretical curve
+    for (let x = statistics.min; x <= statistics.max; x += 2) {
+      // Standard Gaussian probability density function
+      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+                           Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
+      
+      // Scale by total count and bin width to match histogram
+      // For continuous approximation, we multiply by the bin width (4) and total count
+      const scaledValue = gaussianValue * count * binSize;
+      
+      points.push(scaledValue);
       labels.push(x);
     }
     
     return { labels, points };
   };
 
+  // Generate theoretical Gaussian for bar chart
+  const generateGaussianForBars = (bins) => {
+    const { mean, stdDev, count } = statistics;
+    const binSize = 4;
+    
+    return bins.map(binStart => {
+      // Use the center of the bin for calculation
+      const binCenter = binStart + binSize / 2;
+      
+      // Calculate Gaussian probability density at bin center
+      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+                           Math.exp(-0.5 * Math.pow((binCenter - mean) / stdDev, 2));
+      
+      // Scale by total count and bin width
+      return gaussianValue * count * binSize;
+    });
+  };
+
   const { bins, frequencies } = createHistogramData();
   const gaussianCurve = generateGaussianCurve();
+  const gaussianBars = generateGaussianForBars(bins);
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`), // Changed from bin + 2 to bin + 3
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`),
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
+          // For line chart, map Gaussian curve labels to histogram frequencies
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 4); // Use bin size 4
-            return frequencies[binIndex] || 0;
+            const binIndex = Math.floor((x - bins[0]) / 4);
+            return binIndex >= 0 && binIndex < frequencies.length ? frequencies[binIndex] : 0;
           }) : frequencies,
-        backgroundColor: 'rgba(76, 175, 80, 0.7)',
-        borderColor: 'rgba(76, 175, 80, 1)',
+        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+        borderColor: 'rgba(54, 162, 235, 1)',
         borderWidth: 2,
         fill: chartType === 'line',
-        tension: 0.4
+        tension: 0.4,
+        type: chartType === 'line' ? 'line' : 'bar'
       },
       {
         label: 'Theoretical Gaussian Curve',
-        data: chartType === 'line' ? gaussianCurve.points : 
-          bins.map(bin => {
-            const x = bin + 2; // Center of bin (bin size 4, so center is at +2)
-            const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) * 
-                     Math.exp(-0.5 * Math.pow((x - statistics.mean) / statistics.stdDev, 2));
-            return y * sumData.length * 4; // Scale to match histogram with bin size 4
-          }),
-        backgroundColor: 'rgba(255, 152, 0, 0.2)',
-        borderColor: 'rgba(255, 152, 0, 1)',
+        data: chartType === 'line' ? gaussianCurve.points : gaussianBars,
+        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+        borderColor: 'rgba(255, 99, 132, 1)',
         borderWidth: 3,
         type: 'line',
         fill: false,
         tension: 0.4,
-        pointRadius: 2
+        pointRadius: chartType === 'line' ? 0 : 2
       }
     ]
   };
@@ -170,7 +192,7 @@ const GaussianSixNumbersChart = ({sum}) => {
       },
       title: {
         display: true,
-        text: 'Gaussian Distribution of Sum Values (6 Distinct Numbers from 1-45)',
+        text: 'Gaussian Distribution of Sum Values (6 Distinct Numbers from 1-55)',
         font: {
           size: 18,
           weight: 'bold'
@@ -223,12 +245,11 @@ const GaussianSixNumbersChart = ({sum}) => {
 
   const addSum = () => {
     const sum = parseInt(inputSum);
-    if (sum >= 47 && sum <= 234 && !isNaN(sum)) {
+    if (sum >= 64 && sum <= 304 && !isNaN(sum)) {
       setSumData([...sumData, sum]);
       setInputSum('');
     }
   };
-
   const removeLastSum = () => {
     if (sumData.length > 0) {
       setSumData(sumData.slice(0, -1));
@@ -256,7 +277,7 @@ const GaussianSixNumbersChart = ({sum}) => {
 
   const styles = {
     container: {
-      maxWidth: '1600px',
+      maxWidth: '1800px',
       margin: '0 auto',
       padding: '20px',
       fontFamily: 'Arial, sans-serif'
@@ -266,7 +287,7 @@ const GaussianSixNumbersChart = ({sum}) => {
       marginBottom: '30px'
     },
     title: {
-      color: '#4CAF50',
+      color: '#1976d2',
       fontSize: '2.5rem',
       marginBottom: '10px'
     },
@@ -276,23 +297,22 @@ const GaussianSixNumbersChart = ({sum}) => {
     },
     grid: {
       display: 'grid',
-      gridTemplateColumns: '320px calc(100% - 360px)',
+      gridTemplateColumns: '300px 1fr',
       gap: '20px',
       alignItems: 'start'
     },
     sidebar: {
-      backgroundColor: '#f8f9fa',
+      backgroundColor: '#f5f5f5',
       padding: '20px',
       borderRadius: '8px',
-      border: '1px solid #e0e0e0'
+      border: '1px solid #ddd'
     },
     chartContainer: {
       backgroundColor: 'white',
       padding: '20px',
       borderRadius: '8px',
-      border: '1px solid #e0e0e0',
-      height: '500px',
-       minWidth: '1000px'
+      border: '1px solid #ddd',
+      height: '500px'
     },
     statItem: {
       margin: '8px 0',
@@ -317,7 +337,17 @@ const GaussianSixNumbersChart = ({sum}) => {
     button: {
       padding: '8px 16px',
       margin: '5px',
-      backgroundColor: '#4CAF50',
+      backgroundColor: '#1976d2',
+      color: 'white',
+      border: 'none',
+      borderRadius: '4px',
+      cursor: 'pointer',
+      fontSize: '14px'
+    },
+    buttonDanger: {
+      padding: '8px 16px',
+      margin: '5px',
+      backgroundColor: '#f44336',
       color: 'white',
       border: 'none',
       borderRadius: '4px',
@@ -334,31 +364,21 @@ const GaussianSixNumbersChart = ({sum}) => {
       cursor: 'pointer',
       fontSize: '14px'
     },
-    buttonDanger: {
-      padding: '8px 16px',
-      margin: '5px',
-      backgroundColor: '#f44336',
-      color: 'white',
-      border: 'none',
-      borderRadius: '4px',
-      cursor: 'pointer',
-      fontSize: '14px'
-    },
     chip: {
       display: 'inline-block',
       padding: '4px 8px',
       margin: '2px',
-      backgroundColor: '#e8f5e8',
-      border: '1px solid #4CAF50',
+      backgroundColor: '#e3f2fd',
+      border: '1px solid #1976d2',
       borderRadius: '16px',
       fontSize: '12px',
-      color: '#2e7d32'
+      color: '#1976d2'
     },
     chipContainer: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '4px',
-    marginTop: '10px'
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '4px',
+      marginTop: '10px'
     },
     description: {
       marginTop: '20px',
@@ -366,19 +386,16 @@ const GaussianSixNumbersChart = ({sum}) => {
       backgroundColor: '#f9f9f9',
       borderRadius: '8px',
       border: '1px solid #ddd'
-    },
-    theoreticalNote: {
-      backgroundColor: '#fff3e0',
-      padding: '15px',
-      borderRadius: '6px',
-      border: '1px solid #ffcc02',
-      marginTop: '15px',
-      fontSize: '13px'
     }
   };
 
   return (
     <div style={styles.container}>
+      <div style={styles.header}>
+        <h1 style={styles.title}>Gaussian Distribution Analysis</h1>
+        <p style={styles.subtitle}>Sum of 6 distinct numbers from 1 to 55</p>
+      </div>
+
       <div style={styles.grid}>
         <div style={styles.sidebar}>
           <h3>Statistics</h3>
@@ -424,12 +441,12 @@ const GaussianSixNumbersChart = ({sum}) => {
           </div>
 
           <div style={{ marginTop: '20px' }}>
-            <label>Add Sum (47-234):</label>
+            <label>Add Sum (64-304):</label>
             <input
               style={styles.input}
               type="number"
-              min="47"
-              max="234"
+              min="64"
+              max="304"
               value={inputSum}
               onChange={(e) => setInputSum(e.target.value)}
               onKeyPress={handleKeyPress}
@@ -466,7 +483,7 @@ const GaussianSixNumbersChart = ({sum}) => {
           {/* <div>
             <h4>Recent Sums:</h4>
             <div style={styles.chipContainer}>
-              {sumData.slice(-35).map((sum, index) => (
+              {sumData.slice(-30).map((sum, index) => (
                 <span key={index} style={styles.chip}>
                   {sum}
                 </span>
@@ -487,4 +504,4 @@ const GaussianSixNumbersChart = ({sum}) => {
   );
 };
 
-export default GaussianSixNumbersChart;
+export default GaussianSumChart;
