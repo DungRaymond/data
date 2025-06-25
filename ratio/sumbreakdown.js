@@ -45,12 +45,19 @@ for(let each of r45) {
   if(big[sum] == undefined) {
     big[sum] = [];
     big[sum].push(each.jackpot)
+    if(sum == 175) {
+      sums.push({term: each.term, jackpot: each.jackpot})
+    }
   } else {
     big[sum].push(each.jackpot)
+    if(sum == 175) {
+      sums.push({term: each.term, jackpot: each.jackpot})
+    }
   }
 }
 
 fs.writeFileSync('./json/sumbreakdown45.json', JSON.stringify(big45))
+fs.writeFileSync('./ringed4.json', JSON.stringify(sums))
 
 // file này chuyển raw thành tổng và nhóm các bộ số có chung tổng vào 1 array. 
 // Biến `big` chứa toàn bộ tổng và các bộ số tạo thành nó và viết vào file sumbreakdown.
