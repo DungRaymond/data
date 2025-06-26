@@ -1,8 +1,9 @@
 import fs from 'fs';
-
 const r55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
-// const r55 = JSON.parse(fs.readFileSync('./sumonly55'))
-// const r56 = JSON.parse(fs.readFileSync('./sumonly56'))
+
+
+let ringedsum55 = 218
+let ringedsum45 = 141
 
 let big = {"100": []};
 let sums = []
@@ -14,12 +15,12 @@ for(let each of r55) {
   if(big[sum] == undefined) {
     big[sum] = [];
     big[sum].push(each.jackpot)
-    if(sum == 175) {
+    if(sum == ringedsum55) {
       sums.push({term: each.term, jackpot: each.jackpot})
     }
   } else {
     big[sum].push(each.jackpot)
-    if(sum == 175) {
+    if(sum == ringedsum55) {
       sums.push({term: each.term, jackpot: each.jackpot})
     }
   }
@@ -33,8 +34,6 @@ fs.writeFileSync('./ringed.json', JSON.stringify(sums))
 
 
 const r45 = JSON.parse(fs.readFileSync('./json/reverb.45.json'))
-// const r55 = JSON.parse(fs.readFileSync('./sumonly55'))
-// const r56 = JSON.parse(fs.readFileSync('./sumonly56'))
 
 let big45 = {"100": []};
 let sums45 = []
@@ -46,12 +45,12 @@ for(let each of r45) {
   if(big45[sum] == undefined) {
     big45[sum] = [];
     big45[sum].push(each.jackpot)
-    if(sum == 138) {
+    if(sum == ringedsum45) {
       sums45.push({term: each.term, jackpot: each.jackpot})
     }
   } else {
     big45[sum].push(each.jackpot)
-    if(sum == 138) {
+    if(sum == ringedsum45) {
       sums45.push({term: each.term, jackpot: each.jackpot})
     }
   }

@@ -49,7 +49,7 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
   };
 
   return (
-    <div style={{ maxWidth: '1920px',width: '1600px', margin: '0 auto', padding: '20px', fontFamily: 'Helvetica' }}>
+    <div style={{ maxWidth: '1920px',width: '1600px', margin: '0 auto', padding: '20px', fontFamily: 'Helvetica', fontWeight: 'bold' }}>
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '30px' }}>
         {/* <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#2563eb', marginBottom: '8px' }}>
