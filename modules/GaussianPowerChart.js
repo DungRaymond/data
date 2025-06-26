@@ -223,12 +223,12 @@ const GaussianSumChart = ({sum}) => {
           }
         },
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)'
+          color: 'rgba(0, 0, 0, 0.2)'
         }
       },
       y: {
         title: {
-          display: true,
+          display: false,
           text: 'Frequency',
           font: {
             size: 14,

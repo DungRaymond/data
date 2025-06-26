@@ -2,7 +2,7 @@ import fs from 'fs';
 const r55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 
 
-let ringedsum55 = 218
+let ringedsum55 = 195;
 let ringedsum45 = 141
 
 let big = {"100": []};
@@ -25,6 +25,8 @@ for(let each of r55) {
     }
   }
 }
+
+console.log(sums.length)
 
 fs.writeFileSync('./json/sumbreakdown55.json', JSON.stringify(big))
 fs.writeFileSync('./ringed.json', JSON.stringify(sums))
@@ -55,6 +57,8 @@ for(let each of r45) {
     }
   }
 }
+
+// console.log()
 
 fs.writeFileSync('./json/sumbreakdown45.json', JSON.stringify(big45))
 fs.writeFileSync('./ringed4.json', JSON.stringify(sums45))
