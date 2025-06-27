@@ -249,7 +249,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/mega/0-" + (aData.dataLength - 90) + "-" + aData.dataLength,
+                    "/mega/0-" + (aData.dataLength - 30) + "-" + aData.dataLength,
                   );
                 }
               }}
@@ -1083,7 +1083,7 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1358].stat[i]
+        sortPivotValue: statData[1370].stat[i]
         // last100: freqData[freqData.length - 1].stat[i]
       });
     }

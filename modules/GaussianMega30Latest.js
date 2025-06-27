@@ -264,7 +264,7 @@ const GaussianSumChart = ({sum = []}) => {
   
   const remove10LastSum = () => {
     if (sumData.length > 0) {
-      setSumData(sumData.slice(0, -10));
+      setSumData(sumData.slice(0, -15));
     }
   };
 

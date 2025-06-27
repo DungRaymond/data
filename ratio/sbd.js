@@ -3,7 +3,7 @@ const r55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 
 
 let ringedsum55 = 195;
-let ringedsum45 = 141
+let ringedsum45 = 136
 
 let big = {"100": []};
 let sums = []
