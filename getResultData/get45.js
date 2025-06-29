@@ -20,7 +20,7 @@ async function lott(a, b) {
       DoSearch(true);
       const waitres = await waitUI();
       let ngayquay = document.getElementsByTagName('td')[0];
-      let kyquay = document.getElementsByTagName('a')[99];
+      let kyquay = document.getElementsByTagName('a')[103];
       let bongtron = document.getElementsByTagName('span');
       let result = {
         date : ngayquay.innerHTML,
