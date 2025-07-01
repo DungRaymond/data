@@ -19,3 +19,4 @@ const d = JSON.parse(fs.readFileSync('./ringed.json', 'utf-8'));
 
 // Print the value for the provided key
 console.log(d[p]);
+console.log(d[p].length)
