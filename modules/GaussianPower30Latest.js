@@ -42,7 +42,7 @@ const GaussianSumChart = ({sum = []}) => {
   });
 
   // Sample data - replace with your actual sum data
-  const [sampleSums] = useState(sum.length > 1100 ? sum.slice(800, sum.length) : [165, 178, 142, 189, 156, 173, 198, 145, 167, 184, 159, 176, 192, 148, 171, 187, 163, 180, 195, 152, 174, 188, 161, 177, 194]);
+  const [sampleSums] = useState(sum.length > 1100 ? sum.slice(1001, sum.length) : [165, 178, 142, 189, 156, 173, 198, 145, 167, 184, 159, 176, 192, 148, 171, 187, 163, 180, 195, 152, 174, 188, 161, 177, 194]);
 
   // Initialize with sample data
   useEffect(() => {

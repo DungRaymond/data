@@ -5,31 +5,28 @@ const r55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 let ringedsum55 = 195;
 let ringedsum45 = 138
 
-let big = {};
-let sums = []
+let big55 = {};
+let sums55 = {}
 
 for(let each of r55) {
   const sum = Number(each.jackpot[0]) + Number(each.jackpot[1]) + 
               Number(each.jackpot[2]) + Number(each.jackpot[3]) + 
               Number(each.jackpot[4]) + Number(each.jackpot[5]);
-  if(big[sum] == undefined) {
-    big[sum] = [];
-    big[sum].push(each.jackpot)
-    if(sum == ringedsum55) {
-      sums.push({term: each.term, jackpot: each.jackpot})
-    }
+  if(big55[sum] == undefined) {
+    big55[sum] = [];
+    big55[sum].push(each.jackpot)
+    sums55[sum] = []
+    sums55[sum].push({term: each.term, jackpot: each.jackpot})
   } else {
-    big[sum].push(each.jackpot)
-    if(sum == ringedsum55) {
-      sums.push({term: each.term, jackpot: each.jackpot})
-    }
+    big55[sum].push(each.jackpot)
+    sums55[sum].push({term: each.term, jackpot: each.jackpot})
   }
 }
 
 // console.log(sums.length)
 
-fs.writeFileSync('./json/sumbreakdown55.json', JSON.stringify(big))
-fs.writeFileSync('./ringed.json', JSON.stringify(sums))
+fs.writeFileSync('./json/sumbreakdown55.json', JSON.stringify(big55))
+fs.writeFileSync('./ringed.json', JSON.stringify(sums55))
 
 // file này chuyển raw thành tổng và nhóm các bộ số có chung tổng vào 1 array. 
 // Biến `big` chứa toàn bộ tổng và các bộ số tạo thành nó và viết vào file sumbreakdown.
