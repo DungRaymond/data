@@ -51,6 +51,20 @@ export function HomePage({gameName}) {
         <Link href={gameName.powerKmeans}>Power Kmeans</Link>
       </Button>
     </div>
+    <div id="power" className="btn-bar">
+      <Button>
+        <Link href={gameName.lebronParam}>Lebron</Link>
+      </Button>
+      <Button>
+        <Link href={gameName.lebronline}>Lebron Line</Link>
+      </Button>
+      <Button >
+        <Link href={gameName.lebronCombo}>Combo Lebron</Link>
+      </Button>
+      <Button>
+        <Link href={gameName.lebronKmeans}>Lebron Kmeans</Link>
+      </Button>
+    </div>
     
     <style jsx>{
       `
@@ -121,15 +135,19 @@ export async function getServerSideProps(context) {
       megaParam: "",
       powerParam: "",
       superParam: "",
+      lebronParam: "",
       megaline: "/mega/linechart",
       powerline: "/power/linechart",
       superLine: "/super/linechart",
+      lebronline: "/lebron/linechart",
       megaCombo: "/mega/combo",
       powerCombo: "/power/combo",
       superCombo: "/super/combo",
+      lebronCombo: "/lebron/combo",
       megaKmeans: "/mega/kmean",
       powerKmeans: "/power/kmean",
-      superKmeans: "/super/kmean"
+      superKmeans: "/super/kmean",
+      lebronKmeans: "/lebron/kmean",
 
     };
   try {

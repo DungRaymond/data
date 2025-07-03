@@ -44,7 +44,7 @@ function LineChartWithTrend({parsedData}) {
   // ANCHOR: Calculate linear regression excluding first 20 data points
   const calculateLinearRegression = (data) => {
     // Filter out first 20 data points
-    const filteredData = data.filter(point => point.x > 580);
+    const filteredData = data.filter(point => point.x > 0);
     
     const n = filteredData.length;
     const sumX = filteredData.reduce((sum, point) => sum + point.x, 0);

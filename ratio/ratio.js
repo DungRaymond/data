@@ -29,7 +29,7 @@ vert35()
 
 async function vert45() {
   let res45 = []
-  for(let i = 1; i < 46; i++) {
+  for(let i = 1; i <= 45; i++) {
     res45.push({number: i, ratios: []})
   }
   for await(let [index, each] of readRatio45.entries()) {
@@ -48,7 +48,7 @@ vert45()
 
 async function vert55() {
   let res55 = []
-  for(let i = 1; i < 56; i++) {
+  for(let i = 1; i <= 55; i++) {
     res55.push({number: i, ratios: []})
   }
   for await(let [index, each] of readRatio55.entries()) {

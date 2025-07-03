@@ -12,7 +12,7 @@ export default function Page({aData}) {
 
   const [checked, setChecked] = useState([])
   const [pair, setPair] = useState([])
-  const [sumtobreak, setSumtobreak] = useState(137)
+  const [sumtobreak, setSumtobreak] = useState(85.5)
   const router = useRouter();
   
 
@@ -25,27 +25,27 @@ export default function Page({aData}) {
       const param5 = document.getElementById('has5').value;
       
         let includeArr = aData.data;
-        if(param1 && param1 < 46) {
+        if(param1 && param1 < 36) {
           includeArr = includeArr.filter((item) => {
             return item.jackpot.includes(param1 < 10 ? '0' + param1 : param1)
           })
         }
-        if(param2 && param2 < 46) {
+        if(param2 && param2 < 36) {
           includeArr = includeArr.filter((item) => {
             return item.jackpot.includes(param2 < 10 ? '0' + param2 : param2)
           })
         }
-        if(param3 && param3 < 46) {
+        if(param3 && param3 < 36) {
           includeArr = includeArr.filter((item) => {
             return item.jackpot.includes(param3 < 10 ? '0' + param3 : param3)
           })
         }
-        if(param4 && param4 < 46) {
+        if(param4 && param4 < 36) {
           includeArr = includeArr.filter((item) => {
             return item.jackpot.includes(param4 < 10 ? '0' + param4 : param4)
           })
         }
-        if(param5 && param5 < 46) {
+        if(param5 && param5 < 36) {
           includeArr = includeArr.filter((item) => {
             return item.jackpot.includes(param5 < 10 ? '0' + param5 : param5)
           })
@@ -468,7 +468,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -487,7 +487,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "mega" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {

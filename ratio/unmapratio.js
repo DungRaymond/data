@@ -12,15 +12,15 @@ import fs from "fs"
     
     // console.log(data55[0]);
     
-let data45 = JSON.parse("[" + fs.readFileSync('./json/data45.json') + "]")
-let data55 = JSON.parse("[" + fs.readFileSync('./json/data55.json') + "]")
-let data56 = JSON.parse("[" + fs.readFileSync('./json/data56.json') + "]")
-let data35 = JSON.parse("[" + fs.readFileSync('./json/data35.json') + "]")
+let data45 = JSON.parse(fs.readFileSync('./json/data45.json'))
+let data55 = JSON.parse(fs.readFileSync('./json/data55.json'))
+let data56 = JSON.parse(fs.readFileSync('./json/data56.json'))
+let data35 = JSON.parse(fs.readFileSync('./json/data35.json'))
 // worked
-const interval_power = 24
+const interval_power = 25
 const interval_mega = 15
 const inverval_super = 20
-const interval_lebron = 8
+const interval_lebron = 1
 
 
 async function ratio57() {
@@ -42,7 +42,7 @@ async function ratio57() {
         }
     }
 
-    console.log(JSON.stringify(arr56))
+    // console.log(JSON.stringify(arr56))
     
     fs.writeFileSync('./json/ratioUnmapped56.json', JSON.stringify(arr56))
     // fs.appendFileSync('./json/ratio55.json', "\n]")
@@ -109,7 +109,7 @@ ratio45();
 async function ratio35() {
     let arr35 = []
     for await (const [index, obj] of data35.entries()) {
-        if((index + 1) % interval_mega === 0) {
+        if((index + 1) % interval_lebron === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
@@ -130,4 +130,4 @@ async function ratio35() {
     // console.log(data55[1].stat)
 }
 
-ratio45();
+ratio35();

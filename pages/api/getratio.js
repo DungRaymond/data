@@ -14,6 +14,8 @@ export default async function handler(req, res) {
       fileName = 'ratio55.json';
     } else if (message === 'super') {
       fileName = 'ratio56.json';
+    } else if (message === 'lebron') {
+      fileName = 'ratio35.json';
     } else {
       return res.status(400).json({ error: 'Invalid message value' });
     }

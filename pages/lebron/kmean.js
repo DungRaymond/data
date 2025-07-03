@@ -159,8 +159,8 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       },
       // Red line at y=138
       {
-        label: 'Threshold (138)',
-        data: data.map(() => 138), // Same length as main data, all values = 138
+        label: 'Threshold (85.5)',
+        data: data.map(() => 85.5), // Same length as main data, all values = 138
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
@@ -184,8 +184,8 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       },
       // Red line at y=196
       {
-        label: 'Threshold (138)',
-        data: avgData.map(() => 138), // Same length as main data, all values = 196
+        label: 'Threshold (85.5)',
+        data: avgData.map(() => 85.5), // Same length as main data, all values = 196
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
