@@ -1,10 +1,31 @@
 import fs from 'fs'
 
+const readRatio35 = JSON.parse(fs.readFileSync('./json/ratioUnmapped35.json'))
+// const ratio45 = JSON.parse('[' + readRatio45.slice(0,-2) + ']')
 const readRatio45 = JSON.parse(fs.readFileSync('./json/ratioUnmapped45.json'))
 // const ratio45 = JSON.parse('[' + readRatio45.slice(0,-2) + ']')
 const readRatio55 = JSON.parse(fs.readFileSync('./json/ratioUnmapped55.json'))
 // const ratio55 = JSON.parse('[' + readRatio55.slice(0,-2) + ']')
 const readRatio57 = JSON.parse(fs.readFileSync('./json/ratioUnmapped56.json'))
+
+async function vert35() {
+  let res35 = []
+  for(let i = 1; i <= 35; i++) {
+    res35.push({number: i, ratios: []})
+  }
+  for await(let [index, each] of readRatio35.entries()) {
+    for await(let [id, i] of each.ratio.entries()) {
+      // console.log(each.term);
+      if(each.term > 0) {
+        res35[id].ratios.push({term: each.term, ratio: i})
+      }
+    }
+    
+  }
+  fs.writeFileSync('./json/ratio35.json', JSON.stringify(res35))
+}
+
+vert35()
 
 async function vert45() {
   let res45 = []

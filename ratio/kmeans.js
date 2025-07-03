@@ -2,6 +2,22 @@ import fs from 'fs'
 
 let rev45 = JSON.parse(fs.readFileSync('./json/reverb.45.json'))
 let rev55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
+let rev35 = JSON.parse(fs.readFileSync('./json/reverb.35.json'))
+
+
+let arr35 = rev35.map(each => {
+    return {term: each.term, sum: Number(each.jackpot[0]) + Number(each.jackpot[1]) + Number(each.jackpot[2]) + 
+                                    Number(each.jackpot[3]) + Number(each.jackpot[4])}
+})
+let sum35 = 0;
+let arr535 = [];
+for(let [index, obj] of arr35.entries()) {
+    sum35 += Number(obj.sum);
+    arr535.push({term: obj.term, sumAvg: sum35/(Number(index) + 1)})
+}
+
+fs.writeFileSync('./json/sumList.35.json', JSON.stringify(arr35))
+fs.writeFileSync('./json/sumAvg35.json', JSON.stringify(arr535))
 
 
 let arr = rev45.map(each => {

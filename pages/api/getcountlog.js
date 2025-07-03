@@ -14,6 +14,8 @@ export default async function handler(req, res) {
       fileName = 'data55.json';
     } else if (message === 'super') {
       fileName = 'data56.json';
+    } else if (message === 'lebron') {
+      fileName = 'data35.json';
     } else {
       return res.status(400).json({ error: 'Invalid message value' });
     }
