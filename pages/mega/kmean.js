@@ -1,12 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Line } from 'react-chartjs-2';
-import { Container, Typography } from '@mui/material';
-import axios from 'axios'
-import fs from 'fs'
+import { Container, Typography, Box, TextField, Button, Grid } from '@mui/material';
+import fs from 'fs';
 import GaussianSixNumbersChart from '../../modules/GaussianMegaChart';
-import GaussianMegaLatest from '../../modules/GaussianMega30Latest'
+import GaussianMegaLatest from '../../modules/GaussianMega30Latest';
 
-const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
+const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'));
 
 // Import Chart.js components and register them
 import {
@@ -97,18 +96,16 @@ export async function getServerSideProps() {
     let sumData = fullsum;
     let sumAvgData = fullsumavg;
     onlysum = onlysumlist;
-    // console.log(onlysum)
     
     if (!Array.isArray(sumData)) {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(1100, revLength.mega);
+    let trimmed = sumData.slice(0, revLength.mega);
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
-    let trimmedAvg = sumAvgData.slice(1300, revLength.mega);
-    // let trimmedAvg = sumAvgData
+    let trimmedAvg = sumAvgData.slice(0, revLength.mega);
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
     });
@@ -129,6 +126,41 @@ export async function getServerSideProps() {
 }
 
 export default function ChartPage({ data, avgData, onlysum, error }) {
+  // Separate input state from actual chart range state
+  const [sumChartInputStart, setSumChartInputStart] = useState(0);
+  // const [sumChartInputEnd, setSumChartInputEnd] = useState(data ? data.length : 0);
+  const [sumChartInputEnd, setSumChartInputEnd] = useState(200)
+  const [avgChartInputStart, setAvgChartInputStart] = useState(0);
+  // const [avgChartInputEnd, setAvgChartInputEnd] = useState(avgData ? avgData.length : 0);
+  const [avgChartInputEnd, setAvgChartInputEnd] = useState(200)
+
+  // Actual chart range state (used for rendering charts)
+  const [sumChartStart, setSumChartStart] = useState(0);
+  // const [sumChartEnd, setSumChartEnd] = useState(data ? data.length : 0);
+  const [sumChartEnd, setSumChartEnd] = useState(200)
+  const [avgChartStart, setAvgChartStart] = useState(0);
+  // const [avgChartEnd, setAvgChartEnd] = useState(avgData ? avgData.length : 0);
+  const [avgChartEnd, setAvgChartEnd] = useState(200)
+
+  // Update input and chart end values when data changes
+  useEffect(() => {
+    if (data) {
+      // setSumChartInputEnd(data.length);
+      // setSumChartEnd(data.length);
+      setSumChartInputEnd(200);
+      setSumChartEnd(200);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (avgData) {
+      // setAvgChartInputEnd(avgData.length);
+      // setAvgChartEnd(avgData.length);
+      setAvgChartInputEnd(200);
+      setAvgChartEnd(200);
+    }
+  }, [avgData]);
+
   if (error) {
     return (
       <Container maxWidth="lg" sx={{ mt: 4 }}>
@@ -145,13 +177,39 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
     );
   }
 
-  // Prepare data for Chart.js
+  // Handle range updates for sum chart
+  const handleSumRangeUpdate = () => {
+    const start = Math.max(0, Math.min(sumChartInputStart, data.length - 1));
+    const end = Math.max(start + 1, Math.min(sumChartInputEnd, data.length));
+    setSumChartStart(start);
+    setSumChartEnd(end);
+  };
+
+  // Handle range updates for avg chart
+  const handleAvgRangeUpdate = () => {
+    const start = Math.max(0, Math.min(avgChartInputStart, avgData.length - 1));
+    const end = Math.max(start + 1, Math.min(avgChartInputEnd, avgData.length));
+    setAvgChartStart(start);
+    setAvgChartEnd(end);
+  };
+
+  // Get sliced data for sum chart (now uses the actual chart range, not input)
+  const getSlicedSumData = () => {
+    return data.slice(sumChartStart, sumChartEnd);
+  };
+
+  // Get sliced data for avg chart (now uses the actual chart range, not input)
+  const getSlicedAvgData = () => {
+    return avgData.slice(avgChartStart, avgChartEnd);
+  };
+
+  // Prepare data for Chart.js - Sum Chart
   const chartData = {
-    labels: data.map(point => point.x),
+    labels: getSlicedSumData().map(point => point.x),
     datasets: [
       {
         label: 'Example Series',
-        data: data.map(point => point.y),
+        data: getSlicedSumData().map(point => point.y),
         fill: false,
         borderColor: 'rgba(75,192,192,1)',
         backgroundColor: 'rgba(75,192,192,0.4)',
@@ -160,7 +218,7 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       // Red line at y=138
       {
         label: 'Threshold (138)',
-        data: data.map(() => 138), // Same length as main data, all values = 138
+        data: getSlicedSumData().map(() => 138), // Same length as main data, all values = 138
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
@@ -171,21 +229,23 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       },
     ],
   };
+
+  // Prepare data for Chart.js - Average Chart
   const chartAvgData = {
-    labels: avgData.map(point => point.x),
+    labels: getSlicedAvgData().map(point => point.x),
     datasets: [
       {
         label: 'Expectation Series',
-        data: avgData.map(point => point.y),
+        data: getSlicedAvgData().map(point => point.y),
         fill: false,
         borderColor: 'rgba(75,192,192,1)',
         backgroundColor: 'rgba(75,192,192,0.4)',
         tension: 0.3,
       },
-      // Red line at y=196
+      // Red line at y=138
       {
         label: 'Threshold (138)',
-        data: avgData.map(() => 138), // Same length as main data, all values = 196
+        data: getSlicedAvgData().map(() => 138), // Same length as main data, all values = 138
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
@@ -227,21 +287,119 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
 
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
-          <GaussianSixNumbersChart sum={onlysum} />
-          <GaussianMegaLatest sum={onlysum} />
-          <Typography variant="h4" gutterBottom>
+      <GaussianSixNumbersChart sum={onlysum} />
+      <GaussianSixNumbersChart sum={onlysum.slice(1180, onlysum.length)}/>
+      
+      {/* Sum Chart Section */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" gutterBottom>
           Line Chart showing Sum Of Each Draw
-          </Typography>
-          <Line data={chartData} options={options} />
-    
-          <hr/>
-          <hr/>
-    
+        </Typography>
         
-          <Typography variant="h4" gutterBottom>
-            Line Chart showing Average Of Sum
+        {/* Range Controls for Sum Chart */}
+        <Box sx={{ mb: 2, p: 2, border: '1px solid #ccc', borderRadius: 1 }}>
+          <Typography variant="h6" gutterBottom>
+            Data Range Control (Total: {data.length} records)
           </Typography>
-          <Line data={chartAvgData} options={options} />
-        </Container>
+          <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} sm={3}>
+              <TextField
+                label="Start Index"
+                type="number"
+                value={sumChartInputStart}
+                onChange={(e) => setSumChartInputStart(parseInt(e.target.value) || 0)}
+                inputProps={{ min: 0, max: data.length - 1 }}
+                fullWidth
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <TextField
+                label="End Index"
+                type="number"
+                value={sumChartInputEnd}
+                onChange={(e) => setSumChartInputEnd(parseInt(e.target.value) || data.length)}
+                inputProps={{ min: 1, max: data.length }}
+                fullWidth
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <Button 
+                variant="contained" 
+                onClick={handleSumRangeUpdate}
+                fullWidth
+              >
+                Update Range
+              </Button>
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <Typography variant="body2" color="text.secondary">
+                Showing: {sumChartEnd - sumChartStart} records
+              </Typography>
+            </Grid>
+          </Grid>
+        </Box>
+        
+        <Line data={chartData} options={options} />
+      </Box>
+
+      <hr />
+      <hr />
+
+      {/* Average Chart Section */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" gutterBottom>
+          Line Chart showing Average Of Sum
+        </Typography>
+        
+        {/* Range Controls for Average Chart */}
+        <Box sx={{ mb: 2, p: 2, border: '1px solid #ccc', borderRadius: 1 }}>
+          <Typography variant="h6" gutterBottom>
+            Data Range Control (Total: {avgData.length} records)
+          </Typography>
+          <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} sm={3}>
+              <TextField
+                label="Start Index"
+                type="number"
+                value={avgChartInputStart}
+                onChange={(e) => setAvgChartInputStart(parseInt(e.target.value) || 0)}
+                inputProps={{ min: 0, max: avgData.length - 1 }}
+                fullWidth
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <TextField
+                label="End Index"
+                type="number"
+                value={avgChartInputEnd}
+                onChange={(e) => setAvgChartInputEnd(parseInt(e.target.value) || avgData.length)}
+                inputProps={{ min: 1, max: avgData.length }}
+                fullWidth
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <Button 
+                variant="contained" 
+                onClick={handleAvgRangeUpdate}
+                fullWidth
+              >
+                Update Range
+              </Button>
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <Typography variant="body2" color="text.secondary">
+                Showing: {avgChartEnd - avgChartStart} records
+              </Typography>
+            </Grid>
+          </Grid>
+        </Box>
+        
+        <Line data={chartAvgData} options={options} />
+      </Box>
+    </Container>
   );
 }

@@ -1,12 +1,11 @@
 import React from 'react';
 import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
-import axios from 'axios'
-import fs from 'fs'
-import GaussianSixNumbersChart from '../../modules/GaussianMegaChart';
-import GaussianMegaLatest from '../../modules/GaussianMega30Latest'
 
-const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
+import GaussianSumChart from '../../modules/GaussianLebron';
+import GaussianSumLatest from '../../modules/GaussianLebronLatest'
+
+// const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
 // Import Chart.js components and register them
 import {
@@ -93,31 +92,36 @@ export async function getServerSideProps() {
                         })
                         .catch((error) => {
                           console.error("Fetch error:", error); // Handle any fetch errors
-                        });;
+                        });
+
     let sumData = fullsum;
     let sumAvgData = fullsumavg;
     onlysum = onlysumlist;
     // console.log(onlysum)
+    // console.log(sumData)
+    // console.log(sumAvgData)
     
     if (!Array.isArray(sumData)) {
       throw new Error('Invalid data format');
     }
     
-    let trimmed = sumData.slice(0, revLength.mega);
+    // let trimmed = sumData.slice(0, revLength.mega);
+    let trimmed = sumData;
     data = trimmed.map(each => {
       return {x: each.term, y: each.sum}
     });
-    let trimmedAvg = sumAvgData.slice(0, revLength.mega);
-    // let trimmedAvg = sumAvgData
+    // let trimmedAvg = sumAvgData.slice(0, revLength.lebron);
+    let trimmedAvg = sumAvgData
     avgData = trimmedAvg.map(each => {
       return {x: each.term, y: each.sumAvg}
     });
-
+    // console.log(avgData)
   } catch (err) {
     console.error(err);
     error = err.message;
   }
   
+  // console.log(data)
   return {
     props: {
       data,
@@ -159,8 +163,8 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       },
       // Red line at y=138
       {
-        label: 'Threshold (85.5)',
-        data: data.map(() => 85.5), // Same length as main data, all values = 138
+        label: 'Threshold (90)',
+        data: data.map(() => 90), // Same length as main data, all values = 138
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
@@ -184,8 +188,8 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       },
       // Red line at y=196
       {
-        label: 'Threshold (85.5)',
-        data: avgData.map(() => 85.5), // Same length as main data, all values = 196
+        label: 'Threshold (90)',
+        data: avgData.map(() => 90), // Same length as main data, all values = 196
         fill: false,
         borderColor: 'rgba(255, 0, 0, 1)', // Red color
         backgroundColor: 'rgba(255, 0, 0, 0.1)',
@@ -228,7 +232,7 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
           {/* <GaussianSixNumbersChart sum={onlysum} /> */}
-          <GaussianMegaLatest sum={onlysum} />
+          <GaussianSumLatest sum={onlysum} />
           <Typography variant="h4" gutterBottom>
           Line Chart showing Sum Of Each Draw
           </Typography>

@@ -304,7 +304,7 @@ export async function getServerSideProps(context) {
     // })
     console.log(parsedData.parsed);
     
-    parsedData.unparsed = ratioDatas
+    // parsedData.unparsed = ratioDatas
 
     } catch (error) {
         console.error(error);

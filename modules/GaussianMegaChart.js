@@ -26,22 +26,24 @@ ChartJS.register(
   Filler
 );
 
-const GaussianSumChart = ({sum}) => {
-  const [chartType, setChartType] = useState('line');
+const GaussianSumChart = ({sum, smin, smax,}) => {
+  const [chartType, setChartType] = useState('bar'); // Changed default to bar
   const [sumData, setSumData] = useState([]);
   const [inputSum, setInputSum] = useState('');
+  const [searchSum, setSearchSum] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
   const [statistics, setStatistics] = useState({
     mean: 0,
     stdDev: 0,
     count: 0,
-    min: 47,
-    max: 234,
+    min: smin || 47,
+    max: smax || 234,
     skewness: 0,
     kurtosis: 0
   });
 
   // Sample data - replace with your actual sum data
-  const [sampleSums] = useState(sum);
+  const [sampleSums] = useState(sum || []);
 
   // Initialize with sample data
   useEffect(() => {
@@ -75,9 +77,9 @@ const GaussianSumChart = ({sum}) => {
     });
   }, [sumData]);
 
-  // Create histogram bins with fixed bin size of 4
+  // Create histogram bins with fixed bin size of 2
   const createHistogramData = () => {
-    const binSize = 4; // Fixed bin size of 4
+    const binSize = 2; // Changed from 4 to 2
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -100,21 +102,21 @@ const GaussianSumChart = ({sum}) => {
     return { bins, frequencies };
   };
 
-  // Generate theoretical Gaussian curve - FIXED VERSION
+  // Generate theoretical Gaussian curve - Updated for bin size 2
   const generateGaussianCurve = () => {
     const points = [];
     const labels = [];
     const { mean, stdDev, count } = statistics;
-    const binSize = 4;
+    const binSize = 2; // Changed from 4 to 2
     
     // Generate points for the theoretical curve
-    for (let x = statistics.min; x <= statistics.max; x += 2) {
+    for (let x = statistics.min; x <= statistics.max; x += 1) { // Changed step from 2 to 1
       // Standard Gaussian probability density function
       const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                            Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
       
       // Scale by total count and bin width to match histogram
-      // For continuous approximation, we multiply by the bin width (4) and total count
+      // For continuous approximation, we multiply by the bin width (2) and total count
       const scaledValue = gaussianValue * count * binSize;
       
       points.push(scaledValue);
@@ -127,7 +129,7 @@ const GaussianSumChart = ({sum}) => {
   // Generate theoretical Gaussian for bar chart
   const generateGaussianForBars = (bins) => {
     const { mean, stdDev, count } = statistics;
-    const binSize = 4;
+    const binSize = 2; // Changed from 4 to 2
     
     return bins.map(binStart => {
       // Use the center of the bin for calculation
@@ -142,19 +144,42 @@ const GaussianSumChart = ({sum}) => {
     });
   };
 
+  // Sum search function
+  const searchForSum = () => {
+    const searchValue = parseInt(searchSum);
+    if (isNaN(searchValue)) {
+      setSearchResults([]);
+      return;
+    }
+
+    const indices = [];
+    sumData.forEach((sum, index) => {
+      if (sum === searchValue) {
+        indices.push(index);
+      }
+    });
+
+    setSearchResults(indices);
+  };
+
+  const clearSearch = () => {
+    setSearchSum('');
+    setSearchResults([]);
+  };
+
   const { bins, frequencies } = createHistogramData();
   const gaussianCurve = generateGaussianCurve();
   const gaussianBars = generateGaussianForBars(bins);
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 3}`),
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 1}`), // Updated for bin size 2
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
           // For line chart, map Gaussian curve labels to histogram frequencies
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 4);
+            const binIndex = Math.floor((x - bins[0]) / 2); // Updated for bin size 2
             return binIndex >= 0 && binIndex < frequencies.length ? frequencies[binIndex] : 0;
           }) : frequencies,
         backgroundColor: 'rgba(54, 162, 235, 0.7)',
@@ -250,11 +275,13 @@ const GaussianSumChart = ({sum}) => {
       setInputSum('');
     }
   };
+
   const removeLastSum = () => {
     if (sumData.length > 0) {
       setSumData(sumData.slice(0, -1));
     }
   };
+
   const remove10LastSum = () => {
     if (sumData.length > 0) {
       setSumData(sumData.slice(0, -10));
@@ -272,6 +299,12 @@ const GaussianSumChart = ({sum}) => {
   const handleKeyPress = (e) => {
     if (e.key === 'Enter') {
       addSum();
+    }
+  };
+
+  const handleSearchKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      searchForSum();
     }
   };
 
@@ -364,6 +397,16 @@ const GaussianSumChart = ({sum}) => {
       cursor: 'pointer',
       fontSize: '14px'
     },
+    buttonSearch: {
+      padding: '8px 16px',
+      margin: '5px',
+      backgroundColor: '#4caf50',
+      color: 'white',
+      border: 'none',
+      borderRadius: '4px',
+      cursor: 'pointer',
+      fontSize: '14px'
+    },
     chip: {
       display: 'inline-block',
       padding: '4px 8px',
@@ -378,6 +421,13 @@ const GaussianSumChart = ({sum}) => {
       display: 'flex',
       flexWrap: 'wrap',
       gap: '4px',
+      marginTop: '10px'
+    },
+    searchResults: {
+      backgroundColor: '#e8f5e8',
+      padding: '10px',
+      borderRadius: '4px',
+      border: '1px solid #4caf50',
       marginTop: '10px'
     },
     description: {
@@ -435,9 +485,42 @@ const GaussianSumChart = ({sum}) => {
               value={chartType}
               onChange={(e) => setChartType(e.target.value)}
             >
-              <option value="line">Line Chart</option>
               <option value="bar">Bar Chart</option>
+              <option value="line">Line Chart</option>
             </select>
+          </div>
+
+          <div style={{ marginTop: '20px' }}>
+            <label>Search Sum:</label>
+            <input
+              style={styles.input}
+              type="number"
+              value={searchSum}
+              onChange={(e) => setSearchSum(e.target.value)}
+              onKeyPress={handleSearchKeyPress}
+              placeholder="Enter sum to search"
+            />
+            <button style={styles.buttonSearch} onClick={searchForSum}>
+              Search
+            </button>
+            <button style={styles.buttonSecondary} onClick={clearSearch}>
+              Clear
+            </button>
+            
+            {searchResults.length > 0 && (
+              <div style={styles.searchResults}>
+                <strong>Found {searchResults.length} occurrence(s) of sum {searchSum}</strong>
+                <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
+                  Positions: {searchResults.map(i => i + 1).join(', ')}
+                </div>
+              </div>
+            )}
+            
+            {searchSum && searchResults.length === 0 && parseInt(searchSum) && (
+              <div style={{...styles.searchResults, backgroundColor: '#ffebee', borderColor: '#f44336'}}>
+                <strong>Sum {searchSum} not found in data</strong>
+              </div>
+            )}
           </div>
 
           <div style={{ marginTop: '20px' }}>
@@ -479,17 +562,6 @@ const GaussianSumChart = ({sum}) => {
               Clear All Data
             </button>
           </div>
-
-          {/* <div>
-            <h4>Recent Sums:</h4>
-            <div style={styles.chipContainer}>
-              {sumData.slice(-30).map((sum, index) => (
-                <span key={index} style={styles.chip}>
-                  {sum}
-                </span>
-              ))}
-            </div>
-          </div> */}
         </div>
 
         <div style={styles.chartContainer}>
