@@ -22,7 +22,7 @@ export function HomePage({gameName}) {
         <Link href={gameName.megaKmeans}>Mega Kmeans</Link>
       </Button>
     </div>
-    <div id="power" className="btn-bar">
+    <div id="super" className="btn-bar">
       <Button>
         <Link href={gameName.superParam}>Super</Link>
       </Button>
@@ -51,7 +51,7 @@ export function HomePage({gameName}) {
         <Link href={gameName.powerKmeans}>Power Kmeans</Link>
       </Button>
     </div>
-    <div id="power" className="btn-bar">
+    <div id="lebron" className="btn-bar">
       <Button>
         <Link href={gameName.lebronParam}>Lebron</Link>
       </Button>
@@ -135,7 +135,7 @@ export async function getServerSideProps(context) {
       megaParam: "",
       powerParam: "",
       superParam: "",
-      lebronParam: "",
+      lebronParam: "lebron/0-0-11",
       megaline: "/mega/linechart",
       powerline: "/power/linechart",
       superLine: "/super/linechart",

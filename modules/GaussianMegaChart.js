@@ -27,11 +27,17 @@ ChartJS.register(
 );
 
 const GaussianSumChart = ({sum, smin, smax,}) => {
-  const [chartType, setChartType] = useState('bar'); // Changed default to bar
+  const [chartType, setChartType] = useState('bar');
   const [sumData, setSumData] = useState([]);
   const [inputSum, setInputSum] = useState('');
   const [searchSum, setSearchSum] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [startPoint, setStartPoint] = useState('');
+  const [endPoint, setEndPoint] = useState('');
+  const [appliedStartPoint, setAppliedStartPoint] = useState('');
+  const [appliedEndPoint, setAppliedEndPoint] = useState('');
+  const [filteredData, setFilteredData] = useState([]);
+  const [useRange, setUseRange] = useState(false);
   const [statistics, setStatistics] = useState({
     mean: 0,
     stdDev: 0,
@@ -50,36 +56,55 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
     setSumData(sampleSums);
   }, []);
 
+  // Filter data based on array indices when useRange is enabled
+  useEffect(() => {
+    if (useRange && appliedStartPoint && appliedEndPoint) {
+      const start = parseInt(appliedStartPoint);
+      const end = parseInt(appliedEndPoint);
+      if (!isNaN(start) && !isNaN(end) && start >= 1 && end <= sumData.length && start <= end) {
+        // Convert to 0-based indexing and slice the array
+        const filtered = sumData.slice(start - 1, end);
+        setFilteredData(filtered);
+      } else {
+        setFilteredData(sumData);
+      }
+    } else {
+      setFilteredData(sumData);
+    }
+  }, [sumData, appliedStartPoint, appliedEndPoint, useRange]);
+
   // Calculate Gaussian distribution statistics including skewness and kurtosis
   useEffect(() => {
-    if (sumData.length === 0) return;
+    const dataToAnalyze = useRange ? filteredData : sumData;
+    if (dataToAnalyze.length === 0) return;
 
-    const n = sumData.length;
-    const mean = sumData.reduce((sum, val) => sum + val, 0) / n;
-    const variance = sumData.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / n;
+    const n = dataToAnalyze.length;
+    const mean = dataToAnalyze.reduce((sum, val) => sum + val, 0) / n;
+    const variance = dataToAnalyze.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / n;
     const stdDev = Math.sqrt(variance);
 
     // Calculate skewness (third moment)
-    const skewness = sumData.reduce((sum, val) => sum + Math.pow((val - mean) / stdDev, 3), 0) / n;
+    const skewness = dataToAnalyze.reduce((sum, val) => sum + Math.pow((val - mean) / stdDev, 3), 0) / n;
 
     // Calculate kurtosis (fourth moment)
-    const kurtosis = sumData.reduce((sum, val) => sum + Math.pow((val - mean) / stdDev, 4), 0) / n;
+    const kurtosis = dataToAnalyze.reduce((sum, val) => sum + Math.pow((val - mean) / stdDev, 4), 0) / n;
     const excessKurtosis = kurtosis - 3; // Excess kurtosis (normal distribution has kurtosis = 3)
 
     setStatistics({
       mean: mean,
       stdDev: stdDev,
       count: n,
-      min: Math.min(...sumData),
-      max: Math.max(...sumData),
+      min: Math.min(...dataToAnalyze),
+      max: Math.max(...dataToAnalyze),
       skewness: skewness,
       kurtosis: excessKurtosis
     });
-  }, [sumData]);
+  }, [sumData, filteredData, useRange]);
 
   // Create histogram bins with fixed bin size of 2
   const createHistogramData = () => {
-    const binSize = 2; // Changed from 4 to 2
+    const dataToAnalyze = useRange ? filteredData : sumData;
+    const binSize = 2;
     const minBin = Math.floor(statistics.min / binSize) * binSize;
     const maxBin = Math.ceil(statistics.max / binSize) * binSize;
     const bins = [];
@@ -92,7 +117,7 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
     }
 
     // Count frequencies
-    sumData.forEach(sum => {
+    dataToAnalyze.forEach(sum => {
       const binIndex = Math.floor((sum - minBin) / binSize);
       if (binIndex >= 0 && binIndex < frequencies.length) {
         frequencies[binIndex]++;
@@ -107,16 +132,15 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
     const points = [];
     const labels = [];
     const { mean, stdDev, count } = statistics;
-    const binSize = 2; // Changed from 4 to 2
+    const binSize = 2;
     
     // Generate points for the theoretical curve
-    for (let x = statistics.min; x <= statistics.max; x += 1) { // Changed step from 2 to 1
+    for (let x = statistics.min; x <= statistics.max; x += 1) {
       // Standard Gaussian probability density function
       const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                            Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
       
       // Scale by total count and bin width to match histogram
-      // For continuous approximation, we multiply by the bin width (2) and total count
       const scaledValue = gaussianValue * count * binSize;
       
       points.push(scaledValue);
@@ -129,7 +153,7 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
   // Generate theoretical Gaussian for bar chart
   const generateGaussianForBars = (bins) => {
     const { mean, stdDev, count } = statistics;
-    const binSize = 2; // Changed from 4 to 2
+    const binSize = 2;
     
     return bins.map(binStart => {
       // Use the center of the bin for calculation
@@ -144,6 +168,40 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
     });
   };
 
+  // Apply range filter for array indices
+  const applyRangeFilter = () => {
+    const start = parseInt(startPoint);
+    const end = parseInt(endPoint);
+    
+    if (isNaN(start) || isNaN(end)) {
+      alert('Please enter valid start and end indices');
+      return;
+    }
+    
+    if (start < 1 || end > sumData.length) {
+      alert(`Indices must be between 1 and ${sumData.length}`);
+      return;
+    }
+    
+    if (start > end) {
+      alert('Start index must be less than or equal to end index');
+      return;
+    }
+    
+    setAppliedStartPoint(startPoint);
+    setAppliedEndPoint(endPoint);
+    setUseRange(true);
+  };
+
+  // Clear range filter
+  const clearRangeFilter = () => {
+    setUseRange(false);
+    setStartPoint('');
+    setEndPoint('');
+    setAppliedStartPoint('');
+    setAppliedEndPoint('');
+  };
+
   // Sum search function
   const searchForSum = () => {
     const searchValue = parseInt(searchSum);
@@ -152,8 +210,9 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
       return;
     }
 
+    const dataToSearch = useRange ? filteredData : sumData;
     const indices = [];
-    sumData.forEach((sum, index) => {
+    dataToSearch.forEach((sum, index) => {
       if (sum === searchValue) {
         indices.push(index);
       }
@@ -172,14 +231,14 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
   const gaussianBars = generateGaussianForBars(bins);
 
   const chartData = {
-    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 1}`), // Updated for bin size 2
+    labels: chartType === 'line' ? gaussianCurve.labels : bins.map(bin => `${bin}-${bin + 1}`),
     datasets: [
       {
         label: 'Actual Data Frequency',
         data: chartType === 'line' ? 
           // For line chart, map Gaussian curve labels to histogram frequencies
           gaussianCurve.labels.map(x => {
-            const binIndex = Math.floor((x - bins[0]) / 2); // Updated for bin size 2
+            const binIndex = Math.floor((x - bins[0]) / 2);
             return binIndex >= 0 && binIndex < frequencies.length ? frequencies[binIndex] : 0;
           }) : frequencies,
         backgroundColor: 'rgba(54, 162, 235, 0.7)',
@@ -217,7 +276,7 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
       },
       title: {
         display: true,
-        text: 'Gaussian Distribution of Sum Values (6 Distinct Numbers from 1-55)',
+        text: `Gaussian Distribution Analysis${useRange ? ` (Elements: ${appliedStartPoint}-${appliedEndPoint})` : ''}`,
         font: {
           size: 18,
           weight: 'bold'
@@ -290,10 +349,20 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
 
   const clearData = () => {
     setSumData([]);
+    setUseRange(false);
+    setStartPoint('');
+    setEndPoint('');
+    setAppliedStartPoint('');
+    setAppliedEndPoint('');
   };
 
   const resetToSample = () => {
     setSumData(sampleSums);
+    setUseRange(false);
+    setStartPoint('');
+    setEndPoint('');
+    setAppliedStartPoint('');
+    setAppliedEndPoint('');
   };
 
   const handleKeyPress = (e) => {
@@ -305,6 +374,12 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
   const handleSearchKeyPress = (e) => {
     if (e.key === 'Enter') {
       searchForSum();
+    }
+  };
+
+  const handleRangeKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      applyRangeFilter();
     }
   };
 
@@ -359,6 +434,14 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
       borderRadius: '4px',
       fontSize: '14px'
     },
+    inputHalf: {
+      width: '48%',
+      padding: '8px',
+      margin: '5px 1%',
+      border: '1px solid #ccc',
+      borderRadius: '4px',
+      fontSize: '14px'
+    },
     select: {
       width: '100%',
       padding: '8px',
@@ -407,6 +490,16 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
       cursor: 'pointer',
       fontSize: '14px'
     },
+    buttonWarning: {
+      padding: '8px 16px',
+      margin: '5px',
+      backgroundColor: '#ff9800',
+      color: 'white',
+      border: 'none',
+      borderRadius: '4px',
+      cursor: 'pointer',
+      fontSize: '14px'
+    },
     chip: {
       display: 'inline-block',
       padding: '4px 8px',
@@ -429,6 +522,14 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
       borderRadius: '4px',
       border: '1px solid #4caf50',
       marginTop: '10px'
+    },
+    rangeStatus: {
+      backgroundColor: '#fff3e0',
+      padding: '10px',
+      borderRadius: '4px',
+      border: '1px solid #ff9800',
+      marginTop: '10px',
+      fontSize: '14px'
     },
     description: {
       marginTop: '20px',
@@ -491,6 +592,46 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
           </div>
 
           <div style={{ marginTop: '20px' }}>
+            <label>Array Index Range (1-{sumData.length}):</label>
+            <div style={{ display: 'flex', gap: '5px' }}>
+              <input
+                style={styles.inputHalf}
+                type="number"
+                min="1"
+                max={sumData.length}
+                value={startPoint}
+                onChange={(e) => setStartPoint(e.target.value)}
+                onKeyPress={handleRangeKeyPress}
+                placeholder="Start Index"
+              />
+              <input
+                style={styles.inputHalf}
+                type="number"
+                min="1"
+                max={sumData.length}
+                value={endPoint}
+                onChange={(e) => setEndPoint(e.target.value)}
+                onKeyPress={handleRangeKeyPress}
+                placeholder="End Index"
+              />
+            </div>
+            <button style={styles.buttonWarning} onClick={applyRangeFilter}>
+              Apply Range
+            </button>
+            <button style={styles.buttonSecondary} onClick={clearRangeFilter}>
+              Clear Range
+            </button>
+            
+            {useRange && (
+              <div style={styles.rangeStatus}>
+                <strong>Index Range Active:</strong> {startPoint} - {endPoint}
+                <br />
+                <small>Analyzing elements {startPoint} to {endPoint} ({filteredData.length} of {sumData.length} elements)</small>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: '20px' }}>
             <label>Search Sum:</label>
             <input
               style={styles.input}
@@ -512,13 +653,14 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
                 <strong>Found {searchResults.length} occurrence(s) of sum {searchSum}</strong>
                 <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
                   Positions: {searchResults.map(i => i + 1).join(', ')}
+                  {useRange && <div>Within elements {startPoint} - {endPoint}</div>}
                 </div>
               </div>
             )}
             
             {searchSum && searchResults.length === 0 && parseInt(searchSum) && (
               <div style={{...styles.searchResults, backgroundColor: '#ffebee', borderColor: '#f44336'}}>
-                <strong>Sum {searchSum} not found in data</strong>
+                <strong>Sum {searchSum} not found in {useRange ? 'selected elements' : 'data'}</strong>
               </div>
             )}
           </div>
