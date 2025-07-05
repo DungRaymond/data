@@ -2,8 +2,8 @@ import React from 'react';
 import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 
-import GaussianSumChart from '../../modules/GaussianLebron';
-import GaussianSumLatest from '../../modules/GaussianLebronLatest'
+import GaussianSumChart from '../../modules/GaussianChart';
+// import GaussianSumLatest from '../../modules/GaussianLebronLatest'
 
 // const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
@@ -106,13 +106,13 @@ export async function getServerSideProps() {
     }
     
     // let trimmed = sumData.slice(0, revLength.mega);
-    let trimmed = sumData;
-    data = trimmed.map(each => {
+    // let trimmed = sumData;
+    data = sumData.map(each => {
       return {x: each.term, y: each.sum}
     });
     // let trimmedAvg = sumAvgData.slice(0, revLength.lebron);
-    let trimmedAvg = sumAvgData
-    avgData = trimmedAvg.map(each => {
+    // let trimmedAvg = sumAvgData
+    avgData = sumAvgData.map(each => {
       return {x: each.term, y: each.sumAvg}
     });
     // console.log(avgData)
@@ -232,7 +232,7 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
           {/* <GaussianSixNumbersChart sum={onlysum} /> */}
-          <GaussianSumLatest sum={onlysum} />
+          <GaussianSumChart sum={onlysum} />
           <Typography variant="h4" gutterBottom>
           Line Chart showing Sum Of Each Draw
           </Typography>

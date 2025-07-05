@@ -1,6 +1,5 @@
-import { Button, Grid } from "@mui/material";
+import { Grid } from "@mui/material";
 import LineChartWithTrend from "../../modules/RatioDotsLineChart.js";
-import axios from "axios";
 import { useState } from "react";
 
 function Page({parsedData}) {
