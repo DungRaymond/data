@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Paper } from '@mui/material';
+import { Box, Paper } from '@mui/material';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -89,12 +89,6 @@ function LineChartWithTrend({ parsedData }) {
           font: { size: 12 }
         }
       },
-      title: {
-        display: true,
-        text: 'Data Points with Linear Trend Line',
-        font: { size: 16, weight: 'bold' },
-        padding: 15
-      },
       tooltip: {
         mode: 'index',
         intersect: false,
@@ -142,24 +136,10 @@ function LineChartWithTrend({ parsedData }) {
   };
 
   return (
-    <Box sx={{ p: 2, maxWidth: 600, mx: 'auto' }}>
+    <Box sx={{ p: 2, maxWidth: 900, mx: 'auto' }}>
       <Paper elevation={3} sx={{ p: 2, borderRadius: 2 }}>
-        <Typography variant="h5" component="h1" gutterBottom align="center" sx={{ mb: 2 }}>
-          Line Chart with Data Points and Linear Trend
-        </Typography>
-        
-        <Box sx={{ height: 250, mb: 2 }}>
+        <Box sx={{ height: 400 }}>
           <Chart type="line" data={chartData} options={options} />
-        </Box>
-
-        <Box sx={{ mt: 2, p: 2, backgroundColor: 'rgba(0, 0, 0, 0.02)', borderRadius: 1 }}>
-          <Typography variant="h6" gutterBottom>
-            Linear Regression Details:
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Slope: {slope.toFixed(4)} | Intercept: {intercept.toFixed(4)} | 
-            Equation: y = {slope.toFixed(4)}x + {intercept.toFixed(4)}
-          </Typography>
         </Box>
       </Paper>
     </Box>

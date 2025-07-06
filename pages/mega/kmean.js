@@ -288,7 +288,7 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
       <GaussianSixNumbersChart sum={onlysum} />
-      <GaussianSixNumbersChart sum={onlysum.slice(1180, onlysum.length)}/>
+      <GaussianSixNumbersChart sum={onlysum.slice(1180, onlysum.length)} smin={47} smax={234} />
       
       {/* Sum Chart Section */}
       <Box sx={{ mb: 4 }}>

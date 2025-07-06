@@ -544,7 +544,7 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
     <div style={styles.container}>
       <div style={styles.header}>
         <h1 style={styles.title}>Gaussian Distribution Analysis</h1>
-        <p style={styles.subtitle}>Sum of 6 distinct numbers from 1 to 55</p>
+        {/* <p style={styles.subtitle}>Sum of 6 distinct numbers from 1 to 55</p> */}
       </div>
 
       <div style={styles.grid}>
