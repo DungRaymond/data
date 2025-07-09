@@ -1029,6 +1029,7 @@ export async function getServerSideProps(context) {
                           console.error("Fetch error:", error); // Handle any fetch errors
                         }); // get analyzed from result
     let statData = countlog;
+    finalData.len = statData.length - 1;
                         // console.log(countlog)
 
     const reverb = await fetch(process.env.basepath + "api/getrawlog", {
@@ -1083,7 +1084,7 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1370].stat[i]
+        sortPivotValue: statData[finalData.len].stat[i]
         // last100: freqData[freqData.length - 1].stat[i]
       });
     }

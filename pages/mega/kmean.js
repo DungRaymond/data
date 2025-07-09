@@ -127,15 +127,15 @@ export async function getServerSideProps() {
 
 export default function ChartPage({ data, avgData, onlysum, error }) {
   // Separate input state from actual chart range state
-  const [sumChartInputStart, setSumChartInputStart] = useState(0);
-  // const [sumChartInputEnd, setSumChartInputEnd] = useState(data ? data.length : 0);
-  const [sumChartInputEnd, setSumChartInputEnd] = useState(200)
+  const [sumChartInputStart, setSumChartInputStart] = useState(1200);
+  const [sumChartInputEnd, setSumChartInputEnd] = useState(data ? data.length : 1376);
+  // const [sumChartInputEnd, setSumChartInputEnd] = useState(1376)
   const [avgChartInputStart, setAvgChartInputStart] = useState(0);
   // const [avgChartInputEnd, setAvgChartInputEnd] = useState(avgData ? avgData.length : 0);
   const [avgChartInputEnd, setAvgChartInputEnd] = useState(200)
 
   // Actual chart range state (used for rendering charts)
-  const [sumChartStart, setSumChartStart] = useState(0);
+  const [sumChartStart, setSumChartStart] = useState(1200);
   // const [sumChartEnd, setSumChartEnd] = useState(data ? data.length : 0);
   const [sumChartEnd, setSumChartEnd] = useState(200)
   const [avgChartStart, setAvgChartStart] = useState(0);
@@ -147,8 +147,10 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
     if (data) {
       // setSumChartInputEnd(data.length);
       // setSumChartEnd(data.length);
-      setSumChartInputEnd(200);
-      setSumChartEnd(200);
+      // setSumChartInputStart(1200);
+      // setSumChartStart(1200);
+      setSumChartInputEnd(data.length);
+      setSumChartEnd(data.length);
     }
   }, [data]);
 
@@ -288,7 +290,7 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   return (
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
       <GaussianSixNumbersChart sum={onlysum} />
-      <GaussianSixNumbersChart sum={onlysum.slice(1180, onlysum.length)} smin={47} smax={234} />
+      <GaussianSixNumbersChart sum={onlysum.slice(1100, onlysum.length)} smin={47} smax={234} />
       
       {/* Sum Chart Section */}
       <Box sx={{ mb: 4 }}>
