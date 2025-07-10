@@ -131,17 +131,17 @@ export async function getServerSideProps() {
 
 export default function ChartPage({ data, avgData, onlysum, error }) {
   // Separate input state from actual chart range state
-  const [sumChartInputStart, setSumChartInputStart] = useState(0);
-  // const [sumChartInputEnd, setSumChartInputEnd] = useState(data ? data.length : 0);
-  const [sumChartInputEnd, setSumChartInputEnd] = useState(200)
+  const [sumChartInputStart, setSumChartInputStart] = useState(1100);
+  const [sumChartInputEnd, setSumChartInputEnd] = useState(data ? data.length : 0);
+  // const [sumChartInputEnd, setSumChartInputEnd] = useState(200)
   const [avgChartInputStart, setAvgChartInputStart] = useState(0);
   // const [avgChartInputEnd, setAvgChartInputEnd] = useState(avgData ? avgData.length : 0);
   const [avgChartInputEnd, setAvgChartInputEnd] = useState(200)
 
   // Actual chart range state (used for rendering charts)
-  const [sumChartStart, setSumChartStart] = useState(0);
-  // const [sumChartEnd, setSumChartEnd] = useState(data ? data.length : 0);
-  const [sumChartEnd, setSumChartEnd] = useState(200)
+  const [sumChartStart, setSumChartStart] = useState(1100);
+  const [sumChartEnd, setSumChartEnd] = useState(data ? data.length : 0);
+  // const [sumChartEnd, setSumChartEnd] = useState(200)
   const [avgChartStart, setAvgChartStart] = useState(0);
   // const [avgChartEnd, setAvgChartEnd] = useState(avgData ? avgData.length : 0);
   const [avgChartEnd, setAvgChartEnd] = useState(200)
@@ -149,10 +149,10 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   // Update input and chart end values when data changes
   useEffect(() => {
     if (data) {
-      // setSumChartInputEnd(data.length);
-      // setSumChartEnd(data.length);
-      setSumChartInputEnd(200);
-      setSumChartEnd(200);
+      setSumChartInputEnd(data.length);
+      setSumChartEnd(data.length);
+      // setSumChartInputEnd(200);
+      // setSumChartEnd(200);
     }
   }, [data]);
 

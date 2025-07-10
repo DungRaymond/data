@@ -239,10 +239,10 @@ export function Page({ aData }) {
               type="button"
               className="pure-material-button-contained"
               onClick={() => {
-                if (queryParam[2] < aData.dataLength) {
+                if (queryParam[2] < aData.dataLength || queryParam[1] < aData.dataLength - 18) {
                   router.push(
                     "/power/0-" +
-                      (aData.dataLength - 39) +
+                      (aData.dataLength - 18) +
                       "-" +
                       aData.dataLength,
                   );
@@ -670,7 +670,7 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1195].stat[i]
+        sortPivotValue: statData[1212].stat[i]
       });
     }
 

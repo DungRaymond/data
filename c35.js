@@ -52,7 +52,15 @@ async function extract() {
       fs.appendFileSync('./json/collection35/type' + pivot + '.json',"\n]")
     }
   }
-
+  // let k = data.map(each => {
+  //   return each.special
+  // })
+  console.log(data.length)
 }
+// let k = []
+// for(let each of data) {
+//   k.push(each.special)
+// }
+// fs.writeFileSync('./special', k)
 
 extract();

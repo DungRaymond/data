@@ -135,7 +135,7 @@ export async function getServerSideProps(context) {
       megaParam: "",
       powerParam: "",
       superParam: "",
-      lebronParam: "lebron/0-0-11",
+      lebronParam: "",
       megaline: "/mega/linechart",
       powerline: "/power/linechart",
       superLine: "/super/linechart",
@@ -153,8 +153,9 @@ export async function getServerSideProps(context) {
   try {
     const res = await axios.get(process.env.basepath + "/api/gameName");
     gameName.megaParam = "/mega/0-" + (res.data.mega - 27) + "-" + res.data.mega
-    gameName.powerParam = "/power/0-" + (res.data.power - 36) + "-" + res.data.power
+    gameName.powerParam = "/power/0-" + (res.data.power - 24) + "-" + res.data.power
     gameName.superParam = "/super/0-" + (res.data.power - 36) + "-" + res.data.power
+    gameName.lebronParam = "/lebron/0-" + (res.data.lebron - 21) + "-" + res.data.lebron
   } catch (error) {
     console.error(error);
   }
