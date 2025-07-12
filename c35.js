@@ -64,3 +64,178 @@ async function extract() {
 // fs.writeFileSync('./special', k)
 
 extract();
+
+
+const data45 = JSON.parse(fs.readFileSync('./json/reverb.45.json'))
+
+// let temp = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+// fs.writeFileSync('./json/freq45.json', "{\n\t\"stat\": " + JSON.stringify(temp) + "\n}")
+
+// let arr100 = data45.slice(data45.length - 18, data45.length)
+// arr100 = arr100.map(each => {
+//   return each.jackpot
+// })
+
+// console.log(temp.length);
+
+async function extract45() {
+  for (let i = 1; i <= 45; i++) {
+    if(i < 10) {
+      const pivot = "0" + (i - 0);
+      fs.writeFileSync('./json/collection45/type' + pivot + '.json', "[")
+      let hasFirst = false;
+      for await (let each of data45) {
+        if(!hasFirst){
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection45/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            hasFirst = true;
+          }
+        } else {
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection45/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+          }
+        }
+      }
+      fs.appendFileSync('./json/collection45/type' + pivot + '.json',"\n]")
+    }
+    
+    if(i >= 10) {
+      const pivot = i + "";
+      fs.writeFileSync('./json/collection45/type' + pivot + '.json', "[")
+      let hasFirst = false;
+      for await (let each of data45) {
+        if(!hasFirst){
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection45/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            hasFirst = true;
+          }
+        } else {
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection45/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+          }
+        }
+      }
+      fs.appendFileSync('./json/collection45/type' + pivot + '.json',"\n]")
+    }
+  }
+
+}
+
+extract45();
+
+
+const data55 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
+
+// let temp = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+// fs.writeFileSync('./json/freq45.json', "{\n\t\"stat\": " + JSON.stringify(temp) + "\n}")
+
+// let arr100 = data5545.slice(data5545.length - 18, data5545.length)
+// arr100 = arr100.map(each => {
+//   return each.ketqua
+// })
+
+// console.log(temp.length);
+
+async function extract55() {
+  for (let i = 1; i <= 55; i++) {
+    if(i < 10) {
+      const pivot = "0" + (i - 0);
+      fs.writeFileSync('./json/collection55/type' + pivot + '.json', "[")
+      let hasFirst = false;
+      for await (let each of data55) {
+        if(!hasFirst){
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection55/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            hasFirst = true;
+          }
+        } else {
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection55/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+          }
+        }
+      }
+      fs.appendFileSync('./json/collection55/type' + pivot + '.json',"\n]")
+    }
+    
+    if(i >= 10) {
+      const pivot = i + "";
+      fs.writeFileSync('./json/collection55/type' + pivot + '.json', "[")
+      let hasFirst = false;
+      for await (let each of data55) {
+        if(!hasFirst){
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection55/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            hasFirst = true;
+          }
+        } else {
+          if(each.jackpot.includes(pivot)) {
+            fs.appendFileSync('./json/collection55/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+          }
+        }
+      }
+      fs.appendFileSync('./json/collection55/type' + pivot + '.json',"\n]")
+    }
+  }
+
+}
+
+extract55();
+
+
+
+const data56 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
+
+// let temp = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+// fs.writeFileSync('./json/freq45.json', "{\n\t\"stat\": " + JSON.stringify(temp) + "\n}")
+
+// let arr100 = data5645.slice(data5645.length - 18, data5645.length)
+// arr100 = arr100.map(each => {
+//   return each.ketqua
+// })
+
+// console.log(temp.length);
+
+async function extract56() {
+  for (let i = 1; i < 56; i++) {
+    if(i < 10) {
+      const pivot = "0" + (i - 0);
+      fs.writeFileSync('./json/collection56/type' + pivot + '.json', "[")
+      let hasFirst = false;
+      for await (let each of data56) {
+        if(!hasFirst){
+          if(each.ketqua.includes(pivot)) {
+            fs.appendFileSync('./json/collection56/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            hasFirst = true;
+          }
+        } else {
+          if(each.ketqua.includes(pivot)) {
+            fs.appendFileSync('./json/collection56/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+          }
+        }
+      }
+      fs.appendFileSync('./json/collection56/type' + pivot + '.json',"\n]")
+    }
+    
+    if(i >= 10) {
+      const pivot = i + "";
+      fs.writeFileSync('./json/collection56/type' + pivot + '.json', "[")
+      let hasFirst = false;
+      for await (let each of data56) {
+        if(!hasFirst){
+          if(each.ketqua.includes(pivot)) {
+            fs.appendFileSync('./json/collection56/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            hasFirst = true;
+          }
+        } else {
+          if(each.ketqua.includes(pivot)) {
+            fs.appendFileSync('./json/collection56/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+          }
+        }
+      }
+      fs.appendFileSync('./json/collection56/type' + pivot + '.json',"\n]")
+    }
+  }
+
+}
+
+extract56();

@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "raw": "node a45.js && node a55.js && node a56.js && node a35.js && node c35.js && node c45.js && node c55.js && node c56.js && node d35.js && node d45.js && node d55.js && node d56.js",
+    "raw": "node a35.js && node c35.js && node d35.js",
     "ratio": "node ratio/unmapratio.js && node ratio/ratio.js && node ratio/kmeans.js && node ratio/sumonly.js && node ratio/sbd.js",
     "all": "yarn raw && yarn ratio",
     "sbd": "node ratio/sbd.js",
