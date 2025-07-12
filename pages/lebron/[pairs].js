@@ -669,7 +669,7 @@ export async function getServerSideProps(context) {
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[21].stat[i]
+        sortPivotValue: statData[26].stat[i]
       });
     }
 
