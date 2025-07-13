@@ -25,7 +25,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 
-import isInclude from "../../modules/combination.js";
+// import isInclude from "../../modules/combination.js";
 
 // PAGE COMPONENT
 
@@ -663,13 +663,14 @@ export async function getServerSideProps(context) {
     finalData.modeData = duo;
 
     // THE DATA WE NEED
+    let len = reverb.length;
     for (let i = 0; i < 35; i++) {
       finalData.obj.push({
         key: i + 1,
         value1: statData[pam[0]].stat[i],
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[26].stat[i]
+        sortPivotValue: statData[len].stat[i]
       });
     }
 

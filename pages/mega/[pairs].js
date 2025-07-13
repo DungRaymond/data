@@ -10,7 +10,7 @@ import {
 import { Bar } from "react-chartjs-2";
 // import Grid from "@mui/material/Grid2"
 import { Button, Grid } from "@mui/material";
-import { postfetch } from "../../modules/postfetch.js"
+// import { postfetch } from "../../modules/postfetch.js"
 
 ChartJS.register(
   CategoryScale,
@@ -26,7 +26,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 
-import isInclude from "../../modules/combination.js";
+// import isInclude from "../../modules/combination.js";
 
 // PAGE COMPONENT
 
@@ -1085,7 +1085,8 @@ export async function getServerSideProps(context) {
         value2: statData[pam[1]].stat[i],
         value3: statData[pam[2]].stat[i],
         sortPivotValue: statData[finalData.len].stat[i]
-        // last100: freqData[freqData.length - 1].stat[i]
+        // sortPivotValue: statData[29].stat[i]
+        
       });
     }
 

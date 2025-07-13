@@ -13,7 +13,8 @@
     "all": "yarn raw && yarn ratio",
     "sbd": "node ratio/sbd.js",
     "iso": "node ringedisolate.js",
-    "iso4": "node ringedisolate45.js"
+    "iso4": "node ringedisolate45.js",
+    "iso3": "node ringedisolate35.js"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",
