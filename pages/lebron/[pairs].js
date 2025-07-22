@@ -241,7 +241,7 @@ export function Page({ aData }) {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
                     "/lebron/0-" +
-                      (aData.dataLength - 8) +
+                      (aData.dataLength - 12) +
                       "-" +
                       aData.dataLength,
                   );
