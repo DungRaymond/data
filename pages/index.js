@@ -155,7 +155,7 @@ export async function getServerSideProps(context) {
     gameName.megaParam = "/mega/0-" + (res.data.mega - 27) + "-" + res.data.mega
     gameName.powerParam = "/power/0-" + (res.data.power - 24) + "-" + res.data.power
     gameName.superParam = "/super/0-" + (res.data.power - 36) + "-" + res.data.power
-    gameName.lebronParam = "/lebron/0-" + (res.data.lebron - 21) + "-" + res.data.lebron
+    gameName.lebronParam = "/lebron/0-" + (res.data.lebron - 12) + "-" + res.data.lebron
   } catch (error) {
     console.error(error);
   }

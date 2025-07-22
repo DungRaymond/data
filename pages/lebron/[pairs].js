@@ -721,7 +721,7 @@ export async function getServerSideProps(context) {
         return "[" + each + "]";
       }
     });
-    finalData.len = finalData.resultData.length;
+    // finalData.len = finalData.resultData.length;
 
     // let sortedLast100Data = sorted.map((each) => {
     //   return each.last100

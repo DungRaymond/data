@@ -23,6 +23,13 @@ async function makeAnalytic35(){
   dataCount.lebron = count35;
   fs.writeFileSync('./json/dataLength.json', JSON.stringify(dataCount))
   fs.writeFileSync('./json/data35.json', JSON.stringify(temp))
+
+
+  let specialOnly = [];
+  for(let i = 0; i < data35.length; i++) {
+    specialOnly.push(data35[i].special)
+  }
+  fs.writeFileSync('./json/special35.json', JSON.stringify(specialOnly))
 }
 
 makeAnalytic35();
