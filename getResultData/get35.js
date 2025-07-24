@@ -1,4 +1,3 @@
-
 var selectElement = document.getElementById('drpSelectGame');
 
 // Get selected value
@@ -89,7 +88,7 @@ async function lott(a,b) {
       return arr;
       break;
     case 'LOTTO 5/35':
-
+    console.log('here')
       for(let i = a; i > b; i--) {
         let chonkyquay = document.getElementsByTagName('select')[1];
         // let doso = document.getElementsByClassName('choi_ngay')[11];
@@ -150,4 +149,4 @@ async function lott(a,b) {
       console.log(",\n" + temp);
     }
 
-    printArr(2,1);
+    printArr(3,2);
