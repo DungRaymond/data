@@ -7,14 +7,14 @@ var selectedValue = selectElement.value;
 // Get selected option text
 var selectedText = selectElement.options[selectElement.selectedIndex].text;
 let arr = [];
+function waitUI() {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve('resolved');
+    }, 500);
+  });
+}
 async function lott(a,b) {
-  function waitUI() {
-    return new Promise(resolve => {
-      setTimeout(() => {
-        resolve('resolved');
-      }, 500);
-    });
-  }
 
   switch(selectedText) {
     case 'Mega 6/45':
@@ -89,7 +89,7 @@ async function lott(a,b) {
       return arr;
       break;
     case 'LOTTO 5/35':
-    console.log('here')
+
       for(let i = a; i > b; i--) {
         let chonkyquay = document.getElementsByTagName('select')[1];
         // let doso = document.getElementsByClassName('choi_ngay')[11];
