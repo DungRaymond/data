@@ -129,9 +129,9 @@ export function Page({ aData }) {
     const param2 = document.getElementById("second").value || queryParam[1];
     const param3 = document.getElementById("third").value || queryParam[2];
     if(param1 != 0) {
-      router.push("/lebron/" + param1 + "-" + (param1 - 0 + 0) + "-" + (param1 - 0 + 0) );  
+      router.push("/lotto/" + param1 + "-" + (param1 - 0 + 0) + "-" + (param1 - 0 + 0) );  
     } else {
-      router.push("/lebron/" + param1 + "-" + param2 + "-" + param3);
+      router.push("/lotto/" + param1 + "-" + param2 + "-" + param3);
     }
   };
 
@@ -149,7 +149,7 @@ export function Page({ aData }) {
   return (
     <>
       <Head>
-        <title>lebron</title>
+        <title>lotto</title>
       </Head>
       <Grid container spacing={1} justifyContent="space-between">
         <Grid item lg={1} sm={1}>
@@ -171,7 +171,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/lebron/" +
+                  "/lotto/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 1) +
@@ -188,7 +188,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] <= aData.dataLength) {
                   router.push(
-                    "/lebron/" +
+                    "/lotto/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0 + 1) +
@@ -205,7 +205,7 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 router.push(
-                  "/lebron/" +
+                  "/lotto/" +
                     queryParam[0] +
                     "-" +
                     (queryParam[1] - 0) +
@@ -222,7 +222,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/lebron/" +
+                    "/lotto/" +
                       queryParam[0] +
                       "-" +
                       (queryParam[1] - 0) +
@@ -240,7 +240,7 @@ export function Page({ aData }) {
               onClick={() => {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
-                    "/lebron/0-" +
+                    "/lotto/0-" +
                       (aData.dataLength - 12) +
                       "-" +
                       aData.dataLength,
@@ -600,7 +600,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "power" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "power" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -622,7 +622,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "power" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "power" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -646,7 +646,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "power" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "power" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {

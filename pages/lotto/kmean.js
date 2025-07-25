@@ -3,7 +3,7 @@ import { Line } from 'react-chartjs-2';
 import { Container, Typography } from '@mui/material';
 
 import GaussianSumChart from '../../modules/GaussianChart';
-// import GaussianSumLatest from '../../modules/GaussianLebronLatest'
+// import GaussianSumLatest from '../../modules/GaussianlottoLatest'
 
 // const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
@@ -41,7 +41,7 @@ export async function getServerSideProps() {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -60,7 +60,7 @@ export async function getServerSideProps() {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -79,7 +79,7 @@ export async function getServerSideProps() {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -110,7 +110,7 @@ export async function getServerSideProps() {
     data = sumData.map(each => {
       return {x: each.term, y: each.sum}
     });
-    // let trimmedAvg = sumAvgData.slice(0, revLength.lebron);
+    // let trimmedAvg = sumAvgData.slice(0, revLength.lotto);
     // let trimmedAvg = sumAvgData
     avgData = sumAvgData.map(each => {
       return {x: each.term, y: each.sumAvg}

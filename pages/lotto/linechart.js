@@ -75,7 +75,7 @@ export async function getServerSideProps(context) {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ message: "lebron" })
+      body: JSON.stringify({ message: "lotto" })
     });
 
     if (!response.ok) {

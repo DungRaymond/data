@@ -468,7 +468,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {
@@ -487,7 +487,7 @@ export async function getServerSideProps(context) {
                         headers: {
                           "Content-Type": "application/json" // Specify content type
                         },
-                        body: JSON.stringify({ message: "lebron" }) // Send the message "mega" in the request body
+                        body: JSON.stringify({ message: "lotto" }) // Send the message "mega" in the request body
                       })
                         .then((res) => {
                           if (!res.ok) {

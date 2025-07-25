@@ -51,18 +51,18 @@ export function HomePage({gameName}) {
         <Link href={gameName.powerKmeans}>Power Kmeans</Link>
       </Button>
     </div>
-    <div id="lebron" className="btn-bar">
+    <div id="lotto" className="btn-bar">
       <Button>
-        <Link href={gameName.lebronParam}>Lebron</Link>
+        <Link href={gameName.lottoParam}>lotto</Link>
       </Button>
       <Button>
-        <Link href={gameName.lebronline}>Lebron Line</Link>
+        <Link href={gameName.lottoline}>lotto Line</Link>
       </Button>
       <Button >
-        <Link href={gameName.lebronCombo}>Combo Lebron</Link>
+        <Link href={gameName.lottoCombo}>Combo lotto</Link>
       </Button>
       <Button>
-        <Link href={gameName.lebronKmeans}>Lebron Kmeans</Link>
+        <Link href={gameName.lottoKmeans}>lotto Kmeans</Link>
       </Button>
     </div>
     
@@ -135,19 +135,19 @@ export async function getServerSideProps(context) {
       megaParam: "",
       powerParam: "",
       superParam: "",
-      lebronParam: "",
+      lottoParam: "",
       megaline: "/mega/linechart",
       powerline: "/power/linechart",
       superLine: "/super/linechart",
-      lebronline: "/lebron/linechart",
+      lottoline: "/lotto/linechart",
       megaCombo: "/mega/combo",
       powerCombo: "/power/combo",
       superCombo: "/super/combo",
-      lebronCombo: "/lebron/combo",
+      lottoCombo: "/lotto/combo",
       megaKmeans: "/mega/kmean",
       powerKmeans: "/power/kmean",
       superKmeans: "/super/kmean",
-      lebronKmeans: "/lebron/kmean",
+      lottoKmeans: "/lotto/kmean",
 
     };
   try {
@@ -155,7 +155,7 @@ export async function getServerSideProps(context) {
     gameName.megaParam = "/mega/0-" + (res.data.mega - 27) + "-" + res.data.mega
     gameName.powerParam = "/power/0-" + (res.data.power - 24) + "-" + res.data.power
     gameName.superParam = "/super/0-" + (res.data.power - 36) + "-" + res.data.power
-    gameName.lebronParam = "/lebron/0-" + (res.data.lebron - 12) + "-" + res.data.lebron
+    gameName.lottoParam = "/lotto/0-" + (res.data.lotto - 12) + "-" + res.data.lotto
   } catch (error) {
     console.error(error);
   }

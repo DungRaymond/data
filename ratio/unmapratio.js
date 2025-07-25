@@ -20,7 +20,7 @@ let data35 = JSON.parse(fs.readFileSync('./json/data35.json'))
 const interval_power = 25
 const interval_mega = 15
 const inverval_super = 20
-const interval_lebron = 1
+const interval_lotto = 1
 
 
 async function ratio57() {
@@ -109,7 +109,7 @@ ratio45();
 async function ratio35() {
     let arr35 = []
     for await (const [index, obj] of data35.entries()) {
-        if((index + 1) % interval_lebron === 0) {
+        if((index + 1) % interval_lotto === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })

@@ -20,7 +20,7 @@ async function makeAnalytic35(){
     sample = sample2;
     temp.push({stat: sample2})
   }
-  dataCount.lebron = count35;
+  dataCount.lotto = count35;
   fs.writeFileSync('./json/dataLength.json', JSON.stringify(dataCount))
   fs.writeFileSync('./json/data35.json', JSON.stringify(temp))
 
