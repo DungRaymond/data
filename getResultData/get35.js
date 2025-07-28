@@ -1,3 +1,4 @@
+
 var selectElement = document.getElementById('drpSelectGame');
 
 // Get selected value
@@ -133,7 +134,7 @@ async function lott(a,b) {
 }
 
     
-    async function printArr(a, b) {
+    async function printArr(...[a,b]) {
       if(b !== undefined) {
         let res = await lott(a, b);  
       } else {
@@ -148,5 +149,6 @@ async function lott(a,b) {
       temp = temp.replaceAll("},","},\n");
       console.log(",\n" + temp);
     }
-
-    printArr(3,2);
+    
+    printArr(c)
+    var c=1
