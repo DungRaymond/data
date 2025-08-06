@@ -7,11 +7,7 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
 
   // Sample data for demonstration
   const data = sbd || [
-    [1, 15, 23, 45, 67, 89],
-    [2, 15, 34, 45, 78, 90],
-    [3, 15, 25, 46, 67, 91],
-    [4, 16, 23, 47, 68, 89],
-    [5, 17, 24, 45, 69, 92]
+    ['no data']
   ];
 
   useEffect(() => {
