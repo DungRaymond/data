@@ -1,9 +1,9 @@
 import fs from 'fs'
 
 // Configuration
-const mustHave = [8,18];
-const excluded = new Set([10, 13, 22, 15, 19, 27, 35, 4, 17, 28, 20, 7, 11, 29, 25, 23, 24]);
-const totalSum = 96;
+const mustHave = [34,20];
+const excluded = new Set([7,15,29,21,28,33,13,14,26,27,32,35,9,3,24]);
+const totalSum = 119;
 const totalCount = 5;
 
 // Create candidate pool
@@ -45,6 +45,6 @@ const validSets = combos
 // fs.writeFileSync('results.json', JSON.stringify(validSets, null, 2));
 const formatted = validSets.map(set => JSON.stringify(set)).join('\n');
 fs.writeFileSync('results.txt', formatted);
-console.log(`Saved ${validSets.length} valid sets to results.json`);
+console.log(`Saved ${validSets.length} valid sets to results.txt`);
 
 
