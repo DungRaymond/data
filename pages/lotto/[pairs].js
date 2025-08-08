@@ -108,7 +108,7 @@ export function Page({ aData }) {
         return item[0] - pivot != 0;
       });
 
-      setState(sliced.slice(0, 8));
+      setState(sliced.slice(0, 12));
     }
   };
 
