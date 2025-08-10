@@ -65,6 +65,12 @@ export function HomePage({gameName}) {
         <Link href={gameName.lottoKmeans}>lotto Kmeans</Link>
       </Button>
     </div>
+
+    <div id='tools' className='btn-bar'>
+      <Button>
+        <Link href="/sumcheck">Sum Check</Link>
+      </Button>
+    </div>
     
     <style jsx>{
       `
