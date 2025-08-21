@@ -76,7 +76,7 @@ export function Page({ aData }) {
         return b.count - a.count;
       });
 
-      setState(sorted.slice(0, 8));
+      setState(sorted.slice(0, 10));
     }
   };
 
@@ -108,7 +108,7 @@ export function Page({ aData }) {
         return item[0] - pivot != 0;
       });
 
-      setState(sliced.slice(0, 12));
+      setState(sliced.slice(0, 10));
     }
   };
 
@@ -241,7 +241,7 @@ export function Page({ aData }) {
                 if (queryParam[2] < aData.dataLength) {
                   router.push(
                     "/lotto/0-" +
-                      (aData.dataLength - 12) +
+                      (aData.dataLength - 15) +
                       "-" +
                       aData.dataLength,
                   );
@@ -712,7 +712,7 @@ export async function getServerSideProps(context) {
     finalData.total = sortedTotal;
 
     // ANCHOR
-    finalData.next = finalData.resultData[pam[2] - 1].jackpot;
+    finalData.next = finalData.resultData[pam[2] - 1].ketqua;
 
     finalData.labels = sortedLabels.map((each) => {
       if (!finalData.next.includes(each)) {
