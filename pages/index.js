@@ -68,7 +68,7 @@ export function HomePage({gameName}) {
 
     <div id='tools' className='btn-bar'>
       <Button>
-        <Link href="/sumcheck">Sum Check</Link>
+        <Link href="/filter">Sum Check</Link>
       </Button>
     </div>
     
