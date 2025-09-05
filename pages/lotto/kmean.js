@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Line } from 'react-chartjs-2';
 import { Container, Typography, Box, Slider, TextField, Button, Grid } from '@mui/material';
+import Head from 'next/head'
 
 import GaussianSumChart from '../../modules/GaussianChart';
 
@@ -273,6 +274,10 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   };
 
   return (
+    <>
+      <Head>
+        <title>Lotto kmean</title>
+      </Head>
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
       <GaussianSumChart sum={onlysum} />
       
@@ -448,5 +453,6 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
       </Typography>
       <Line data={chartAvgData} options={options} />
     </Container>
+    </>
   );
 }

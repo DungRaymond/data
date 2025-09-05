@@ -4,6 +4,7 @@ import { Container, Typography, Box, TextField, Button, Grid } from '@mui/materi
 import fs from 'fs';
 import GaussianSixNumbersChart from '../../modules/GaussianMegaChart';
 import GaussianMegaLatest from '../../modules/GaussianMega30Latest';
+import Head from 'next/head'
 
 const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'));
 
@@ -288,6 +289,10 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   };
 
   return (
+    <>
+    <Head>
+      <title>Mega kmean</title>
+    </Head>
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
       <GaussianSixNumbersChart sum={onlysum} />
       <GaussianSixNumbersChart sum={onlysum.slice(1100, onlysum.length)} smin={47} smax={234} />
@@ -403,5 +408,6 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
         <Line data={chartAvgData} options={options} />
       </Box>
     </Container>
+  </>
   );
 }

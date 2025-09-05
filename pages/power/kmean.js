@@ -6,6 +6,7 @@ import axios from 'axios'
 // import GaussianSumChart from '../../modules/GaussianPowerChart';
 // import GaussianSum30Chart from '../../modules/GaussianPower30Latest'
 import GaussianSumChart from '../../modules/GaussianChart';
+import Head from 'next/head'
 
 // const revLength = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
@@ -288,6 +289,11 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
   };
 
   return (
+    <>
+    
+      <Head>
+        <title>Mega kmean</title>
+      </Head>
     <Container maxWidth="100vw" sx={{ mt: 4 }}>
           <GaussianSumChart sum={onlysum} smin={52} smax={288} />
           <GaussianSumChart sum={onlysum} smin={52} smax={288} />
@@ -410,5 +416,6 @@ export default function ChartPage({ data, avgData, onlysum, error }) {
             <Line data={chartAvgData} options={options} />
           </Box>
         </Container>
+    </>
   );
 }

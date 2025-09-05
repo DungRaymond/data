@@ -86,7 +86,7 @@ export default function Page({aData}) {
   return(
     <>
     <Head>
-        <title>Combo 45</title>
+        <title>Lotto combo</title>
       </Head>
       <Grid container spacing={1} justifyContent="space-between">
       <Grid item lg={1} sm={1}>
