@@ -134,7 +134,7 @@ async function lott(a,b) {
 }
 
     
-    async function printArr(...[a,b]) {
+    async function printArr(a,b) {
       if(b !== undefined) {
         let res = await lott(a, b);  
       } else {
@@ -150,5 +150,4 @@ async function lott(a,b) {
       console.log(",\n" + temp);
     }
     
-    printArr(c)
-    var c=1
+    printArr(1)
