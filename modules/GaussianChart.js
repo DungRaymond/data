@@ -275,7 +275,7 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
         }
       },
       title: {
-        display: true,
+        display: false,
         text: `Gaussian Distribution Analysis${useRange ? ` (Elements: ${appliedStartPoint}-${appliedEndPoint})` : ''}`,
         font: {
           size: 18,
@@ -312,7 +312,7 @@ const GaussianSumChart = ({sum, smin, smax,}) => {
       },
       y: {
         title: {
-          display: true,
+          display: false,
           text: 'Frequency',
           font: {
             size: 14,
