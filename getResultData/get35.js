@@ -135,13 +135,37 @@ async function lott(a,b) {
 
     
     async function printArr(a,b) {
+      let res;
       if(b !== undefined) {
-        let res = await lott(a, b);  
+        res = await lott(a, b);  
       } else {
-        if(a == 2) {
-          let res = await lott(a, 1);  
-        } else {
-          let res = await lott(a, 0);
+        switch(a) {
+          case 21:
+            res = await lott(2,1); 
+            break;
+          case 32:
+            res = await lott(3,2);
+            break;
+          case 43:
+            res = await lott(4,3);
+            break;
+          case 54:
+            res = await lott(5,4);
+            break;
+          case 65:
+            res = await lott(6,5);
+            break;
+          case 76:
+            res = await lott(7,6);
+            break;
+          case 87:
+            res = await lott(8,7);
+            break;
+          case 98:
+            res = await lott(9,8);
+            break;
+          default:
+            res = await lott(a,0)
         }
       }
       let temp = JSON.stringify(arr)
