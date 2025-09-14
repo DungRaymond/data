@@ -1,10 +1,10 @@
 import fs from 'fs'
 
 // Configuration
-const mustHave = [14,24,44];
-const excluded = new Set([]);
-const totalSum = 131;
-const totalCount = 6;
+const mustHave = [30,14,25];
+const excluded = new Set([2,6,28]);
+const totalSum = 105;
+const totalCount = 5;
 
 // Create candidate pool
 const pool = [];

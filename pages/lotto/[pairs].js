@@ -196,7 +196,8 @@ export function Page({ aData }) {
                       (queryParam[2] - 0),
                   );
                 }
-              }}
+              }
+            }
             >
               &gt;
             </button>
@@ -220,7 +221,8 @@ export function Page({ aData }) {
               type="button"
               className="pure-material-button-contained"
               onClick={() => {
-                if (queryParam[2] < aData.dataLength) {
+                if (queryParam[2] - 0 < aData.dataLength) {
+                // alert(aData.dataLength)
                   router.push(
                     "/lotto/" +
                       queryParam[0] +
@@ -230,7 +232,8 @@ export function Page({ aData }) {
                       (queryParam[2] - 0 + 1),
                   );
                 }
-              }}
+              }
+            }
             >
               &gt;&gt;
             </button>
@@ -246,7 +249,8 @@ export function Page({ aData }) {
                       aData.dataLength,
                   );
                 }
-              }}
+              }
+            }
             >
               Last
             </button>
@@ -721,7 +725,7 @@ export async function getServerSideProps(context) {
         return "[" + each + "]";
       }
     });
-    // finalData.len = finalData.resultData.length;
+    finalData.len = finalData.resultData.length;
 
     // let sortedLast100Data = sorted.map((each) => {
     //   return each.last100
