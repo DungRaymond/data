@@ -61,14 +61,14 @@ export default function Page({aData}) {
     const param3 = document.getElementById('check3').value;
     const param4 = document.getElementById('check4').value;
     const param5 = document.getElementById('check5').value;
-    const param6 = document.getElementById('check6').value;
+    // const param6 = document.getElementById('check6').value;
     const jackpot = [
               param1 < 10 ? '0' + param1 : param1,
               param2 < 10 ? '0' + param2 : param2,
               param3 < 10 ? '0' + param3 : param3,
               param4 < 10 ? '0' + param4 : param4,
               param5 < 10 ? '0' + param5 : param5,
-              param6 < 10 ? '0' + param6 : param6
+              // param6 < 10 ? '0' + param6 : param6
             
             ]
     
@@ -162,7 +162,7 @@ export default function Page({aData}) {
     
     <Grid container justifyContent={'center'}>
       <Grid item container md={6} sm={12} spacing={1} direction={'row'} justifyContent={'center'}>
-        {[1,2,3,4,5,6].map((each) => {
+        {[1,2,3,4,5].map((each) => {
           return (
             <Grid item md={2} sm={3}>
               <input className='textInput nb' type='text' id={"check" + each} onKeyDown={(event) => {
