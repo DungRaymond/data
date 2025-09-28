@@ -1,14 +1,14 @@
 import fs from 'fs'
 
 // Configuration
-const mustHave = [11,27];
-const excluded = new Set([13,19,28]);
-const totalSum = 67;
+const mustHave = [20,29,19];
+const excluded = new Set([28,21,22]);
+const totalSum = 104;
 const totalCount = 5;
 
 // Create candidate pool
 const pool = [];
-for (let i = 1; i <= 55; i++) {
+for (let i = 1; i <= 35; i++) {
   if (!excluded.has(i) && !mustHave.includes(i)) {
     pool.push(i);
   }
