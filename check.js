@@ -3,7 +3,7 @@ import fs from 'fs'
 // Configuration
 const mustHave = [44,10,1,27];
 const excluded = new Set([]);
-const totalSum = 163;
+const totalSum = 174;
 const totalCount = 6;
 
 // Create candidate pool
