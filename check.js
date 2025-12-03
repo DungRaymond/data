@@ -1,9 +1,9 @@
 import fs from 'fs'
 
 // Configuration
-const mustHave = [22,51,43];
+const mustHave = [54,11,34];
 const excluded = new Set([]);
-const totalSum = 170;
+const totalSum = 175;
 const totalCount = 6
 ;
 
