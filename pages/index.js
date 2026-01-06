@@ -21,6 +21,9 @@ export function HomePage({gameName}) {
       <Button>
         <Link href={gameName.megaKmeans}>Mega Kmeans</Link>
       </Button>
+      <Button>
+        <Link href={gameName.megaSCheck}>Mega SCheck</Link>
+      </Button>
     </div>
     <div id="super" className="btn-bar">
       <Button>
@@ -50,6 +53,9 @@ export function HomePage({gameName}) {
       <Button>
         <Link href={gameName.powerKmeans}>Power Kmeans</Link>
       </Button>
+      <Button>
+        <Link href={gameName.powerSCheck}>Power SCheck</Link>
+      </Button>
     </div>
     <div id="lotto" className="btn-bar">
       <Button>
@@ -64,13 +70,11 @@ export function HomePage({gameName}) {
       <Button>
         <Link href={gameName.lottoKmeans}>lotto Kmeans</Link>
       </Button>
-    </div>
-
-    <div id='tools' className='btn-bar'>
       <Button>
-        <Link href="/filter">Sum Check</Link>
+        <Link href={gameName.lottoSCheck}>lotto SCheck</Link>
       </Button>
     </div>
+
     
     <style jsx>{
       `
@@ -154,6 +158,9 @@ export async function getServerSideProps(context) {
       powerKmeans: "/power/kmean",
       superKmeans: "/super/kmean",
       lottoKmeans: "/lotto/kmean",
+      powerSCheck: "/power/filter",
+      megaSCheck: "/mega/filter",
+      lottoSCheck: "/lotto/filter"
 
     };
   try {
