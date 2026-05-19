@@ -7,9 +7,11 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { Button, Grid } from "@mui/material";
-// import Grid from "@mui/material/Grid2"
+import { Grid } from "@mui/material";
 import { Bar } from "react-chartjs-2";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
+import Head from "next/head";
 
 ChartJS.register(
   CategoryScale,
@@ -17,149 +19,167 @@ ChartJS.register(
   BarElement,
   Title,
   Tooltip,
-  Legend,
+  Legend
 );
-
-import { useState } from "react";
-// import useSWR from 'swr';
-import { useRouter } from "next/router";
-import Head from "next/head";
-
-import isInclude from "../../modules/combination.js";
-
-// PAGE COMPONENT
 
 ChartJS.defaults.font.size = 17;
 ChartJS.defaults.font.weight = "700";
 
 export function Page({ aData }) {
-  const plainArr = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-    41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
-  ];
+  const router = useRouter();
+  const queryParam = router.query.pairs ? router.query.pairs.split("-") : ["0", "0", "0"];
 
-  const [pick1, setPick1] = useState([]);
-  const [pick2, setPick2] = useState([]);
-  const [pick3, setPick3] = useState([]);
-  const [pick4, setPick4] = useState([]);
-  const [pick5, setPick5] = useState([]);
-  const [pick6, setPick6] = useState([]);
-  const [showCurrent, setShowCurrent] = useState(false)
+  // State quản lý các ô nhập liệu 
+  const [inputs, setInputs] = useState({
+    first: "",
+    second: "",
+    third: "",
+    startTerm: "",
+    endTerm: "",
+    last40Input: "",
+    last40Indicators: ["", "", "", "", "", ""],
+  });
+
+  // Quản lý riêng giá trị của 6 ô input tìm cặp số tương thích để không bị lẫn lộn
+  const [pickInputs, setPickInputs] = useState({
+    p1: "", p2: "", p3: "", p4: "", p5: "", p6: ""
+  });
+
+  // State quản lý dữ liệu tính toán và hiển thị
+  const [picks, setPicks] = useState({
+    pick1: [], pick2: [], pick3: [], pick4: [], pick5: [], pick6: []
+  });
+  const [nexts, setNexts] = useState({
+    next1: [], next2: [], next3: [], next4: [], next5: [], next6: []
+  });
+  
+  const [showCurrent, setShowCurrent] = useState(false);
   const [termplus6, setTermplus6] = useState([]);
   const [last40, setLast40] = useState([]);
-  const [next1, setNext1] = useState([]);
-  const [next2, setNext2] = useState([]);
-  const [next3, setNext3] = useState([]);
-  const [next4, setNext4] = useState([]);
-  const [next5, setNext5] = useState([]);
-  const [next6, setNext6] = useState([]);
-  const [numberBoxBorder, setBorder] = useState({})
+  const [numberBoxBorder, setBorder] = useState({});
 
-  const router = useRouter();
-  const queryParam = router.query.pairs.split("-");
+  // Đồng bộ params từ URL vào input khi tải trang
+  useEffect(() => {
+    if (router.query.pairs) {
+      setInputs((prev) => ({
+        ...prev,
+        first: queryParam[0] || "",
+        second: queryParam[1] || "",
+        third: queryParam[2] || "",
+      }));
+    }
+  }, [router.query.pairs]);
+
+  const handleInputChange = (field, value) => {
+    setInputs((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handlePickInputChange = (key, value) => {
+    setPickInputs((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleIndicatorChange = (index, value) => {
+    setInputs((prev) => {
+      const updated = [...prev.last40Indicators];
+      updated[index] = value;
+      return { ...prev, last40Indicators: updated };
+    });
+  };
 
   const checkHandler = () => {
-    setShowCurrent(!showCurrent)
-  }
-
-  const findMost20 = (pick, setState) => {
-    const pivot = document.getElementById(pick).value;
-    if (!pivot) {
-      setState([]);
-    } else if (pivot <= 55) {
-      let arr = aData.getMode;
-      arr = arr[pivot - 1].modeList;
-      let sliced = arr.slice(0, pivot - 1);
-      sliced = sliced.concat(arr.slice(pivot, arr.length));
-
-      let sorted = sliced.sort((a, b) => {
-        return b.count - a.count;
-      });
-
-      setState(sorted.slice(0, 18));
-    }
+    setShowCurrent(!showCurrent);
   };
 
-  const findAllNext = (pickId, setState) => {
-    const pivot = document.getElementById(pickId).value;
-    let arr = aData.getResult;
-    if (!pivot) {
-      setState([]);
-    } else if (pivot <= 55) {
-      let temp = [];
-      for (let i = 0; i < arr.length - 1; i++) {
-        if (arr[i].jackpot.includes(pivot < 10 ? "0" + pivot : pivot)) {
-          temp.push(...arr[i + 1].jackpot);
-        }
+  // Hàm thực thi tìm kiếm cặp số gộp chung cho cả nút bấm và phím Enter
+  const executeSearch = (num, val) => {
+    findMost20(`pick${num}`, val);
+    findAllNext(`next${num}`, val);
+  };
+
+  const findMost20 = (pickKey, pivotValue) => {
+    const pivot = Number(pivotValue);
+    if (!pivot || pivot > 55) {
+      setPicks((prev) => ({ ...prev, [pickKey]: [] }));
+      return;
+    }
+
+    let arr = aData.getMode || [];
+    if (!arr[pivot - 1]) return;
+
+    let modeList = arr[pivot - 1].modeList || [];
+    let sliced = modeList.slice(0, pivot - 1).concat(modeList.slice(pivot, modeList.length));
+
+    let sorted = sliced.sort((a, b) => b.count - a.count);
+    setPicks((prev) => ({ ...prev, [pickKey]: sorted.slice(0, 18) }));
+  };
+
+  const findAllNext = (nextKey, pivotValue) => {
+    const pivot = Number(pivotValue);
+    let arr = aData.getResult || [];
+    if (!pivot || pivot > 55) {
+      setNexts((prev) => ({ ...prev, [nextKey]: [] }));
+      return;
+    }
+
+    let temp = [];
+    const targetStr = pivot < 10 ? "0" + pivot : String(pivot);
+
+    for (let i = 0; i < arr.length - 1; i++) {
+      if (arr[i].jackpot && arr[i].jackpot.includes(targetStr)) {
+        temp.push(...arr[i + 1].jackpot);
       }
-      let items = {};
-      /**
-       * counter of numbers repeat
-       **/
-      temp.forEach(function (x) {
-        items[x] = (items[x] || 0) + 1;
-      });
-
-      let itemsArr = Object.keys(items).map((key) => [key, items[key]]);
-      let sorted = itemsArr.sort((a, b) => {
-        return b[1] - a[1];
-      });
-      let sliced = sorted.filter((item) => {
-        return item[0] - pivot != 0;
-      });
-
-      setState(sliced.slice(0, 18));
     }
+
+    let items = {};
+    temp.forEach((x) => {
+      items[x] = (items[x] || 0) + 1;
+    });
+
+    let itemsArr = Object.keys(items).map((key) => [key, items[key]]);
+    let sorted = itemsArr.sort((a, b) => b[1] - a[1]);
+    let sliced = sorted.filter((item) => Number(item[0]) !== pivot);
+
+    setNexts((prev) => ({ ...prev, [nextKey]: sliced.slice(0, 18) }));
   };
 
-  //
-  const findByTerm = (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      const count1 = document.getElementById("startTerm").value;
-      const count2 = document.getElementById("endTerm").value;
-      let arr = aData.getResult;
-      let slicedArr = arr.slice(count1 - 1, count2 - 0);
-      setTermplus6(slicedArr);
-    }
+  const executeTermSearch = () => {
+    const count1 = Number(inputs.startTerm);
+    const count2 = Number(inputs.endTerm);
+    let arr = aData.getResult || [];
+    let slicedArr = arr.slice(count1 - 1, count2);
+    setTermplus6(slicedArr);
   };
 
   const setTerm = () => {
-    const param1 = document.getElementById("first").value || queryParam[0];
-    const param2 = document.getElementById("second").value || queryParam[1];
-    const param3 = document.getElementById("third").value || queryParam[2];
-    if(param1 != 0) {
-      router.push("/power/" + param1 + "-" + (param1 - 0 + 21) + "-" + (param1 - 0 + 31) );  
+    const param1 = inputs.first || queryParam[0];
+    const param2 = inputs.second || queryParam[1];
+    const param3 = inputs.third || queryParam[2];
+    
+    if (Number(param1) !== 0) {
+      router.push(`/power/${param1}-${Number(param1) + 21}-${Number(param1) + 31}`);
     } else {
-      router.push("/power/" + param1 + "-" + param2 + "-" + param3);
+      router.push(`/power/${param1}-${param2}-${param3}`);
     }
   };
 
-  const findLast40 = (event) => {
-    if (event.key === "Enter") {
-      const count = document.getElementById("last40Input").value;
-      let arr = aData.getResult;
-      let slicedArr = arr.slice(arr.length - count, arr.length);
-      setLast40(slicedArr);
-    }
+  const executeLast40Search = () => {
+    const count = Number(inputs.last40Input);
+    let arr = aData.getResult || [];
+    let slicedArr = arr.slice(Math.max(0, arr.length - count), arr.length);
+    setLast40(slicedArr);
   };
-
-   //SECTION - VIEW CONTENT START HERE
 
   return (
     <>
       <Head>
-        <title>Power</title>
+        <title>Power Statistics</title>
       </Head>
-      <Grid container spacing={1} justifyContent="space-between">
+      <Grid container spacing={1} justifyContent="space-between" alignItems="center">
         <Grid item lg={1} sm={1}>
           <button
             type="button"
             className="pure-material-button-contained"
-            onClick={() => {
-              router.push("/");
-            }}
+            onClick={() => router.push("/")}
           >
             /
           </button>
@@ -170,16 +190,7 @@ export function Page({ aData }) {
             <button
               type="button"
               className="pure-material-button-contained"
-              onClick={() => {
-                router.push(
-                  "/power/" +
-                    queryParam[0] +
-                    "-" +
-                    (queryParam[1] - 1) +
-                    "-" +
-                    (queryParam[2] - 0),
-                );
-              }}
+              onClick={() => router.push(`/power/${queryParam[0]}-${Number(queryParam[1]) - 1}-${queryParam[2]}`)}
             >
               &lt;
             </button>
@@ -187,15 +198,8 @@ export function Page({ aData }) {
               type="button"
               className="pure-material-button-contained"
               onClick={() => {
-                if (queryParam[2] <= aData.dataLength) {
-                  router.push(
-                    "/power/" +
-                      queryParam[0] +
-                      "-" +
-                      (queryParam[1] - 0 + 1) +
-                      "-" +
-                      (queryParam[2] - 0),
-                  );
+                if (Number(queryParam[2]) <= aData.dataLength) {
+                  router.push(`/power/${queryParam[0]}-${Number(queryParam[1]) + 1}-${queryParam[2]}`);
                 }
               }}
             >
@@ -204,16 +208,7 @@ export function Page({ aData }) {
             <button
               type="button"
               className="pure-material-button-contained"
-              onClick={() => {
-                router.push(
-                  "/power/" +
-                    queryParam[0] +
-                    "-" +
-                    (queryParam[1] - 0) +
-                    "-" +
-                    (queryParam[2] - 1),
-                );
-              }}
+              onClick={() => router.push(`/power/${queryParam[0]}-${queryParam[1]}-${Number(queryParam[2]) - 1}`)}
             >
               &lt;&lt;
             </button>
@@ -221,15 +216,8 @@ export function Page({ aData }) {
               type="button"
               className="pure-material-button-contained"
               onClick={() => {
-                if (queryParam[2] < aData.dataLength) {
-                  router.push(
-                    "/power/" +
-                      queryParam[0] +
-                      "-" +
-                      (queryParam[1] - 0) +
-                      "-" +
-                      (queryParam[2] - 0 + 1),
-                  );
+                if (Number(queryParam[2]) < aData.dataLength) {
+                  router.push(`/power/${queryParam[0]}-${queryParam[1]}-${Number(queryParam[2]) + 1}`);
                 }
               }}
             >
@@ -239,13 +227,8 @@ export function Page({ aData }) {
               type="button"
               className="pure-material-button-contained"
               onClick={() => {
-                if (queryParam[2] < aData.dataLength || queryParam[1] < aData.dataLength - 18) {
-                  router.push(
-                    "/power/0-" +
-                      (aData.dataLength - 18) +
-                      "-" +
-                      aData.dataLength,
-                  );
+                if (Number(queryParam[2]) < aData.dataLength || Number(queryParam[1]) < aData.dataLength - 18) {
+                  router.push(`/power/0-${aData.dataLength - 18}-${aData.dataLength}`);
                 }
               }}
             >
@@ -259,52 +242,44 @@ export function Page({ aData }) {
             <input
               className="textInput"
               type="text"
-              id="first"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  setTerm();
-                }
-              }}
+              value={inputs.first}
+              onChange={(e) => handleInputChange("first", e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setTerm()}
             />
             <input
               className="textInput"
               type="text"
-              id="second"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  setTerm();
-                }
-              }}
+              value={inputs.second}
+              onChange={(e) => handleInputChange("second", e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setTerm()}
             />
             <input
               className="textInput"
               type="text"
-              id="third"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  setTerm();
-                }
-              }}
+              value={inputs.third}
+              onChange={(e) => handleInputChange("third", e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setTerm()}
             />
+            <button type="button" className="pure-material-button-contained" onClick={setTerm} style={{ marginLeft: '5px' }}>
+              Đi đến kì
+            </button>
           </div>
         </Grid>
       </Grid>
       <br />
 
-      <Grid container justifyContent="space-evenly">
+      <Grid container justifyContent="space-evenly" alignItems="center">
         <Grid item sm={6}>
           <div id="latest_result">
-            {aData.next.value.map((each) => {
-              return (
-                <span className="circle" key={each + "hoho"}>
-                  {each}
-                </span>
-              );
-            })}
+            {aData.next?.value?.map((each, idx) => (
+              <span className="circle" key={`${each}-${idx}`}>
+                {each}
+              </span>
+            ))}
           </div>
         </Grid>
         <Grid item sm={2}>
-          <span className="bongterm">{queryParam[2] - 0}</span>
+          <span className="bongterm">{Number(queryParam[2])}</span>
         </Grid>
       </Grid>
 
@@ -314,424 +289,222 @@ export function Page({ aData }) {
       </Grid>
       <br />
 
-      <Grid container></Grid>
+      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler} />
+      <label htmlFor="sc_check"> Show compatible number pairs </label>
+      <br /><br />
 
-      {/* //SECTION single number review */}
-      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
-      <label htmlFor="sc_check">
-        Show compatible number pairs  
-      </label>
+      {[1, 2, 3, 4, 5, 6].map((num) => {
+        const pickData = picks[`pick${num}`];
+        const nextData = nexts[`next${num}`];
+        const currentInputValue = pickInputs[`p${num}`];
 
-      {[
-        ["pick1", pick1, setPick1, next1, setNext1],
-        ["pick2", pick2, setPick2, next2, setNext2],
-        ["pick3", pick3, setPick3, next3, setNext3],
-        ["pick4", pick4, setPick4, next4, setNext4],
-        ["pick5", pick5, setPick5, next5, setNext5],
-        ["pick6", pick6, setPick6, next6, setNext6],
-      ].map((each) => {
         return (
-          <>
-            <Grid container spacing={0}>
-              <Grid item xs={0}>
+          <div key={`pick-section-${num}`}>
+            <Grid container spacing={1} alignItems="center">
+              {/* Ô Input và Nút Tìm chung 1 cụm Grid */}
+              <Grid item xs={12} sm={2} style={{ display: 'flex', alignItems: 'center' }}>
                 <input
                   className="textInput"
                   type="text"
-                  id={each[0]}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      findMost20(each[0], each[2]);
-                      findAllNext(each[0], each[4]);
-                    }
-                  }}
+                  value={currentInputValue}
+                  onChange={(e) => handlePickInputChange(`p${num}`, e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && executeSearch(num, currentInputValue)}
+                  style={{ width: '60px' }}
                 />
+                <button 
+                  type="button" 
+                  className="pure-material-button-contained" 
+                  onClick={() => executeSearch(num, currentInputValue)}
+                  style={{ marginLeft: '8px', padding: '5px 10px', minWidth: '50px' }}
+                >
+                  Tìm
+                </button>
               </Grid>
 
-              <Grid item container sm={12}>
-                {
-                  showCurrent ? (each[1].map((each, i) => {
-                    return (
-                      <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"} style={{border: numberBoxBorder}}
-                          onClick={(event) => {
-                            setBorder({border: '1px solid #000'});
-                          }}
-                        >
-                          <p className="pairShow" key={i}>
-                            {each.number}
-                            {/* <span className="pairCount">
-                              <br />
-                              {each.count}
-                            </span> */}
-                          </p>
-                        </Grid>
-                      </>
-                    );
-                  })) : (each[3].map((each, i) => {
-                    return (
-                      <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"}>
-                          <p className="pairShow2" key={i}>
-                            {each[0]}
-                            {/* <span className="pairCount2">
-                              <br />
-                              {each[1]}
-                            </span> */}
-                          </p>
-                        </Grid>
-                      </>
-                    );
-                  }))
-                  
-                }
+              <Grid item container xs={12} sm={10}>
+                {showCurrent
+                  ? pickData.map((item, i) => (
+                      <Grid
+                        item
+                        xs={1}
+                        sm={0.5}
+                        textAlign="center"
+                        style={numberBoxBorder}
+                        key={`pick-${num}-${i}`}
+                        onClick={() => setBorder({ border: '1px solid #000' })}
+                      >
+                        <p className="pairShow">{item.number}</p>
+                      </Grid>
+                    ))
+                  : nextData.map((item, i) => (
+                      <Grid item xs={1} sm={0.5} textAlign="center" key={`next-${num}-${i}`}>
+                        <p className="pairShow2">{item[0]}</p>
+                      </Grid>
+                    ))}
               </Grid>
             </Grid>
             <hr />
-          </>
+          </div>
         );
       })}
 
-      <input
-        className="textInput"
-        type="text"
-        id={"last40Input"}
-        onKeyDown={(event) => {
-          findLast40(event);
-        }}
-      />
-      <input
-        className="textInput box1"
-        type="text"
-        id={"last40Indicator"}
-        onKeyDown={(event) => {
-          findLast40(event, "box1");
-        }}
-      />
-      <input
-        className="textInput box2"
-        type="text"
-        id={"last40Indicator2"}
-        onKeyDown={(event) => {
-          findLast40(event, "box2");
-        }}
-      />
-      <input
-        className="textInput box3"
-        type="text"
-        id={"last40Indicator3"}
-        onKeyDown={(event) => {
-          findLast40(event, "box3");
-        }}
-      />
-      <input
-        className="textInput box4"
-        type="text"
-        id={"last40Indicator4"}
-        onKeyDown={(event) => {
-          findLast40(event, "box4");
-        }}
-      />
-      <input
-        className="textInput box5"
-        type="text"
-        id={"last40Indicator5"}
-        onKeyDown={(event) => {
-          findLast40(event, "box5");
-        }}
-      />
-      <input
-        className="textInput box6"
-        type="text"
-        id={"last40Indicator6"}
-        onKeyDown={(event) => {
-          findLast40(event, "box6");
-        }}
-      />
+      {/* Khu vực Tìm kiếm Last 40 */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
+        <input
+          className="textInput"
+          type="text"
+          placeholder="Last 40 count"
+          value={inputs.last40Input}
+          onChange={(e) => handleInputChange("last40Input", e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && executeLast40Search()}
+        />
+        {[0, 1, 2, 3, 4, 5].map((idx) => (
+          <input
+            key={`indicator-${idx}`}
+            className={`textInput box${idx + 1}`}
+            type="text"
+            placeholder={`Ind ${idx + 1}`}
+            value={inputs.last40Indicators[idx]}
+            onChange={(e) => handleIndicatorChange(idx, e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && executeLast40Search()}
+          />
+        ))}
+        <button type="button" className="pure-material-button-contained" onClick={executeLast40Search}>
+          Xem kết quả
+        </button>
+      </div>
 
       <br />
 
-      <Grid item container sm={12} lg={11}>
-        {last40.map((each) => {
-          return (
-            <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
-              <span>
+      <Grid container spacing={2} sx={{ mt: 2 }}>
+        {last40.map((each, idx) => (
+          <Grid item lg={4} xs={4} sm={4} sx={{ borderRight: "2px solid black" }} key={`last40-${idx}`}>
+            <div>
+              <p>
+                <span className="bongterm">{each.term}</span>
+                <span className="bongdate">{each.date}</span>
+              </p>
+              <p>
+                {each.jackpot?.map((bong, bIdx) => {
+                  const psyBong = parseInt(bong, 10);
+                  const matchedIdx = inputs.last40Indicators.findIndex(ind => parseInt(ind, 10) === psyBong);
+                  const className = matchedIdx !== -1 ? `bongcloud-${matchedIdx + 1}` : "bongcloud";
+                  return <span className={className} key={bIdx}>{bong}</span>;
+                })}
+              </p>
+            </div>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Khu vực Tìm kiếm khoảng Term */}
+      <Grid container spacing={2} sx={{ mt: 2 }} alignItems="center">
+        <Grid item sm={4} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <input
+            className="textInput"
+            type="text"
+            placeholder="Start Term"
+            value={inputs.startTerm}
+            onChange={(e) => handleInputChange("startTerm", e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && executeTermSearch()}
+          />
+          <input
+            className="textInput"
+            type="text"
+            placeholder="End Term"
+            value={inputs.endTerm}
+            onChange={(e) => handleInputChange("endTerm", e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && executeTermSearch()}
+          />
+          <button type="button" className="pure-material-button-contained" onClick={executeTermSearch}>
+            Tìm theo khoảng
+          </button>
+        </Grid>
+
+        <Grid item container sm={12} lg={12} spacing={1}>
+          {termplus6.map((each, idx) => (
+            <Grid item lg={4} xs={4} sm={4} sx={{ borderRight: "2px solid black" }} key={`termplus-${idx}`}>
+              <>
                 <p>
-                  <span className="bongterm">{each.term}</span>
-                  <span className="bongdate">{each.date}</span>
+                  <span className="bongterm2">{each.term}</span>
+                  <span className="bongdate2">{each.date}</span>
                 </p>
                 <p>
-                  {each.jackpot.map((bong) => {
-                    const param1 =
-                      document.getElementById("last40Indicator").value;
-                    const param2 =
-                      document.getElementById("last40Indicator2").value;
-                    const param3 =
-                      document.getElementById("last40Indicator3").value;
-                    const param4 =
-                      document.getElementById("last40Indicator4").value;
-                    const param5 =
-                      document.getElementById("last40Indicator5").value;
-                    const param6 =
-                      document.getElementById("last40Indicator6").value;
-                    let psyBong = parseInt(bong);
-                    switch (psyBong) {
-                      case parseInt(param1):
-                        return <span className="bongcloud-1">{bong}</span>;
-                        break;
-                      case parseInt(param2):
-                        return <span className="bongcloud-2">{bong}</span>;
-                        break;
-                      case parseInt(param3):
-                        return <span className="bongcloud-3">{bong}</span>;
-                        break;
-                      case parseInt(param4):
-                        return <span className="bongcloud-4">{bong}</span>;
-                        break;
-                      case parseInt(param5):
-                        return <span className="bongcloud-5">{bong}</span>;
-                        break;
-                      case parseInt(param6):
-                        return <span className="bongcloud-6">{bong}</span>;
-                        break;
-                      default:
-                        return <span className="bongcloud">{bong}</span>;
-                    }
+                  {each.jackpot?.map((bong, bIdx) => {
+                    const psyBong = parseInt(bong, 10);
+                    const isMatched = inputs.last40Indicators.slice(0, 3).some(ind => parseInt(ind, 10) === psyBong);
+                    return (
+                      <span className={isMatched ? "bongcloud-white2" : "bongcloud2"} key={bIdx}>
+                        {bong}
+                      </span>
+                    );
                   })}
                 </p>
-              </span>
+              </>
             </Grid>
-          );
-        })}
-      </Grid>
-
-      <Grid item container>
-        <Grid item sm={3}>
-          <input
-            className="textInput"
-            type="text"
-            id={"startTerm"}
-            onKeyDown={(event) => {
-              findByTerm(event);
-            }}
-          />
-          <input
-            className="textInput"
-            type="text"
-            id={"endTerm"}
-            onKeyDown={(event) => {
-              findByTerm(event);
-            }}
-          />
-        </Grid>
-
-        <Grid item container sm={12} lg={12}>
-          {termplus6.map((each) => {
-            return (
-              <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
-                <>
-                  <p>
-                    <span className="bongterm2">{each.term}</span>
-                    <span className="bongdate2">{each.date}</span>
-                  </p>
-                  <p>
-                    {each.jackpot.map((bong) => {
-                      const param1 =
-                        document.getElementById("last40Indicator").value;
-                      const param2 =
-                        document.getElementById("last40Indicator2").value;
-                      const param3 =
-                        document.getElementById("last40Indicator3").value;
-                      let psyBong = parseInt(bong);
-                      if (
-                        psyBong == parseInt(param1) ||
-                        psyBong == parseInt(param2) ||
-                        psyBong == parseInt(param3)
-                      ) {
-                        return <span className="bongcloud-white2">{bong}</span>;
-                      }
-                      return <span className="bongcloud2">{bong}</span>;
-                    })}
-                  </p>
-                </>
-              </Grid>
-            );
-          })}
+          ))}
         </Grid>
       </Grid>
-      {/*
-        <Grid container sx={{ width: "2040px", height: "46vh" }}>
-          <Bar options={aData.options} data={aData.data} />
-        </Grid>
-      */}
-
-      <br />
-
-      <br />
-      <br />
-      <hr />
-      <hr />
-
-      <style jsx>{``}</style>
     </>
   );
 }
 
-import axios from "axios";
-
-// GET THE DATAS HERE
-
+// SERVER SIDE PROPS (Giữ nguyên logic SSR tối ưu từ trước)
 export async function getServerSideProps(context) {
-  const pam = context.params.pairs.split("-");
+  const pairsParam = context.params?.pairs || "0-0-0";
+  const pam = pairsParam.split("-");
+  
   let finalData = {
-    obj: [],
-    labels: [],
-    data1: [],
-    data2: [],
-    data3: [],
-    total: [],
-    next: [],
-    len: 0,
-    modeData: [],
-    resultData: [],
+    obj: [], labels: [], data1: [], data2: [], data3: [], total: [], next: [], len: 0, modeData: [], resultData: [],
   };
 
   try {
-    const countlog = await fetch(process.env.basepath + "api/getcountlog", {
-                        method: "POST", // Use POST method
-                        headers: {
-                          "Content-Type": "application/json" // Specify content type
-                        },
-                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
-                      })
-                        .then((res) => {
-                          if (!res.ok) {
-                            throw new Error("Network response was not ok");
-                          }
-                          return res.json(); // Parse the response JSON
-                        })
-                        .then((data) => {
-                          return data
-                        })
-                        .catch((error) => {
-                          console.error("Fetch error:", error); // Handle any fetch errors
-                        }); // get analyzed from result
-    let statData = countlog;
-                        // console.log(countlog)
+    const headers = { "Content-Type": "application/json" };
+    const body = JSON.stringify({ message: "power" });
 
-    const reverb = await fetch(process.env.basepath + "api/getrawlog", {
-                        method: "POST", // Use POST method
-                        headers: {
-                          "Content-Type": "application/json" // Specify content type
-                        },
-                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
-                      })
-                        .then((res) => {
-                          if (!res.ok) {
-                            throw new Error("reverb Network response was not ok");
-                          }
-                          return res.json(); // Parse the response JSON
-                        })
-                        .then((data) => {
-                          return data
-                        })
-                        .catch((error) => {
-                          console.error("Fetch error:", error); // Handle any fetch errors
-                        }); // get results term by term
-    finalData.resultData = reverb;
+    const [countlogRes, reverbRes, duoRes] = await Promise.all([
+      fetch(`${process.env.basepath}api/getcountlog`, { method: "POST", headers, body }).then(res => res.json()),
+      fetch(`${process.env.basepath}api/getrawlog`, { method: "POST", headers, body }).then(res => res.json()),
+      fetch(`${process.env.basepath}api/getduo`, { method: "POST", headers, body }).then(res => res.json())
+    ]);
 
-    // const reverb = await postfetch(process.env.basepath + "api/getrawlog", {message: 'power'})
-    // finalData.resultData = reverb
+    const statData = countlogRes;
+    finalData.resultData = reverbRes;
+    finalData.modeData = duoRes;
+    finalData.len = reverbRes?.length || 0;
 
-    const duo = await fetch(process.env.basepath + "api/getduo", {
-                        method: "POST", // Use POST method
-                        headers: {
-                          "Content-Type": "application/json" // Specify content type
-                        },
-                        body: JSON.stringify({ message: "power" }) // Send the message "power" in the request body
-                      })
-                        .then((res) => {
-                          if (!res.ok) {
-                            throw new Error("Duo Network response was not ok");
-                          }
-                          return res.json(); // Parse the response JSON
-                        })
-                        .then((data) => {
-                          return data
-                        })
-                        .catch((error) => {
-                          console.error("Fetch error:", error); // Handle any fetch errors
-                        }); // get mode list
-    finalData.modeData = duo;
+    const p0 = pam[0] || 0;
+    const p1 = pam[1] || 0;
+    const p2 = pam[2] || 0;
 
-    // THE DATA WE NEED
     for (let i = 0; i < 55; i++) {
       finalData.obj.push({
         key: i + 1,
-        value1: statData[pam[0]].stat[i],
-        value2: statData[pam[1]].stat[i],
-        value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1256].stat[i]
+        value1: statData[p0]?.stat[i] || 0,
+        value2: statData[p1]?.stat[i] || 0,
+        value3: statData[p2]?.stat[i] || 0,
+        sortPivotValue: statData[1256]?.stat[i] || statData[statData.length - 1]?.stat[i] || 0
       });
     }
 
-    let sorted = finalData.obj.sort((a, b) => {
-      return b.sortPivotValue - a.sortPivotValue;
-    });
+    let sorted = [...finalData.obj].sort((a, b) => b.sortPivotValue - a.sortPivotValue);
+    let sortedLabels = sorted.map((each) => String(each.key).padStart(2, '0'));
 
-    // sorted result ball number
-    let sortedLabels = sorted.map((each) => {
-      if (each.key < 10) {
-        return "0" + each.key;
-      } else {
-        return each.key + "";
-      }
-    });
+    finalData.data1 = sorted.map((each) => each.value1);
+    finalData.data2 = sorted.map((each, index) => each.value3 - finalData.obj[index].value1);
+    finalData.data3 = sorted.map((each, index) => each.value3 - finalData.obj[index].value2);
+    finalData.total = sorted.map((each) => each.value3);
 
-    // DEPRECATED
-
-    let sortedData1 = sorted.map((each) => {
-      return each.value1;
-    });
-    finalData.data1 = sortedData1;
-
-    let sortedData2 = sorted.map((each, index) => {
-      return each.value3 - finalData.obj[index].value1;
-    });
-    finalData.data2 = sortedData2;
-
-    let sortedData3 = sorted.map((each, index) => {
-      return each.value3 - finalData.obj[index].value2;
-    });
-    finalData.data3 = sortedData3;
-
-    // DEPRECATED-END
-
-    let sortedTotal = sorted.map((each, index) => {
-      return each.value3;
-    });
-    finalData.total = sortedTotal;
-
-    // ANCHOR
-    finalData.next = finalData.resultData[pam[2] - 1].jackpot;
+    const currentJackpotIndex = Number(p2) - 1;
+    finalData.next = finalData.resultData[currentJackpotIndex]?.jackpot || [];
 
     finalData.labels = sortedLabels.map((each) => {
-      if (!finalData.next.includes(each)) {
-        return each;
-      } else {
-        return "[" + each + "]";
-      }
+      return !finalData.next.includes(each) ? each : `[${each}]`;
     });
-    finalData.len = finalData.resultData.length;
 
-    // let sortedLast100Data = sorted.map((each) => {
-    //   return each.last100
-    // })
-    // finalData.last100Data = sortedLast100Data;
   } catch (error) {
-    console.error(error);
+    console.error("Error inside getServerSideProps: ", error);
   }
-
-  //  CHART CONFIG
 
   let aData = {
     options: {
@@ -740,57 +513,32 @@ export async function getServerSideProps(context) {
       maintainAspectRatio: false,
       aspectRatio: 1,
       scales: {
-        x: {
-          stacked: true,
-          display: true,
-        },
-        y: {
-          stacked: true,
-          display: false,
-        },
+        x: { stacked: true, display: true },
+        y: { stacked: true, display: false },
         min: 0,
         max: 400,
       },
       responsive: true,
       plugins: {
-        title: {
-          display: false,
-          text: "Statistical table",
-        },
-        legend: {
-          display: true,
-        },
+        title: { display: false },
+        legend: { display: true },
       },
     },
     data: {
       labels: finalData.labels,
       datasets: [
-        {
-          label: "Total",
-          data: finalData.data2,
-          backgroundColor: "rgb(24, 61, 61, 0.8)",
-          hidden: false
-        },
-        {
-          label: "Last",
-          data: finalData.data3,
-          backgroundColor: "rgb(154, 59, 59, 0.9)",
-        },
+        { label: "Total", data: finalData.data2, backgroundColor: "rgb(24, 61, 61, 0.8)", hidden: false },
+        { label: "Last", data: finalData.data3, backgroundColor: "rgb(154, 59, 59, 0.9)" },
       ],
     },
     getMode: finalData.modeData,
     getResult: finalData.resultData,
-    next: {
-      value: finalData.next,
-      // ANCHOR
-    },
+    next: { value: finalData.next },
     dataLength: finalData.len,
-    basepath: process.env.basepath,
+    basepath: process.env.basepath || "",
   };
-  return {
-    props: { aData }, // will be passed to the page component as props
-    // props: { data: 'hello'}
-  };
+
+  return { props: { aData } };
 }
 
 export default Page;

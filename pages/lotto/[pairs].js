@@ -56,7 +56,7 @@ export function Page({ aData }) {
   const [numberBoxBorder, setBorder] = useState({})
 
   const router = useRouter();
-  const queryParam = router.query.pairs.split("-");
+  const queryParam = router.query.pairs ? router.query.pairs.split("-") : [0, 0, 0];
 
   const checkHandler = () => {
     setShowCurrent(!showCurrent)
@@ -112,15 +112,19 @@ export function Page({ aData }) {
     }
   };
 
-  //
+  // Trigger tìm kiếm theo khoảng term
+  const executeFindByTerm = () => {
+    const count1 = document.getElementById("startTerm").value;
+    const count2 = document.getElementById("endTerm").value;
+    let arr = aData.getResult;
+    let slicedArr = arr.slice(count1 - 1, count2 - 0);
+    setTermplus6(slicedArr);
+  };
+
   const findByTerm = (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      const count1 = document.getElementById("startTerm").value;
-      const count2 = document.getElementById("endTerm").value;
-      let arr = aData.getResult;
-      let slicedArr = arr.slice(count1 - 1, count2 - 0);
-      setTermplus6(slicedArr);
+      executeFindByTerm();
     }
   };
 
@@ -135,23 +139,28 @@ export function Page({ aData }) {
     }
   };
 
+  // Trigger tìm kiếm Last 40 (hoặc số lượng do user nhập)
+  const executeFindLast40 = () => {
+    const count = document.getElementById("last40Input").value;
+    let arr = aData.getResult;
+    let slicedArr = arr.slice(arr.length - count, arr.length);
+    setLast40(slicedArr);
+  };
+
   const findLast40 = (event) => {
     if (event.key === "Enter") {
-      const count = document.getElementById("last40Input").value;
-      let arr = aData.getResult;
-      let slicedArr = arr.slice(arr.length - count, arr.length);
-      setLast40(slicedArr);
+      executeFindLast40();
     }
   };
 
-   //SECTION - VIEW CONTENT START HERE
+  //SECTION - VIEW CONTENT START HERE
 
   return (
     <>
       <Head>
         <title>lotto</title>
       </Head>
-      <Grid container spacing={1} justifyContent="space-between">
+      <Grid container spacing={1} alignItems="center" justifyContent="space-between">
         <Grid item lg={1} sm={1}>
           <button
             type="button"
@@ -196,8 +205,7 @@ export function Page({ aData }) {
                       (queryParam[2] - 0),
                   );
                 }
-              }
-            }
+              }}
             >
               &gt;
             </button>
@@ -222,7 +230,6 @@ export function Page({ aData }) {
               className="pure-material-button-contained"
               onClick={() => {
                 if (queryParam[2] - 0 < aData.dataLength) {
-                // alert(aData.dataLength)
                   router.push(
                     "/lotto/" +
                       queryParam[0] +
@@ -232,8 +239,7 @@ export function Page({ aData }) {
                       (queryParam[2] - 0 + 1),
                   );
                 }
-              }
-            }
+              }}
             >
               &gt;&gt;
             </button>
@@ -249,46 +255,38 @@ export function Page({ aData }) {
                       aData.dataLength,
                   );
                 }
-              }
-            }
+              }}
             >
               Last
             </button>
           </div>
         </Grid>
 
+        {/* Nhóm 1: Nhập Term chuyển trang */}
         <Grid item sm={4}>
-          <div className="numberInput">
+          <div className="numberInput" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <input
               className="textInput"
               type="text"
               id="first"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  setTerm();
-                }
-              }}
+              placeholder="P1"
+              onKeyDown={(event) => { if (event.key === "Enter") setTerm(); }}
             />
             <input
               className="textInput"
               type="text"
               id="second"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  setTerm();
-                }
-              }}
+              placeholder="P2"
+              onKeyDown={(event) => { if (event.key === "Enter") setTerm(); }}
             />
             <input
               className="textInput"
               type="text"
               id="third"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  setTerm();
-                }
-              }}
+              placeholder="P3"
+              onKeyDown={(event) => { if (event.key === "Enter") setTerm(); }}
             />
+            <Button size="small" variant="contained" onClick={setTerm} style={{ minWidth: '40px', padding: '4px 8px' }}>Go</Button>
           </div>
         </Grid>
       </Grid>
@@ -317,14 +315,15 @@ export function Page({ aData }) {
       </Grid>
       <br />
 
-      <Grid container></Grid>
-
       {/* //SECTION single number review */}
-      <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
-      <label htmlFor="sc_check">
-        Show compatible number pairs  
-      </label>
+      <div style={{ margin: "10px 0" }}>
+        <input type="checkbox" id="sc_check" checked={showCurrent} onChange={checkHandler}></input>
+        <label htmlFor="sc_check" style={{ marginLeft: "5px", fontWeight: "bold" }}>
+          Show compatible number pairs  
+        </label>
+      </div>
 
+      {/* Nhóm 2: 6 Hàng Pick cặp số tương thích */}
       {[
         ["pick1", pick1, setPick1, next1, setNext1],
         ["pick2", pick2, setPick2, next2, setNext2],
@@ -332,173 +331,111 @@ export function Page({ aData }) {
         ["pick4", pick4, setPick4, next4, setNext4],
         ["pick5", pick5, setPick5, next5, setNext5],
         ["pick6", pick6, setPick6, next6, setNext6],
-      ].map((each) => {
+      ].map((each, index) => {
+        const handleSingleSearch = () => {
+          findMost20(each[0], each[1]);
+          findAllNext(each[0], each[3]);
+        };
+
         return (
-          <>
-            <Grid container spacing={0}>
-              <Grid item xs={0}>
+          <div key={each[0]}>
+            <Grid container spacing={1} alignItems="center">
+              <Grid item style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <input
                   className="textInput"
                   type="text"
                   id={each[0]}
+                  placeholder={`Pick ${index + 1}`}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
-                      findMost20(each[0], each[2]);
-                      findAllNext(each[0], each[4]);
+                      handleSingleSearch();
                     }
                   }}
                 />
+                <Button size="small" variant="contained" color="secondary" onClick={handleSingleSearch} style={{ minWidth: '40px', padding: '2px 6px', fontSize: '12px' }}>Find</Button>
               </Grid>
 
-              <Grid item container sm={12}>
+              <Grid item container xs={12} sm={9}>
                 {
-                  showCurrent ? (each[1].map((each, i) => {
+                  showCurrent ? (each[1].map((item, i) => {
                     return (
-                      <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"} style={{border: numberBoxBorder}}
-                          onClick={(event) => {
-                            setBorder({border: '1px solid #000'});
-                          }}
-                        >
-                          <p className="pairShow" key={i}>
-                            {each.number}
-                            {/* <span className="pairCount">
-                              <br />
-                              {each.count}
-                            </span> */}
-                          </p>
-                        </Grid>
-                      </>
+                      <Grid item xs={1} sm={0.5} textAlign={"center"} style={{border: numberBoxBorder}} key={i}
+                        onClick={() => {
+                          setBorder({border: '1px solid #000'});
+                        }}
+                      >
+                        <p className="pairShow">
+                          {item.number}
+                        </p>
+                      </Grid>
                     );
-                  })) : (each[3].map((each, i) => {
+                  })) : (each[3].map((item, i) => {
                     return (
-                      <>
-                        <Grid item xs={1} sm={0.5} textAlign={"center"}>
-                          <p className="pairShow2" key={i}>
-                            {each[0]}
-                            {/* <span className="pairCount2">
-                              <br />
-                              {each[1]}
-                            </span> */}
-                          </p>
-                        </Grid>
-                      </>
+                      <Grid item xs={1} sm={0.5} textAlign={"center"} key={i}>
+                        <p className="pairShow2">
+                          {item[0]}
+                        </p>
+                      </Grid>
                     );
                   }))
-                  
                 }
               </Grid>
             </Grid>
             <hr />
-          </>
+          </div>
         );
       })}
 
-      <input
-        className="textInput"
-        type="text"
-        id={"last40Input"}
-        onKeyDown={(event) => {
-          findLast40(event);
-        }}
-      />
-      <input
-        className="textInput box1"
-        type="text"
-        id={"last40Indicator"}
-        onKeyDown={(event) => {
-          findLast40(event, "box1");
-        }}
-      />
-      <input
-        className="textInput box2"
-        type="text"
-        id={"last40Indicator2"}
-        onKeyDown={(event) => {
-          findLast40(event, "box2");
-        }}
-      />
-      <input
-        className="textInput box3"
-        type="text"
-        id={"last40Indicator3"}
-        onKeyDown={(event) => {
-          findLast40(event, "box3");
-        }}
-      />
-      <input
-        className="textInput box4"
-        type="text"
-        id={"last40Indicator4"}
-        onKeyDown={(event) => {
-          findLast40(event, "box4");
-        }}
-      />
-      <input
-        className="textInput box5"
-        type="text"
-        id={"last40Indicator5"}
-        onKeyDown={(event) => {
-          findLast40(event, "box5");
-        }}
-      />
-      <input
-        className="textInput box6"
-        type="text"
-        id={"last40Indicator6"}
-        onKeyDown={(event) => {
-          findLast40(event, "box6");
-        }}
-      />
+      {/* Nhóm 3: Tìm Kiếm theo số lượng bản ghi (Last X) và các indicator màu */}
+      <Grid container spacing={1} alignItems="center" style={{ margin: "15px 0" }}>
+        <Grid item style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+          <input
+            className="textInput"
+            type="text"
+            id={"last40Input"}
+            placeholder="Count"
+            onKeyDown={findLast40}
+          />
+          <input className="textInput box1" type="text" id={"last40Indicator"} placeholder="Ind 1" />
+          <input className="textInput box2" type="text" id={"last40Indicator2"} placeholder="Ind 2" />
+          <input className="textInput box3" type="text" id={"last40Indicator3"} placeholder="Ind 3" />
+          <input className="textInput box4" type="text" id={"last40Indicator4"} placeholder="Ind 4" />
+          <input className="textInput box5" type="text" id={"last40Indicator5"} placeholder="Ind 5" />
+          <input className="textInput box6" type="text" id={"last40Indicator6"} placeholder="Ind 6" />
+          
+          <Button variant="contained" color="success" onClick={executeFindLast40}>View Last</Button>
+        </Grid>
+      </Grid>
 
       <br />
 
       <Grid item container sm={12} lg={11}>
-        {last40.map((each) => {
+        {last40.map((each, idx) => {
           return (
-            <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
+            <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black" key={idx}>
               <span>
                 <p>
                   <span className="bongterm">{each.term}</span>
                   <span className="bongdate">{each.date}</span>
                 </p>
                 <p>
-                  {each.jackpot.map((bong) => {
-                    const param1 =
-                      document.getElementById("last40Indicator").value;
-                    const param2 =
-                      document.getElementById("last40Indicator2").value;
-                    const param3 =
-                      document.getElementById("last40Indicator3").value;
-                    const param4 =
-                      document.getElementById("last40Indicator4").value;
-                    const param5 =
-                      document.getElementById("last40Indicator5").value;
-                    const param6 =
-                      document.getElementById("last40Indicator6").value;
+                  {each.jackpot.map((bong, bIdx) => {
+                    const param1 = document.getElementById("last40Indicator")?.value || "";
+                    const param2 = document.getElementById("last40Indicator2")?.value || "";
+                    const param3 = document.getElementById("last40Indicator3")?.value || "";
+                    const param4 = document.getElementById("last40Indicator4")?.value || "";
+                    const param5 = document.getElementById("last40Indicator5")?.value || "";
+                    const param6 = document.getElementById("last40Indicator6")?.value || "";
                     let psyBong = parseInt(bong);
-                    switch (psyBong) {
-                      case parseInt(param1):
-                        return <span className="bongcloud-1">{bong}</span>;
-                        break;
-                      case parseInt(param2):
-                        return <span className="bongcloud-2">{bong}</span>;
-                        break;
-                      case parseInt(param3):
-                        return <span className="bongcloud-3">{bong}</span>;
-                        break;
-                      case parseInt(param4):
-                        return <span className="bongcloud-4">{bong}</span>;
-                        break;
-                      case parseInt(param5):
-                        return <span className="bongcloud-5">{bong}</span>;
-                        break;
-                      case parseInt(param6):
-                        return <span className="bongcloud-6">{bong}</span>;
-                        break;
-                      default:
-                        return <span className="bongcloud">{bong}</span>;
-                    }
+                    
+                    if (psyBong === parseInt(param1)) return <span className="bongcloud-1" key={bIdx}>{bong}</span>;
+                    if (psyBong === parseInt(param2)) return <span className="bongcloud-2" key={bIdx}>{bong}</span>;
+                    if (psyBong === parseInt(param3)) return <span className="bongcloud-3" key={bIdx}>{bong}</span>;
+                    if (psyBong === parseInt(param4)) return <span className="bongcloud-4" key={bIdx}>{bong}</span>;
+                    if (psyBong === parseInt(param5)) return <span className="bongcloud-5" key={bIdx}>{bong}</span>;
+                    if (psyBong === parseInt(param6)) return <span className="bongcloud-6" key={bIdx}>{bong}</span>;
+                    
+                    return <span className="bongcloud" key={bIdx}>{bong}</span>;
                   })}
                 </p>
               </span>
@@ -507,52 +444,49 @@ export function Page({ aData }) {
         })}
       </Grid>
 
-      <Grid item container>
-        <Grid item sm={3}>
+      {/* Nhóm 4: Tìm Kiếm Khoảng Term (Start - End) */}
+      <Grid container spacing={1} alignItems="center" style={{ margin: "15px 0" }}>
+        <Grid item style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <input
             className="textInput"
             type="text"
             id={"startTerm"}
-            onKeyDown={(event) => {
-              findByTerm(event);
-            }}
+            placeholder="Start Term"
+            onKeyDown={findByTerm}
           />
           <input
             className="textInput"
             type="text"
             id={"endTerm"}
-            onKeyDown={(event) => {
-              findByTerm(event);
-            }}
+            placeholder="End Term"
+            onKeyDown={findByTerm}
           />
+          <Button variant="contained" color="primary" onClick={executeFindByTerm}>Filter Range</Button>
         </Grid>
 
         <Grid item container sm={12} lg={12}>
-          {termplus6.map((each) => {
+          {termplus6.map((each, idx) => {
             return (
-              <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
+              <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black" key={idx}>
                 <>
                   <p>
                     <span className="bongterm2">{each.term}</span>
                     <span className="bongdate2">{each.date}</span>
                   </p>
                   <p>
-                    {each.jackpot.map((bong) => {
-                      const param1 =
-                        document.getElementById("last40Indicator").value;
-                      const param2 =
-                        document.getElementById("last40Indicator2").value;
-                      const param3 =
-                        document.getElementById("last40Indicator3").value;
+                    {each.jackpot.map((bong, bIdx) => {
+                      const param1 = document.getElementById("last40Indicator")?.value || "";
+                      const param2 = document.getElementById("last40Indicator2")?.value || "";
+                      const param3 = document.getElementById("last40Indicator3")?.value || "";
                       let psyBong = parseInt(bong);
                       if (
                         psyBong == parseInt(param1) ||
                         psyBong == parseInt(param2) ||
                         psyBong == parseInt(param3)
                       ) {
-                        return <span className="bongcloud-white2">{bong}</span>;
+                        return <span className="bongcloud-white2" key={bIdx}>{bong}</span>;
                       }
-                      return <span className="bongcloud2">{bong}</span>;
+                      return <span className="bongcloud2" key={bIdx}>{bong}</span>;
                     })}
                   </p>
                 </>
@@ -561,19 +495,8 @@ export function Page({ aData }) {
           })}
         </Grid>
       </Grid>
-      {/*
-        <Grid container sx={{ width: "2040px", height: "46vh" }}>
-          <Bar options={aData.options} data={aData.data} />
-        </Grid>
-      */}
 
-      <br />
-
-      <br />
-      <br />
-      <hr />
-      <hr />
-
+      <br /><br /><br /><hr /><hr />
       <style jsx>{``}</style>
     </>
   );
@@ -582,9 +505,9 @@ export function Page({ aData }) {
 import axios from "axios";
 
 // GET THE DATAS HERE
-
 export async function getServerSideProps(context) {
-  const pam = context.params.pairs.split("-");
+  const pairsParam = context.params?.pairs || "0-0-0";
+  const pam = pairsParam.split("-");
   let finalData = {
     obj: [],
     labels: [],
@@ -600,123 +523,69 @@ export async function getServerSideProps(context) {
 
   try {
     const countlog = await fetch(process.env.basepath + "api/getcountlog", {
-                        method: "POST", // Use POST method
-                        headers: {
-                          "Content-Type": "application/json" // Specify content type
-                        },
-                        body: JSON.stringify({ message: "lotto" }) // Send the message "power" in the request body
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: "lotto" })
                       })
                         .then((res) => {
-                          if (!res.ok) {
-                            throw new Error("Network response was not ok");
-                          }
-                          return res.json(); // Parse the response JSON
+                          if (!res.ok) throw new Error("Network response was not ok");
+                          return res.json();
                         })
-                        .then((data) => {
-                          return data
-                        })
-                        .catch((error) => {
-                          console.error("Fetch error:", error); // Handle any fetch errors
-                        }); // get analyzed from result
+                        .catch((error) => console.error("Fetch error:", error));
     let statData = countlog;
-                        // console.log(countlog)
 
     const reverb = await fetch(process.env.basepath + "api/getrawlog", {
-                        method: "POST", // Use POST method
-                        headers: {
-                          "Content-Type": "application/json" // Specify content type
-                        },
-                        body: JSON.stringify({ message: "lotto" }) // Send the message "power" in the request body
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: "lotto" })
                       })
                         .then((res) => {
-                          if (!res.ok) {
-                            throw new Error("reverb Network response was not ok");
-                          }
-                          return res.json(); // Parse the response JSON
+                          if (!res.ok) throw new Error("reverb Network response was not ok");
+                          return res.json();
                         })
-                        .then((data) => {
-                          return data
-                        })
-                        .catch((error) => {
-                          console.error("Fetch error:", error); // Handle any fetch errors
-                        }); // get results term by term
+                        .catch((error) => console.error("Fetch error:", error));
     finalData.resultData = reverb;
 
-    // const reverb = await postfetch(process.env.basepath + "api/getrawlog", {message: 'power'})
-    // finalData.resultData = reverb
-
     const duo = await fetch(process.env.basepath + "api/getduo", {
-                        method: "POST", // Use POST method
-                        headers: {
-                          "Content-Type": "application/json" // Specify content type
-                        },
-                        body: JSON.stringify({ message: "lotto" }) // Send the message "power" in the request body
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: "lotto" })
                       })
                         .then((res) => {
-                          if (!res.ok) {
-                            throw new Error("Duo Network response was not ok");
-                          }
-                          return res.json(); // Parse the response JSON
+                          if (!res.ok) throw new Error("Duo Network response was not ok");
+                          return res.json();
                         })
-                        .then((data) => {
-                          return data
-                        })
-                        .catch((error) => {
-                          console.error("Fetch error:", error); // Handle any fetch errors
-                        }); // get mode list
+                        .catch((error) => console.error("Fetch error:", error));
     finalData.modeData = duo;
 
-    // THE DATA WE NEED
     let len = reverb.length;
     for (let i = 0; i < 35; i++) {
       finalData.obj.push({
         key: i + 1,
-        value1: statData[pam[0]].stat[i],
-        value2: statData[pam[1]].stat[i],
-        value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[len].stat[i]
+        value1: statData[pam[0]]?.stat[i] || 0,
+        value2: statData[pam[1]]?.stat[i] || 0,
+        value3: statData[pam[2]]?.stat[i] || 0,
+        sortPivotValue: statData[len]?.stat[i] || 0
       });
     }
 
-    let sorted = finalData.obj.sort((a, b) => {
-      return b.sortPivotValue - a.sortPivotValue;
-    });
+    let sorted = finalData.obj.sort((a, b) => b.sortPivotValue - a.sortPivotValue);
 
-    // sorted result ball number
-    let sortedLabels = sorted.map((each) => {
-      if (each.key < 10) {
-        return "0" + each.key;
-      } else {
-        return each.key + "";
-      }
-    });
+    let sortedLabels = sorted.map((each) => each.key < 10 ? "0" + each.key : each.key + "");
 
-    // DEPRECATED
-
-    let sortedData1 = sorted.map((each) => {
-      return each.value1;
-    });
+    let sortedData1 = sorted.map((each) => each.value1);
     finalData.data1 = sortedData1;
 
-    let sortedData2 = sorted.map((each, index) => {
-      return each.value3 - finalData.obj[index].value1;
-    });
+    let sortedData2 = sorted.map((each, index) => each.value3 - finalData.obj[index].value1);
     finalData.data2 = sortedData2;
 
-    let sortedData3 = sorted.map((each, index) => {
-      return each.value3 - finalData.obj[index].value2;
-    });
+    let sortedData3 = sorted.map((each, index) => each.value3 - finalData.obj[index].value2);
     finalData.data3 = sortedData3;
 
-    // DEPRECATED-END
-
-    let sortedTotal = sorted.map((each, index) => {
-      return each.value3;
-    });
+    let sortedTotal = sorted.map((each) => each.value3);
     finalData.total = sortedTotal;
 
-    // ANCHOR
-    finalData.next = finalData.resultData[pam[2] - 1].ketqua;
+    finalData.next = finalData.resultData[pam[2] - 1]?.ketqua || [];
 
     finalData.labels = sortedLabels.map((each) => {
       if (!finalData.next.includes(each)) {
@@ -727,15 +596,9 @@ export async function getServerSideProps(context) {
     });
     finalData.len = finalData.resultData.length;
 
-    // let sortedLast100Data = sorted.map((each) => {
-    //   return each.last100
-    // })
-    // finalData.last100Data = sortedLast100Data;
   } catch (error) {
     console.error(error);
   }
-
-  //  CHART CONFIG
 
   let aData = {
     options: {
@@ -744,26 +607,15 @@ export async function getServerSideProps(context) {
       maintainAspectRatio: false,
       aspectRatio: 1,
       scales: {
-        x: {
-          stacked: true,
-          display: true,
-        },
-        y: {
-          stacked: true,
-          display: false,
-        },
+        x: { stacked: true, display: true },
+        y: { stacked: true, display: false },
         min: 0,
         max: 400,
       },
       responsive: true,
       plugins: {
-        title: {
-          display: false,
-          text: "Statistical table",
-        },
-        legend: {
-          display: true,
-        },
+        title: { display: false, text: "Statistical table" },
+        legend: { display: true },
       },
     },
     data: {
@@ -784,17 +636,11 @@ export async function getServerSideProps(context) {
     },
     getMode: finalData.modeData,
     getResult: finalData.resultData,
-    next: {
-      value: finalData.next,
-      // ANCHOR
-    },
+    next: { value: finalData.next },
     dataLength: finalData.len,
     basepath: process.env.basepath,
   };
-  return {
-    props: { aData }, // will be passed to the page component as props
-    // props: { data: 'hello'}
-  };
+  return { props: { aData } };
 }
 
 export default Page;
