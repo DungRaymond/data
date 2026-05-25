@@ -9,7 +9,7 @@ async function lott(a,b) {
       let bongtron55 = document.getElementsByTagName('span');
       const obj55=[bongtron55[96].innerHTML,bongtron55[97].innerHTML,bongtron55[98].innerHTML,bongtron55[99].innerHTML,bongtron55[100].innerHTML,bongtron55[101].innerHTML,bongtron55[103].innerHTML]
     for(let i = a; i > b; i--) {
-        let chonkyquay = document.getElementsByTagName('select')[1];chonkyquay.options[i].selected = true;DoSearch(true);const waitres = await waitUI();let ngayquay = document.getElementsByTagName('td')[0];let kyquay = document.getElementsByTagName('a')[101];let result = {date : ngayquay.innerHTML,term: kyquay.innerHTML,ketqua: [...obj55],jackpot: [...obj55].slice(0,5),magicnum: bongtron55[103].innerHTML};console.log(kyquay.innerHTML);result.ketqua ? arr.push(result) : console.log("-");}
+        let chonkyquay = document.getElementsByTagName('select')[1];chonkyquay.options[i].selected = true;DoSearch(true);const waitres = await waitUI();let ngayquay = document.getElementsByTagName('td')[0];let kyquay = document.getElementsByTagName('a')[101];let result = {date : ngayquay.innerHTML,term: kyquay.innerHTML,ketqua: [...obj55],jackpot: [...obj55].slice(0,6),magicnum: bongtron55[103].innerHTML};console.log(kyquay.innerHTML);result.ketqua ? arr.push(result) : console.log("-");}
       return arr;break;
     case 'LOTTO 5/35':
     let bongtron35 = document.getElementsByTagName('span');const obj35 = [bongtron35[114].innerHTML,bongtron35[115].innerHTML,bongtron35[116].innerHTML,bongtron35[117].innerHTML,bongtron35[118].innerHTML,bongtron35[120].innerHTML]
