@@ -5,11 +5,12 @@ const EMPTY_DATA = [["no data"]];
 const styles = {
   shell: {
     maxWidth: "1920px",
-    width: "1600px",
+    width: "100%",
     margin: "0 auto",
-    padding: "20px",
+    padding: "clamp(12px, 2vw, 20px)",
     fontFamily: "Helvetica",
     fontWeight: "bold",
+    boxSizing: "border-box",
   },
   metrics: {
     display: "grid",
@@ -33,7 +34,12 @@ const styles = {
   },
   table: {
     width: "100%",
+    minWidth: "640px",
     borderCollapse: "collapse",
+  },
+  tableWrap: {
+    overflowX: "auto",
+    WebkitOverflowScrolling: "touch",
   },
   th: {
     padding: "16px",
@@ -231,23 +237,25 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
               : "Complete Number Frequency Analysis"}
           </h4>
 
-          <table style={styles.table}>
-            <thead>
-              <tr style={{ backgroundColor: "#f9fafb" }}>
-                <th style={styles.th}>Number</th>
-                <th style={styles.th}>Frequency</th>
-                <th style={styles.th}>Percentage</th>
-                <th style={styles.th}>
-                  {activeTab === "duplicates" ? "Extra Occurrences" : "Type"}
-                </th>
-              </tr>
-            </thead>
-            <FrequencyRows
-              rows={activeRows}
-              totalSets={data.length}
-              duplicatesOnly={activeTab === "duplicates"}
-            />
-          </table>
+          <div style={styles.tableWrap}>
+            <table style={styles.table}>
+              <thead>
+                <tr style={{ backgroundColor: "#f9fafb" }}>
+                  <th style={styles.th}>Number</th>
+                  <th style={styles.th}>Frequency</th>
+                  <th style={styles.th}>Percentage</th>
+                  <th style={styles.th}>
+                    {activeTab === "duplicates" ? "Extra Occurrences" : "Type"}
+                  </th>
+                </tr>
+              </thead>
+              <FrequencyRows
+                rows={activeRows}
+                totalSets={data.length}
+                duplicatesOnly={activeTab === "duplicates"}
+              />
+            </table>
+          </div>
         </div>
       </div>
 

@@ -157,8 +157,14 @@ export function TripletCheckerPage({ config }) {
         .container {
           max-width: 860px;
           margin: 0 auto;
-          padding: 24px;
+          padding: clamp(12px, 3vw, 28px);
           font-family: Arial, sans-serif;
+          min-height: 100vh;
+        }
+        h1 {
+          margin: 0 0 18px;
+          font-size: clamp(24px, 6vw, 38px);
+          line-height: 1.1;
         }
         textarea,
         input {
@@ -172,6 +178,8 @@ export function TripletCheckerPage({ config }) {
         textarea {
           margin: 8px 0 18px;
           font-family: monospace;
+          min-height: 180px;
+          resize: vertical;
         }
         .numbers {
           display: grid;
@@ -212,6 +220,15 @@ export function TripletCheckerPage({ config }) {
           padding: 12px;
           border-radius: 6px;
           background: #dcfce7;
+          overflow-wrap: anywhere;
+        }
+        @media (max-width: 560px) {
+          textarea {
+            min-height: 150px;
+          }
+          .numbers {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
         }
       `}</style>
     </>

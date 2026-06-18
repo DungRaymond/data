@@ -1,183 +1,184 @@
-import { useRouter } from 'next/router'
-import {Button, Link} from '@mui/material'
-import axios from 'axios';
+import axios from "axios";
+import Head from "next/head";
 
+const groups = [
+  {
+    id: "mega",
+    title: "Mega",
+    links: [
+      ["Stats", "megaParam"],
+      ["Combo", "megaCombo"],
+      ["Kmean", "megaKmeans"],
+      ["Filter", "megaSCheck"],
+      ["Line", "megaline"],
+    ],
+  },
+  {
+    id: "super",
+    title: "Super",
+    links: [
+      ["Stats", "superParam"],
+      ["Combo", "superCombo"],
+      ["Kmean", "superKmeans"],
+      ["Line", "superLine"],
+    ],
+  },
+  {
+    id: "power",
+    title: "Power",
+    links: [
+      ["Stats", "powerParam"],
+      ["Combo", "powerCombo"],
+      ["Kmean", "powerKmeans"],
+      ["Filter", "powerSCheck"],
+      ["Line", "powerline"],
+    ],
+  },
+  {
+    id: "lotto",
+    title: "Lotto",
+    links: [
+      ["Stats", "lottoParam"],
+      ["Combo", "lottoCombo"],
+      ["Kmean", "lottoKmeans"],
+      ["Filter", "lottoSCheck"],
+      ["Line", "lottoline"],
+    ],
+  },
+];
 
-export function HomePage({gameName}) {
-  const router = useRouter();
+export function HomePage({ gameName }) {
+  return (
+    <>
+      <Head>
+        <title>Lottery Tools</title>
+      </Head>
 
-  return(
-  <>
-    <div id="mega" className="btn-bar">
-      <Button>
-        <Link href={gameName.megaParam}>Mega</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.megaline}>Mega Line</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.megaCombo}>Combo Mega</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.megaKmeans}>Mega Kmeans</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.megaSCheck}>Mega SCheck</Link>
-      </Button>
-    </div>
-    <div id="super" className="btn-bar">
-      <Button>
-        <Link href={gameName.superParam}>Super</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.superLine}>Super Line</Link>
-      </Button>
-       <Button >
-        <Link href={gameName.superCombo}>Combo Super</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.superKmeans}>Super Kmeans</Link>
-      </Button>
+      <main className="home-page">
+        <header className="home-header">
+          <h1>Lottery Tools</h1>
+        </header>
 
-    </div>
-    <div id="power" className="btn-bar">
-      <Button>
-        <Link href={gameName.powerParam}>Power</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.powerline}>Power Line</Link>
-      </Button>
-      <Button >
-        <Link href={gameName.powerCombo}>Combo Power</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.powerKmeans}>Power Kmeans</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.powerSCheck}>Power SCheck</Link>
-      </Button>
-    </div>
-    <div id="lotto" className="btn-bar">
-      <Button>
-        <Link href={gameName.lottoParam}>lotto</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.lottoline}>lotto Line</Link>
-      </Button>
-      <Button >
-        <Link href={gameName.lottoCombo}>Combo lotto</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.lottoKmeans}>lotto Kmeans</Link>
-      </Button>
-      <Button>
-        <Link href={gameName.lottoSCheck}>lotto SCheck</Link>
-      </Button>
-    </div>
+        <section className="game-grid">
+          {groups.map((group) => (
+            <article className="game-card" id={group.id} key={group.id}>
+              <h2>{group.title}</h2>
+              <nav>
+                {group.links.map(([label, key]) => (
+                  <a href={gameName[key] || "#"} key={key}>
+                    {label}
+                  </a>
+                ))}
+              </nav>
+            </article>
+          ))}
+        </section>
+      </main>
 
-    
-    <style jsx>{
-      `
-      .btn-bar {
-        display: flex;
-        justify-content: center;
-      }
-      /* Material style */
-      button {
-        border: none;
-        cursor: pointer;
-        color: white;
-        padding: 15px 40px;
-        border-radius: 2px;
-        font-size: 22px;
-        box-shadow: 2px 2px 4px rgba(0, 0, 0, .4);
-        background: #2196F3;
-      }
-      
-      /* Ripple super */
-      button{
-        position: relative;
-        overflow: hidden;
-      }
-      
-      button:after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 5px;
-        height: 5px;
-        background: rgba(255, 255, 255, .5);
-        opacity: 0;
-        border-radius: 100%;
-        transform: scale(1, 1) translate(-50%);
-        transform-origin: 50% 50%;
-      }
-      
-      @keyframes ripple {
-        0% {
-          transform: scale(0, 0);
-          opacity: 1;
+      <style jsx>{`
+        .home-page {
+          box-sizing: border-box;
+          min-height: 100vh;
+          padding: clamp(14px, 4vw, 36px);
+          background: #f8fafc;
+          color: #0f172a;
+          font-family: Arial, sans-serif;
         }
-        20% {
-          transform: scale(25, 25);
-          opacity: 1;
+        .home-header {
+          max-width: 1180px;
+          margin: 0 auto 18px;
         }
-        100% {
-          opacity: 0;
-          transform: scale(40, 40);
+        h1 {
+          margin: 0;
+          font-size: clamp(28px, 7vw, 52px);
+          line-height: 1;
         }
-      }
-      
-      button:focus:not(:active)::after {
-        animation: ripple 1s ease-out;
-      }
-      
-      `
-    }</style>
-  </>
-  )
+        .game-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 14px;
+          max-width: 1180px;
+          margin: 0 auto;
+        }
+        .game-card {
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          background: #ffffff;
+          padding: 16px;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+        h2 {
+          margin: 0 0 12px;
+          font-size: 22px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        a {
+          display: flex;
+          min-height: 42px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 6px;
+          background: #183d3d;
+          color: #ffffff;
+          font-weight: 700;
+          text-decoration: none;
+        }
+        a:hover {
+          background: #255c5c;
+        }
+        @media (max-width: 560px) {
+          .game-grid {
+            grid-template-columns: 1fr;
+          }
+          nav {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
+    </>
+  );
 }
 
+export async function getServerSideProps() {
+  const gameName = {
+    megaParam: "",
+    powerParam: "",
+    superParam: "",
+    lottoParam: "",
+    megaline: "/mega/linechart",
+    powerline: "/power/linechart",
+    superLine: "/super/linechart",
+    lottoline: "/lotto/linechart",
+    megaCombo: "/mega/combo",
+    powerCombo: "/power/combo",
+    superCombo: "/super/combo",
+    lottoCombo: "/lotto/combo",
+    megaKmeans: "/mega/kmean",
+    powerKmeans: "/power/kmean",
+    superKmeans: "/super/kmean",
+    lottoKmeans: "/lotto/kmean",
+    powerSCheck: "/power/filter",
+    megaSCheck: "/mega/filter",
+    lottoSCheck: "/lotto/filter",
+  };
 
-export async function getServerSideProps(context) {
-  let gameName = { 
-      megaParam: "",
-      powerParam: "",
-      superParam: "",
-      lottoParam: "",
-      megaline: "/mega/linechart",
-      powerline: "/power/linechart",
-      superLine: "/super/linechart",
-      lottoline: "/lotto/linechart",
-      megaCombo: "/mega/combo",
-      powerCombo: "/power/combo",
-      superCombo: "/super/combo",
-      lottoCombo: "/lotto/combo",
-      megaKmeans: "/mega/kmean",
-      powerKmeans: "/power/kmean",
-      superKmeans: "/super/kmean",
-      lottoKmeans: "/lotto/kmean",
-      powerSCheck: "/power/filter",
-      megaSCheck: "/mega/filter",
-      lottoSCheck: "/lotto/filter"
-
-    };
   try {
-    const res = await axios.get(process.env.basepath + "/api/gameName");
-    gameName.megaParam = "/mega/0-" + (res.data.mega - 27) + "-" + res.data.mega
-    gameName.powerParam = "/power/0-" + (res.data.power - 24) + "-" + res.data.power
-    gameName.superParam = "/super/0-" + (res.data.power - 36) + "-" + res.data.power
-    gameName.lottoParam = "/lotto/0-" + (res.data.lotto - 12) + "-" + res.data.lotto
+    const res = await axios.get(`${process.env.basepath}/api/gameName`);
+    gameName.megaParam = `/mega/0-${res.data.mega - 27}-${res.data.mega}`;
+    gameName.powerParam = `/power/0-${res.data.power - 24}-${res.data.power}`;
+    gameName.superParam = `/super/0-${res.data.power - 36}-${res.data.power}`;
+    gameName.lottoParam = `/lotto/0-${res.data.lotto - 12}-${res.data.lotto}`;
   } catch (error) {
     console.error(error);
   }
+
   return {
-    props: { gameName }
+    props: { gameName },
   };
-  
 }
 
-export default HomePage
-
-
+export default HomePage;

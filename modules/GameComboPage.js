@@ -30,12 +30,13 @@ function DrawCard({ draw, highlights }) {
   const highlightSet = useMemo(() => new Set(highlights), [highlights]);
 
   return (
-    <Grid item lg={4} xs={6} sm={6}>
+    <Grid item lg={4} xs={12} sm={6}>
+      <article className="combo-draw-card">
       <h2>
         <span className="bongterm">{draw.term}</span>
         <span className="bongdate">{draw.date}</span>
       </h2>
-      <h2>
+      <div className="combo-balls">
         {draw.jackpot?.map((bong, index) => (
           <span
             className={highlightSet.has(bong) ? "bongcloud-white" : "bongcloud"}
@@ -44,7 +45,8 @@ function DrawCard({ draw, highlights }) {
             {bong}
           </span>
         ))}
-      </h2>
+      </div>
+      </article>
     </Grid>
   );
 }
@@ -93,8 +95,9 @@ export function GameComboPage({ aData, config }) {
         <title>{config.title}</title>
       </Head>
 
-      <Grid container spacing={1} justifyContent="space-between">
-        <Grid item lg={1} sm={1}>
+      <main className="combo-page">
+      <Grid container spacing={1} justifyContent="space-between" className="combo-topbar">
+        <Grid item xs={12} sm="auto">
           <button
             type="button"
             className="pure-material-button-contained"
@@ -105,8 +108,10 @@ export function GameComboPage({ aData, config }) {
         </Grid>
       </Grid>
 
-      <Grid container alignItems="center" justifyContent="flex-start">
-        <Grid item xs={8} sm={5} lg={4}>
+      <section className="combo-panel">
+      <Grid container spacing={2} alignItems="center" justifyContent="flex-start">
+        <Grid item xs={12} md={8} lg={6}>
+          <div className="combo-input-row">
           {searchInputs.map((value, index) => (
             <input
               className="textInput"
@@ -124,36 +129,36 @@ export function GameComboPage({ aData, config }) {
           <Button size="small" variant="contained" onClick={findByCombo}>
             Find
           </Button>
+          </div>
         </Grid>
 
-        <Grid item sm={2} lg={1}>
+        <Grid item xs={12} sm="auto">
           <button type="button" className="pure-material-button-contained">
             <span style={{ fontSize: "1.1rem" }}>{pair.length}</span>
           </button>
         </Grid>
 
-        <Grid item container sm={12} lg={11}>
+        <Grid item container xs={12} spacing={1}>
           {pair.map((draw) => (
             <DrawCard draw={draw} highlights={searchNumbers} key={draw.term} />
           ))}
         </Grid>
       </Grid>
+      </section>
 
-      <hr />
-      <hr />
-
-      <Grid container justifyContent="center">
+      <Grid container justifyContent="center" spacing={2} className="combo-panel">
         <Grid
           item
           container
-          md={6}
-          sm={12}
+          xs={12}
+          md={8}
+          lg={7}
           spacing={1}
           direction="row"
           justifyContent="center"
         >
           {comboInputs.map((value, index) => (
-            <Grid item md={2} sm={3} key={index}>
+            <Grid item xs={4} sm={2} key={index}>
               <input
                 className="textInput nb"
                 type="text"
@@ -167,8 +172,8 @@ export function GameComboPage({ aData, config }) {
               />
             </Grid>
           ))}
-          <Grid item md={2} sm={3}>
-            <Button variant="contained" onClick={findAllCombo}>
+          <Grid item xs={12} sm={2}>
+            <Button variant="contained" onClick={findAllCombo} fullWidth>
               Check
             </Button>
           </Grid>
@@ -176,8 +181,8 @@ export function GameComboPage({ aData, config }) {
 
         <Grid container item xs={12}>
           {checked.map((item, index) => (
-            <Grid container item xs={12} key={`${item.comb.join("-")}-${index}`}>
-              <Grid item xs={12}>
+            <Grid container item xs={12} spacing={1} key={`${item.comb.join("-")}-${index}`}>
+              <Grid item xs={12} className="combo-match-head">
                 {item.comb.map((number, numberIndex) => (
                   <span className="bongcloud" key={`${number}-${numberIndex}`}>
                     {number}
@@ -187,14 +192,11 @@ export function GameComboPage({ aData, config }) {
               {item.filtered.map((draw) => (
                 <DrawCard draw={draw} highlights={item.comb} key={draw.term} />
               ))}
-              <Grid item xs={12}>
-                <hr />
-              </Grid>
             </Grid>
           ))}
         </Grid>
 
-        <Grid container item xs={12} alignItems="center">
+        <Grid container item xs={12} alignItems="center" className="combo-sum-control">
           <input
             className="textInput nb"
             type="text"
@@ -208,6 +210,77 @@ export function GameComboPage({ aData, config }) {
           <DuplicateNumberAnalyzer sbd={aData.sumbreakdown[sumToBreak]} />
         </Grid>
       </Grid>
+      </main>
+
+      <style jsx>{`
+        .combo-page {
+          box-sizing: border-box;
+          width: 100%;
+          min-height: 100vh;
+          padding: 12px;
+          background: #f8fafc;
+        }
+        .combo-topbar,
+        .combo-panel {
+          margin-bottom: 14px;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          background: #ffffff;
+          padding: 12px;
+        }
+        .combo-input-row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+        }
+        :global(.combo-draw-card) {
+          height: 100%;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 10px;
+          background: #ffffff;
+        }
+        :global(.combo-draw-card h2) {
+          margin: 0 0 8px;
+          font-size: 16px;
+          line-height: 1.4;
+        }
+        :global(.combo-balls),
+        .combo-match-head {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+          align-items: center;
+        }
+        .combo-sum-control {
+          padding-top: 8px;
+        }
+        :global(.combo-page input.textInput) {
+          box-sizing: border-box;
+          width: 58px;
+          height: 38px;
+          border: 1px solid #cbd5e1;
+          border-radius: 6px;
+          padding: 4px 6px;
+          font-size: 16px;
+        }
+        @media (max-width: 640px) {
+          .combo-page {
+            padding: 8px;
+          }
+          .combo-panel {
+            padding: 10px;
+          }
+          :global(.combo-page input.textInput) {
+            width: 52px;
+          }
+          :global(.combo-page .bongdate),
+          :global(.combo-page .bongterm) {
+            font-size: 14px;
+          }
+        }
+      `}</style>
     </>
   );
 }

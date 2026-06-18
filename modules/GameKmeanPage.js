@@ -165,25 +165,63 @@ export function GameKmeanPage({ data, avgData, onlysum, error, config }) {
         <title>{config.title}</title>
       </Head>
 
-      <Container maxWidth={false} sx={{ mt: 3, pb: 6 }}>
-        <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-          <Grid item>
+      <Container
+        maxWidth={false}
+        sx={{
+          mt: { xs: 1.5, md: 3 },
+          px: { xs: 1, sm: 2, md: 3 },
+          pb: 6,
+          bgcolor: "#f8fafc",
+          minHeight: "100vh",
+        }}
+      >
+        <Grid
+          container
+          spacing={1.5}
+          alignItems="center"
+          sx={{
+            mb: 2,
+            p: 1.5,
+            border: "1px solid #e2e8f0",
+            borderRadius: 1,
+            bgcolor: "white",
+          }}
+        >
+          <Grid item xs={12} sm="auto">
             <Button className="pure-material-button-contained" onClick={() => router.push("/")}>
               Back
             </Button>
           </Grid>
-          <Grid item xs>
-            <Typography variant="h5">{config.heading}</Typography>
+          <Grid item xs={12} sm>
+            <Typography
+              variant="h5"
+              sx={{ fontSize: { xs: "1.15rem", sm: "1.5rem" }, fontWeight: 700 }}
+            >
+              {config.heading}
+            </Typography>
           </Grid>
-          <Grid item>
-            <Button variant="contained" onClick={() => setShowGaussian((value) => !value)}>
+          <Grid item xs={12} sm="auto">
+            <Button
+              variant="contained"
+              fullWidth
+              onClick={() => setShowGaussian((value) => !value)}
+            >
               {showGaussian ? "Hide Gaussian" : "Show Gaussian"}
             </Button>
           </Grid>
         </Grid>
 
         {showGaussian && (
-          <Box sx={{ mb: 4 }}>
+          <Box
+            sx={{
+              mb: 3,
+              p: { xs: 1, sm: 2 },
+              border: "1px solid #e2e8f0",
+              borderRadius: 1,
+              bgcolor: "white",
+              overflowX: "auto",
+            }}
+          >
             <GaussianChart
               sum={gaussianSum}
               smin={config.gaussianMin}
@@ -229,11 +267,23 @@ function ChartSection({
   chartOptions,
 }) {
   return (
-    <Box sx={{ mb: 4 }}>
-      <Typography variant="h5" gutterBottom>
+    <Box
+      sx={{
+        mb: 3,
+        p: { xs: 1, sm: 2 },
+        border: "1px solid #e2e8f0",
+        borderRadius: 1,
+        bgcolor: "white",
+      }}
+    >
+      <Typography
+        variant="h5"
+        gutterBottom
+        sx={{ fontSize: { xs: "1.1rem", sm: "1.5rem" }, fontWeight: 700 }}
+      >
         {title}
       </Typography>
-      <Box sx={{ mb: 2, p: 2, border: "1px solid #ccc", borderRadius: 1 }}>
+      <Box sx={{ mb: 2, p: { xs: 1, sm: 2 }, border: "1px solid #e2e8f0", borderRadius: 1 }}>
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} sm={3}>
             <TextField
@@ -269,8 +319,10 @@ function ChartSection({
           </Grid>
         </Grid>
       </Box>
-      <Box sx={{ height: 440 }}>
-        <Line data={chartData} options={chartOptions} />
+      <Box sx={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+        <Box sx={{ height: { xs: 320, sm: 440 }, minWidth: { xs: 720, md: "100%" } }}>
+          <Line data={chartData} options={chartOptions} />
+        </Box>
       </Box>
     </Box>
   );

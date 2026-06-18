@@ -215,14 +215,15 @@ export function PairsStatsPage({ aData, config }) {
         <title>{config.title}</title>
       </Head>
 
-      <Grid container spacing={1} justifyContent="space-between" alignItems="center">
-        <Grid item lg={1} sm={1}>
+      <main className="pairs-page">
+      <Grid container spacing={1} justifyContent="space-between" alignItems="center" className="pairs-topbar">
+        <Grid item xs={12} sm="auto">
           <button type="button" className={BTN} onClick={() => goTo("/")}>
             /
           </button>
         </Grid>
 
-        <Grid item sm={4}>
+        <Grid item xs={12} sm>
           <div className="arrowInput">
             {[
               ["<", () => nav(queryParam[0], Number(queryParam[1]) - 1, queryParam[2])],
@@ -238,7 +239,7 @@ export function PairsStatsPage({ aData, config }) {
           </div>
         </Grid>
 
-        <Grid item sm={4}>
+        <Grid item xs={12} sm="auto">
           <div className="numberInput pairs-toolbar">
             {["first", "second", "third"].map((field, index) => (
               <TextInput
@@ -257,8 +258,8 @@ export function PairsStatsPage({ aData, config }) {
 
       <br />
 
-      <Grid container justifyContent="space-evenly" alignItems="center">
-        <Grid item sm={6}>
+      <Grid container justifyContent="space-between" alignItems="center" className="latest-panel">
+        <Grid item xs={12} sm>
           <div id="latest_result">
             {(aData.next?.value || []).map((each, index) => (
               <span className="circle" key={`${each}-${index}`}>
@@ -267,15 +268,17 @@ export function PairsStatsPage({ aData, config }) {
             ))}
           </div>
         </Grid>
-        <Grid item sm={2}>
+        <Grid item xs={12} sm="auto">
           <span className="bongterm">{Number(queryParam[2])}</span>
         </Grid>
       </Grid>
 
       <br />
-      <Grid container sx={{ width: config.chartWidth, height: config.chartHeight }}>
-        <Bar options={aData.options} data={aData.data} />
-      </Grid>
+      <div className="chart-shell">
+        <div className="chart-inner">
+          <Bar options={aData.options} data={aData.data} />
+        </div>
+      </div>
       <br />
 
       <div className="pairs-toggle">
@@ -326,8 +329,9 @@ export function PairsStatsPage({ aData, config }) {
                   return (
                     <Grid
                       item
-                      xs={1}
-                      sm={0.5}
+                      xs={2}
+                      sm={1}
+                      md={0.75}
                       textAlign="center"
                       key={`${value}-${index}`}
                       style={selectedPair === `${pickKey}-${index}` ? { border: "1px solid #000" } : undefined}
@@ -366,9 +370,10 @@ export function PairsStatsPage({ aData, config }) {
         </Grid>
       </Grid>
 
-      <Grid item container sm={12} lg={11}>
+      <Grid item container xs={12} spacing={1}>
         {last40.map((each, index) => (
-          <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black" key={`${each.term}-${index}`}>
+          <Grid item lg={4} xs={12} sm={6} key={`${each.term}-${index}`}>
+            <div className="draw-card">
             <p>
               <span className="bongterm">{each.term}</span>
               <span className="bongdate">{each.date}</span>
@@ -378,6 +383,7 @@ export function PairsStatsPage({ aData, config }) {
                 jackpotSpan(bong, bongIndex),
               )}
             </p>
+            </div>
           </Grid>
         ))}
       </Grid>
@@ -397,9 +403,10 @@ export function PairsStatsPage({ aData, config }) {
           </div>
         </Grid>
 
-        <Grid item container sm={12} lg={12}>
+        <Grid item container xs={12} spacing={1}>
           {termplus6.map((each, index) => (
-            <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black" key={`${each.term}-${index}`}>
+            <Grid item lg={4} xs={12} sm={6} key={`${each.term}-${index}`}>
+              <div className="draw-card">
               <p>
                 <span className="bongterm2">{each.term}</span>
                 <span className="bongdate2">{each.date}</span>
@@ -409,22 +416,114 @@ export function PairsStatsPage({ aData, config }) {
                   jackpotSpan(bong, bongIndex, false),
                 )}
               </p>
+              </div>
             </Grid>
           ))}
         </Grid>
       </Grid>
+      </main>
 
       <style jsx>{`
+        .pairs-page {
+          box-sizing: border-box;
+          width: 100%;
+          max-width: 100vw;
+          overflow-x: hidden;
+          padding: 12px;
+          background: #f8fafc;
+        }
+        .pairs-topbar,
+        .latest-panel {
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 10px;
+          background: #ffffff;
+        }
         .pairs-toolbar {
           display: flex;
           align-items: center;
-          gap: 5px;
+          gap: 8px;
+          flex-wrap: wrap;
         }
         .pairs-toolbar-wrap {
           flex-wrap: wrap;
         }
         .pairs-toggle {
-          margin: 10px 0;
+          margin: 12px 0;
+          padding: 10px 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          background: #ffffff;
+          font-weight: 700;
+        }
+        .chart-shell {
+          width: 100%;
+          overflow-x: auto;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          background: #ffffff;
+          padding: 8px;
+          -webkit-overflow-scrolling: touch;
+        }
+        .chart-inner {
+          width: ${config.chartWidth};
+          min-width: 820px;
+          height: ${config.chartHeight};
+        }
+        .draw-card {
+          height: 100%;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          background: #ffffff;
+          padding: 8px;
+        }
+        .draw-card p {
+          margin: 6px 0;
+        }
+        :global(.pairs-page .arrowInput),
+        :global(.pairs-page .numberInput) {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          align-items: center;
+        }
+        :global(.pairs-page input.textInput) {
+          box-sizing: border-box;
+          width: 58px;
+          height: 36px;
+          border: 1px solid #cbd5e1;
+          border-radius: 6px;
+          padding: 4px 6px;
+          font-size: 16px;
+        }
+        :global(.pairs-page .pairShow),
+        :global(.pairs-page .pairShow2) {
+          min-height: 28px;
+          margin: 3px;
+          border-radius: 6px;
+          padding: 4px 2px;
+        }
+        @media (max-width: 640px) {
+          .pairs-page {
+            padding: 8px;
+          }
+          .chart-inner {
+            min-width: 720px;
+            height: 360px;
+          }
+          :global(.pairs-page .pure-material-button-contained) {
+            min-width: 46px;
+            padding: 0 10px;
+          }
+          :global(.pairs-page input.textInput) {
+            width: 52px;
+          }
+          :global(.pairs-page #latest_result) {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 8px;
+          }
         }
       `}</style>
     </>
