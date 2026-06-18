@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Paper } from '@mui/material';
 import {
   Chart as ChartJS,
@@ -23,32 +23,33 @@ ChartJS.register(
   Legend
 );
 
-function LineChartWithTrend({ parsedData }) {
-  // Calculate linear regression excluding first data point (x > 0)
-  const calculateLinearRegression = (data) => {
-    const filteredData = data.filter(point => point.x > 0);
-    const n = filteredData.length;
-    
-    if (n < 2) return { slope: 0, intercept: 0 };
-    
-    const sumX = filteredData.reduce((sum, point) => sum + point.x, 0);
-    const sumY = filteredData.reduce((sum, point) => sum + point.y, 0);
-    const sumXY = filteredData.reduce((sum, point) => sum + point.x * point.y, 0);
-    const sumXX = filteredData.reduce((sum, point) => sum + point.x * point.x, 0);
+const calculateLinearRegression = (data) => {
+  const filteredData = data.filter((point) => point.x > 0);
+  const n = filteredData.length;
 
-    const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
-    const intercept = (sumY - slope * sumX) / n;
+  if (n < 2) return { slope: 0, intercept: 0 };
 
-    return { slope, intercept };
-  };
+  const sumX = filteredData.reduce((sum, point) => sum + point.x, 0);
+  const sumY = filteredData.reduce((sum, point) => sum + point.y, 0);
+  const sumXY = filteredData.reduce((sum, point) => sum + point.x * point.y, 0);
+  const sumXX = filteredData.reduce((sum, point) => sum + point.x * point.x, 0);
+  const denominator = n * sumXX - sumX * sumX;
 
-  const { slope, intercept } = calculateLinearRegression(parsedData);
+  if (!denominator) return { slope: 0, intercept: sumY / n };
 
-  // Generate trend line data
-  const trendData = parsedData.map(point => slope * point.x + intercept);
+  const slope = (n * sumXY - sumX * sumY) / denominator;
+  const intercept = (sumY - slope * sumX) / n;
 
-  const chartData = {
-    labels: parsedData.map(point => `Term ${point.x}`),
+  return { slope, intercept };
+};
+
+function LineChartWithTrend({ parsedData = [] }) {
+  const chartData = useMemo(() => {
+    const { slope, intercept } = calculateLinearRegression(parsedData);
+    const trendData = parsedData.map((point) => slope * point.x + intercept);
+
+    return {
+      labels: parsedData.map((point) => `Term ${point.x}`),
     datasets: [
       {
         label: 'Real Data',
@@ -76,8 +77,9 @@ function LineChartWithTrend({ parsedData }) {
       }
     ],
   };
+  }, [parsedData]);
 
-  const options = {
+  const options = useMemo(() => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -133,7 +135,7 @@ function LineChartWithTrend({ parsedData }) {
       axis: 'x',
       intersect: false
     }
-  };
+  }), []);
 
   return (
     <Box sx={{ p: 2, maxWidth: 900, mx: 'auto' }}>

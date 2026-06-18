@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -77,7 +77,7 @@ const GaussianSumChart = ({sum = []}) => {
   }, [sumData]);
 
   // Filter sums based on search
-  const filteredSums = sumData.filter(sum => 
+  const filteredSums = sumData.filter(sum =>
     searchSum === '' || sum.toString().includes(searchSum)
   );
 
@@ -112,20 +112,20 @@ const GaussianSumChart = ({sum = []}) => {
     const labels = [];
     const { mean, stdDev, count } = statistics;
     const binSize = 2;
-    
+
     // Generate points for the theoretical curve
     for (let x = statistics.min; x <= statistics.max; x += 1) {
       // Standard Gaussian probability density function
-      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) *
                            Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
-      
+
       // Scale by total count and bin width to match histogram
       const scaledValue = gaussianValue * count * binSize;
-      
+
       points.push(scaledValue);
       labels.push(x);
     }
-    
+
     return { labels, points };
   };
 
@@ -133,15 +133,15 @@ const GaussianSumChart = ({sum = []}) => {
   const generateGaussianForBars = (bins) => {
     const { mean, stdDev, count } = statistics;
     const binSize = 2;
-    
+
     return bins.map(binStart => {
       // Use the center of the bin for calculation
       const binCenter = binStart + binSize / 2;
-      
+
       // Calculate Gaussian probability density at bin center
-      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) *
                            Math.exp(-0.5 * Math.pow((binCenter - mean) / stdDev, 2));
-      
+
       // Scale by total count and bin width
       return gaussianValue * count * binSize;
     });
@@ -156,7 +156,7 @@ const GaussianSumChart = ({sum = []}) => {
     datasets: [
       {
         label: 'Actual Data Frequency',
-        data: chartType === 'line' ? 
+        data: chartType === 'line' ?
           // For line chart, map Gaussian curve labels to histogram frequencies
           gaussianCurve.labels.map(x => {
             const binIndex = Math.floor((x - bins[0]) / 2);
@@ -207,8 +207,8 @@ const GaussianSumChart = ({sum = []}) => {
       tooltip: {
         callbacks: {
           title: function(context) {
-            return chartType === 'line' ? 
-              `Sum: ${context[0].label}` : 
+            return chartType === 'line' ?
+              `Sum: ${context[0].label}` :
               `Range: ${context[0].label}`;
           },
           label: function(context) {
@@ -249,19 +249,19 @@ const GaussianSumChart = ({sum = []}) => {
   };
 
   const addSum = () => {
-    const sum = parseInt(inputSum);
+    const sum = Number.parseInt(inputSum, 10);
     if (sum >= 64 && sum <= 304 && !isNaN(sum)) {
       setSumData([...sumData, sum]);
       setInputSum('');
     }
   };
-  
+
   const removeLastSum = () => {
     if (sumData.length > 0) {
       setSumData(sumData.slice(0, -1));
     }
   };
-  
+
   const remove10LastSum = () => {
     if (sumData.length > 0) {
       setSumData(sumData.slice(0, -15));
@@ -491,7 +491,7 @@ const GaussianSumChart = ({sum = []}) => {
 
           <div style={{ marginTop: '20px' }}>
             <label>Chart Type:</label>
-            <select 
+            <select
               style={styles.select}
               value={chartType}
               onChange={(e) => setChartType(e.target.value)}
@@ -516,15 +516,15 @@ const GaussianSumChart = ({sum = []}) => {
             <button style={styles.button} onClick={addSum}>
               Add Sum
             </button>
-            <button 
-              style={styles.buttonDanger} 
+            <button
+              style={styles.buttonDanger}
               onClick={removeLastSum}
               disabled={sumData.length === 0}
             >
               Remove Last
             </button>
-            <button 
-              style={styles.buttonDanger} 
+            <button
+              style={styles.buttonDanger}
               onClick={remove10LastSum}
               disabled={sumData.length === 0}
             >
@@ -574,8 +574,8 @@ const GaussianSumChart = ({sum = []}) => {
               {(searchSum ? filteredSums : sumData).map((sum, index) => {
                 const isHighlighted = searchSum && sum.toString().includes(searchSum);
                 return (
-                  <span 
-                    key={searchSum ? `${sum}-${index}` : index} 
+                  <span
+                    key={searchSum ? `${sum}-${index}` : index}
                     style={isHighlighted ? styles.chipHighlight : styles.chip}
                   >
                     {sum}
@@ -583,9 +583,9 @@ const GaussianSumChart = ({sum = []}) => {
                 );
               })}
               {searchSum && filteredSums.length === 0 && (
-                <div style={{ 
-                  padding: '10px', 
-                  color: '#666', 
+                <div style={{
+                  padding: '10px',
+                  color: '#666',
                   fontStyle: 'italic',
                   width: '100%',
                   textAlign: 'center'

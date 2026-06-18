@@ -1,22 +1,17 @@
-// postfetch.js
-export async function postfetch(url, message) {
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ message })
-    });
+export async function postfetch(url, message, fetchOptions = {}) {
+  const response = await fetch(url, {
+    ...fetchOptions,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...fetchOptions.headers,
+    },
+    body: JSON.stringify({ message }),
+  });
 
-    if (!response.ok) {
-      throw new Error("Failed to fetch result data");
-    }
-
-    const data = await response.json();
-    return data;  // Return the response data
-  } catch (error) {
-    console.error("Fetch error:", error);
-    throw error;  // Re-throw the error to be handled by the caller
+  if (!response.ok) {
+    throw new Error(`POST ${url} failed with status ${response.status}`);
   }
+
+  return response.json();
 }

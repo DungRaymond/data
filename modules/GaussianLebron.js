@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -105,14 +105,14 @@ const GaussianSumChart = ({sum}) => {
     const points = [];
     const labels = [];
     const { mean, stdDev } = statistics;
-    
+
     for (let x = statistics.min; x <= statistics.max; x += 1) {
-      const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+      const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) *
                 Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
       points.push(y * sumData.length * 1); // Scale to match histogram with bin size 1
       labels.push(x);
     }
-    
+
     return { labels, points };
   };
 
@@ -124,7 +124,7 @@ const GaussianSumChart = ({sum}) => {
     datasets: [
       {
         label: 'Actual Data Frequency',
-        data: chartType === 'line' ? 
+        data: chartType === 'line' ?
           gaussianCurve.labels.map(x => {
             const binIndex = Math.floor((x - bins[0]) / 1);
             return frequencies[binIndex] || 0;
@@ -137,10 +137,10 @@ const GaussianSumChart = ({sum}) => {
       },
       {
         label: 'Theoretical Gaussian Curve',
-        data: chartType === 'line' ? gaussianCurve.points : 
+        data: chartType === 'line' ? gaussianCurve.points :
           bins.map(bin => {
             const x = bin; // No need to center since bin size is 1
-            const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) * 
+            const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) *
                      Math.exp(-0.5 * Math.pow((x - statistics.mean) / statistics.stdDev, 2));
             return y * sumData.length * 1; // Scale to match histogram with bin size 1
           }),
@@ -219,7 +219,7 @@ const GaussianSumChart = ({sum}) => {
   };
 
   const addSum = () => {
-    const sum = parseInt(inputSum);
+    const sum = Number.parseInt(inputSum, 10);
     if (sum >= 15 && sum <= 165 && !isNaN(sum)) {
       setSumData([...sumData, sum]);
       setInputSum('');
@@ -385,7 +385,7 @@ const GaussianSumChart = ({sum}) => {
 
           <div style={{ marginTop: '20px' }}>
             <label>Chart Type:</label>
-            <select 
+            <select
               style={styles.select}
               value={chartType}
               onChange={(e) => setChartType(e.target.value)}
@@ -445,12 +445,12 @@ const GaussianSumChart = ({sum}) => {
       {/* <div style={styles.description}>
         <h3>About This Analysis</h3>
         <p>
-          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 5 distinct numbers from 1 to 35. 
-          The <strong style={{color: '#2196f3'}}>blue area/bars</strong> show the actual frequency distribution of your data, 
+          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 5 distinct numbers from 1 to 35.
+          The <strong style={{color: '#2196f3'}}>blue area/bars</strong> show the actual frequency distribution of your data,
           while the <strong style={{color: '#f44336'}}>red line</strong> shows the theoretical Gaussian curve based on your data's mean and standard deviation.
         </p>
         <p>
-          <strong>Key insights:</strong> The minimum possible sum is 15 (1+2+3+4+5) and the maximum is 165 (31+32+33+34+35). 
+          <strong>Key insights:</strong> The minimum possible sum is 15 (1+2+3+4+5) and the maximum is 165 (31+32+33+34+35).
           Most combinations will cluster around the mean value of 90, creating the characteristic bell curve shape of a normal distribution.
         </p>
         <p>

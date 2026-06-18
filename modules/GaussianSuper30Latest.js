@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -40,7 +40,7 @@ const GaussianSumLatest = ({sum}) => {
     kurtosis: 0
   });
 
-  
+
   // Sample data - replace with your actual sum data
   const [sampleSums] = useState(sum);
 
@@ -106,14 +106,14 @@ const GaussianSumLatest = ({sum}) => {
     const points = [];
     const labels = [];
     const { mean, stdDev } = statistics;
-    
+
     for (let x = statistics.min; x <= statistics.max; x += 3) {
-      const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+      const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) *
                 Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
       points.push(y * sumData.length * 3); // Scale to match histogram
       labels.push(x);
     }
-    
+
     return { labels, points };
   };
 
@@ -125,7 +125,7 @@ const GaussianSumLatest = ({sum}) => {
     datasets: [
       {
         label: 'Actual Data Frequency',
-        data: chartType === 'line' ? 
+        data: chartType === 'line' ?
           gaussianCurve.labels.map(x => {
             const binIndex = Math.floor((x - bins[0]) / 8);
             return frequencies[binIndex] || 0;
@@ -138,10 +138,10 @@ const GaussianSumLatest = ({sum}) => {
       },
       {
         label: 'Theoretical Gaussian Curve',
-        data: chartType === 'line' ? gaussianCurve.points : 
+        data: chartType === 'line' ? gaussianCurve.points :
           bins.map(bin => {
             const x = bin + 4; // Center of bin
-            const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) * 
+            const y = (1 / (statistics.stdDev * Math.sqrt(2 * Math.PI))) *
                      Math.exp(-0.5 * Math.pow((x - statistics.mean) / statistics.stdDev, 2));
             return y * sumData.length * 8; // Scale to match histogram
           }),
@@ -180,8 +180,8 @@ const GaussianSumLatest = ({sum}) => {
       tooltip: {
         callbacks: {
           title: function(context) {
-            return chartType === 'line' ? 
-              `Sum: ${context[0].label}` : 
+            return chartType === 'line' ?
+              `Sum: ${context[0].label}` :
               `Range: ${context[0].label}`;
           },
           label: function(context) {
@@ -222,7 +222,7 @@ const GaussianSumLatest = ({sum}) => {
   };
 
   const addSum = () => {
-    const sum = parseInt(inputSum);
+    const sum = Number.parseInt(inputSum, 10);
     if (sum >= 64 && sum <= 304 && !isNaN(sum)) {
       setSumData([...sumData, sum]);
       setInputSum('');
@@ -388,7 +388,7 @@ const GaussianSumLatest = ({sum}) => {
 
           <div style={{ marginTop: '20px' }}>
             <label>Chart Type:</label>
-            <select 
+            <select
               style={styles.select}
               value={chartType}
               onChange={(e) => setChartType(e.target.value)}
@@ -448,12 +448,12 @@ const GaussianSumLatest = ({sum}) => {
       {/* <div style={styles.description}>
         <h3>About This Analysis</h3>
         <p>
-          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 7 distinct numbers from 1 to 55. 
-          The <strong style={{color: '#2196f3'}}>blue area/bars</strong> show the actual frequency distribution of your data, 
+          This chart visualizes the Gaussian (normal) distribution of sums created by selecting 7 distinct numbers from 1 to 55.
+          The <strong style={{color: '#2196f3'}}>blue area/bars</strong> show the actual frequency distribution of your data,
           while the <strong style={{color: '#f44336'}}>red line</strong> shows the theoretical Gaussian curve based on your data's mean and standard deviation.
         </p>
         <p>
-          <strong>Key insights:</strong> The minimum possible sum is 28 (1+2+3+4+5+6+7) and the maximum is 329 (49+50+51+52+53+54+55). 
+          <strong>Key insights:</strong> The minimum possible sum is 28 (1+2+3+4+5+6+7) and the maximum is 329 (49+50+51+52+53+54+55).
           However, your real data shows a range of 64-304, which suggests there may be additional constraints or this represents a subset of possible combinations.
           Most combinations will cluster around the mean value, creating the characteristic bell curve shape of a normal distribution.
         </p>

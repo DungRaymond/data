@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -11,6 +11,12 @@ import {
   Filler
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import {
+  createGaussianCurve,
+  createHistogram,
+  getFrequencyForPoint,
+  getGaussianStats,
+} from './chartUtils';
 
 // Register Chart.js components for Line chart
 ChartJS.register(
@@ -29,16 +35,6 @@ const GaussianLineChart = ({sum}) => {
   const [inputSum, setInputSum] = useState('');
   const [searchSum, setSearchSum] = useState('');
   const [searchResults, setSearchResults] = useState([]);
-  const [statistics, setStatistics] = useState({
-    mean: 0,
-    stdDev: 0,
-    count: 0,
-    min: 47,
-    max: 234,
-    skewness: 0,
-    kurtosis: 0
-  });
-
   // Sample data
   const [sampleSums] = useState(sum || []);
 
@@ -47,84 +43,15 @@ const GaussianLineChart = ({sum}) => {
     setSumData(sampleSums);
   }, []);
 
-  // Calculate statistics
-  useEffect(() => {
-    if (sumData.length === 0) return;
-
-    const n = sumData.length;
-    const mean = sumData.reduce((sum, val) => sum + val, 0) / n;
-    const variance = sumData.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / n;
-    const stdDev = Math.sqrt(variance);
-
-    // Calculate skewness (third moment)
-    const skewness = sumData.reduce((sum, val) => sum + Math.pow((val - mean) / stdDev, 3), 0) / n;
-
-    // Calculate kurtosis (fourth moment)
-    const kurtosis = sumData.reduce((sum, val) => sum + Math.pow((val - mean) / stdDev, 4), 0) / n;
-    const excessKurtosis = kurtosis - 3;
-
-    setStatistics({
-      mean: mean,
-      stdDev: stdDev,
-      count: n,
-      min: Math.min(...sumData),
-      max: Math.max(...sumData),
-      skewness: skewness,
-      kurtosis: excessKurtosis
-    });
-  }, [sumData]);
-
-  // Create histogram data for line chart
-  const createHistogramDataForLine = () => {
-    const binSize = 2;
-    const minBin = Math.floor(statistics.min / binSize) * binSize;
-    const maxBin = Math.ceil(statistics.max / binSize) * binSize;
-    const bins = [];
-    const frequencies = [];
-
-    // Create bins
-    for (let i = minBin; i <= maxBin; i += binSize) {
-      bins.push(i);
-      frequencies.push(0);
-    }
-
-    // Count frequencies
-    sumData.forEach(sum => {
-      const binIndex = Math.floor((sum - minBin) / binSize);
-      if (binIndex >= 0 && binIndex < frequencies.length) {
-        frequencies[binIndex]++;
-      }
-    });
-
-    return { bins, frequencies };
-  };
-
-  // Generate theoretical Gaussian curve for line chart
-  const generateGaussianCurve = () => {
-    const points = [];
-    const labels = [];
-    const { mean, stdDev, count } = statistics;
-    const binSize = 2;
-    
-    // Generate points for the theoretical curve
-    for (let x = statistics.min; x <= statistics.max; x += 1) {
-      // Standard Gaussian probability density function
-      const gaussianValue = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
-                           Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
-      
-      // Scale by total count and bin width to match histogram
-      const scaledValue = gaussianValue * count * binSize;
-      
-      points.push(scaledValue);
-      labels.push(x);
-    }
-    
-    return { labels, points };
-  };
+  const binSize = 2;
+  const statistics = useMemo(
+    () => getGaussianStats(sumData, { min: 47, max: 234 }),
+    [sumData],
+  );
 
   // Sum search function
   const searchForSum = () => {
-    const searchValue = parseInt(searchSum);
+    const searchValue = Number.parseInt(searchSum, 10);
     if (isNaN(searchValue)) {
       setSearchResults([]);
       return;
@@ -145,8 +72,14 @@ const GaussianLineChart = ({sum}) => {
     setSearchResults([]);
   };
 
-  const { bins, frequencies } = createHistogramDataForLine();
-  const gaussianCurve = generateGaussianCurve();
+  const { bins, frequencies } = useMemo(
+    () => createHistogram(sumData, statistics, binSize),
+    [sumData, statistics],
+  );
+  const gaussianCurve = useMemo(
+    () => createGaussianCurve(statistics, binSize),
+    [statistics],
+  );
 
   // Line chart specific data
   const lineChartData = {
@@ -154,10 +87,9 @@ const GaussianLineChart = ({sum}) => {
     datasets: [
       {
         label: 'Actual Data Frequency',
-        data: gaussianCurve.labels.map(x => {
-          const binIndex = Math.floor((x - bins[0]) / 2);
-          return binIndex >= 0 && binIndex < frequencies.length ? frequencies[binIndex] : 0;
-        }),
+        data: gaussianCurve.labels.map((x) =>
+          getFrequencyForPoint(x, bins, frequencies, binSize),
+        ),
         backgroundColor: 'rgba(54, 162, 235, 0.3)',
         borderColor: 'rgba(54, 162, 235, 1)',
         borderWidth: 2,
@@ -244,7 +176,7 @@ const GaussianLineChart = ({sum}) => {
   };
 
   const addSum = () => {
-    const sum = parseInt(inputSum);
+    const sum = Number.parseInt(inputSum, 10);
     if (sum >= 64 && sum <= 304 && !isNaN(sum)) {
       setSumData([...sumData, sum]);
       setInputSum('');
@@ -438,7 +370,7 @@ const GaussianLineChart = ({sum}) => {
             <button style={styles.buttonSecondary} onClick={clearSearch}>
               Clear
             </button>
-            
+
             {searchResults.length > 0 && (
               <div style={styles.searchResults}>
                 <strong>Found {searchResults.length} occurrence(s) of sum {searchSum}</strong>
@@ -447,8 +379,8 @@ const GaussianLineChart = ({sum}) => {
                 </div>
               </div>
             )}
-            
-            {searchSum && searchResults.length === 0 && parseInt(searchSum) && (
+
+            {searchSum && searchResults.length === 0 && Number.parseInt(searchSum, 10) && (
               <div style={{...styles.searchResults, backgroundColor: '#ffebee', borderColor: '#f44336'}}>
                 <strong>Sum {searchSum} not found in data</strong>
               </div>
@@ -470,15 +402,15 @@ const GaussianLineChart = ({sum}) => {
             <button style={styles.button} onClick={addSum}>
               Add Sum
             </button>
-            <button 
-              style={styles.buttonDanger} 
+            <button
+              style={styles.buttonDanger}
               onClick={removeLastSum}
               disabled={sumData.length === 0}
             >
               Remove Last
             </button>
-            <button 
-              style={styles.buttonDanger} 
+            <button
+              style={styles.buttonDanger}
               onClick={remove10LastSum}
               disabled={sumData.length === 0}
             >
