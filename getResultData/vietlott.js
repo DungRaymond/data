@@ -86,19 +86,22 @@ function parseDrawHtml(html, config) {
   }
 
   const jackpot = balls.slice(0, config.jackpotSize);
-  const draw = {
+  const drawInfo = {
     date: termMatch[2].trim(),
     term: padTerm(termMatch[1]),
-    jackpot,
   };
 
   if (config.extraField) {
     const extra = balls[config.jackpotSize];
-    draw.ketqua = [...jackpot, extra];
-    draw[config.extraField] = extra;
+    return {
+      ...drawInfo,
+      ketqua: [...jackpot, extra],
+      jackpot,
+      [config.extraField]: extra,
+    };
   }
 
-  return draw;
+  return { ...drawInfo, jackpot };
 }
 
 async function fetchLatestDraw(config) {
