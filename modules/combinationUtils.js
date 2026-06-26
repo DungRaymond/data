@@ -44,11 +44,12 @@ export function filterJackpotsByCombinations(
   jackpotResults = [],
   jackpotResult = [],
   combinations = SIX_NUMBER_TRIPLES,
+  resultField = "jackpot",
 ) {
   return combinations.map((combination) => {
     const selectedNumbers = combination.map((index) => jackpotResult[index]);
     const filtered = jackpotResults.filter((item) =>
-      selectedNumbers.every((number) => item?.jackpot?.includes(number)),
+      selectedNumbers.every((number) => item?.[resultField]?.includes(number)),
     );
 
     return {

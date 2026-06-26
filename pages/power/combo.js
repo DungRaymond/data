@@ -9,6 +9,7 @@ const config = {
   maxNumber: 55,
   comboCount: 6,
   defaultSum: 175,
+  frequencyPath: "/power/frequency",
 };
 
 export default function Page({ aData }) {

@@ -29,6 +29,17 @@ const initialPickInputs = () =>
 export const getDrawNumbers = (draw, resultField = "jackpot") =>
   draw?.[resultField] || draw?.jackpot || draw?.ketqua || [];
 
+const clampIndex = (value, max) => Math.min(Math.max(Number(value) || 0, 0), max);
+
+const getPairIndexes = (pairs, maxIndex) => {
+  const p2 = clampIndex(pairs[2], maxIndex);
+  return [
+    clampIndex(pairs[0], p2),
+    clampIndex(pairs[1], p2),
+    p2,
+  ];
+};
+
 export function PairsStatsPage({ aData, config }) {
   const router = useRouter();
   const queryParam = router.query.pairs
@@ -227,7 +238,7 @@ export function PairsStatsPage({ aData, config }) {
           <div className="arrowInput">
             {[
               ["<", () => nav(queryParam[0], Number(queryParam[1]) - 1, queryParam[2])],
-              [">", () => Number(queryParam[2]) <= aData.dataLength && nav(queryParam[0], Number(queryParam[1]) + 1, queryParam[2])],
+              [">", () => Number(queryParam[1]) < Number(queryParam[2]) && nav(queryParam[0], Number(queryParam[1]) + 1, queryParam[2])],
               ["<<", () => nav(queryParam[0], queryParam[1], Number(queryParam[2]) - 1)],
               [">>", () => Number(queryParam[2]) < aData.dataLength && nav(queryParam[0], queryParam[1], Number(queryParam[2]) + 1)],
               ["Last", () => nav(0, Math.max(0, aData.dataLength - config.lastWindow), aData.dataLength)],
@@ -532,8 +543,6 @@ export function PairsStatsPage({ aData, config }) {
 
 export async function getPairsServerSideProps(params, config) {
   const pairs = (params?.pairs || "0-0-0").split("-");
-  const [p0, p1, p2] = pairs.map((value) => Number(value) || 0);
-
   const finalData = {
     obj: [],
     labels: [],
@@ -568,6 +577,7 @@ export async function getPairsServerSideProps(params, config) {
     finalData.len = finalData.resultData.length;
 
     const latestStatIndex = Math.min(finalData.len, (statData || []).length - 1);
+    const [p0, p1, p2] = getPairIndexes(pairs, latestStatIndex);
     finalData.obj = Array.from({ length: config.maxNumber }, (_, index) => ({
       key: index + 1,
       value1: statData?.[p0]?.stat?.[index] || 0,

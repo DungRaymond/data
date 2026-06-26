@@ -34,6 +34,17 @@ import Head from "next/head";
 ChartJS.defaults.font.size = 17;
 ChartJS.defaults.font.weight = "700";
 
+const clampIndex = (value, max) => Math.min(Math.max(Number(value) || 0, 0), max);
+
+const getPairIndexes = (pairs, maxIndex) => {
+  const p2 = clampIndex(pairs[2], maxIndex);
+  return [
+    clampIndex(pairs[0], p2),
+    clampIndex(pairs[1], p2),
+    p2,
+  ];
+};
+
 export function Page({ aData }) {
   const plainArr = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
@@ -196,7 +207,7 @@ export function Page({ aData }) {
               type="button"
               className="pure-material-button-contained"
               onClick={() => {
-                if (queryParam[2] <= aData.dataLength) {
+                if (Number(queryParam[1]) < Number(queryParam[2])) {
                   router.push(
                     "/super/" +
                       queryParam[0] +
@@ -689,13 +700,15 @@ export async function getServerSideProps(context) {
     finalData.modeData = duo;
 
     // THE DATA WE NEED
+    const latestStatIndex = Math.min(finalData.resultData.length, statData.length - 1);
+    const [p0, p1, p2] = getPairIndexes(pam, latestStatIndex);
     for (let i = 0; i < 55; i++) {
       finalData.obj.push({
         key: i + 1,
-        value1: statData[pam[0]].stat[i],
-        value2: statData[pam[1]].stat[i],
-        value3: statData[pam[2]].stat[i],
-        sortPivotValue: statData[1198].stat[i]
+        value1: statData[p0].stat[i],
+        value2: statData[p1].stat[i],
+        value3: statData[p2].stat[i],
+        sortPivotValue: statData[latestStatIndex].stat[i]
       });
     }
 
@@ -737,7 +750,7 @@ export async function getServerSideProps(context) {
     finalData.total = sortedTotal;
 
     // ANCHOR
-    finalData.next = finalData.resultData[pam[2] - 1].ketqua;
+    finalData.next = finalData.resultData[p2 - 1]?.ketqua || [];
 
     finalData.labels = sortedLabels.map((each) => {
       if (!finalData.next.includes(each)) {

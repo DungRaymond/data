@@ -8,6 +8,7 @@ const groups = [
     links: [
       ["Stats", "megaParam"],
       ["Combo", "megaCombo"],
+      ["Frequency", "megaFrequency"],
       ["Kmean", "megaKmeans"],
       ["Filter", "megaSCheck"],
       ["Line", "megaline"],
@@ -19,6 +20,7 @@ const groups = [
     links: [
       ["Stats", "superParam"],
       ["Combo", "superCombo"],
+      ["Frequency", "superFrequency"],
       ["Kmean", "superKmeans"],
       ["Line", "superLine"],
     ],
@@ -29,6 +31,7 @@ const groups = [
     links: [
       ["Stats", "powerParam"],
       ["Combo", "powerCombo"],
+      ["Frequency", "powerFrequency"],
       ["Kmean", "powerKmeans"],
       ["Filter", "powerSCheck"],
       ["Line", "powerline"],
@@ -40,6 +43,7 @@ const groups = [
     links: [
       ["Stats", "lottoParam"],
       ["Combo", "lottoCombo"],
+      ["Frequency", "lottoFrequency"],
       ["Kmean", "lottoKmeans"],
       ["Filter", "lottoSCheck"],
       ["Line", "lottoline"],
@@ -157,6 +161,10 @@ export async function getServerSideProps() {
     powerCombo: "/power/combo",
     superCombo: "/super/combo",
     lottoCombo: "/lotto/combo",
+    megaFrequency: "/mega/frequency",
+    powerFrequency: "/power/frequency",
+    superFrequency: "/super/frequency",
+    lottoFrequency: "/lotto/frequency",
     megaKmeans: "/mega/kmean",
     powerKmeans: "/power/kmean",
     superKmeans: "/super/kmean",

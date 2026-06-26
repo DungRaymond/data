@@ -9,6 +9,7 @@ const config = {
   maxNumber: 45,
   comboCount: 6,
   defaultSum: 137,
+  frequencyPath: "/mega/frequency",
 };
 
 export default function Page({ aData }) {

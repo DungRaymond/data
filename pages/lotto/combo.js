@@ -9,6 +9,7 @@ const config = {
   maxNumber: 35,
   comboCount: 5,
   defaultSum: 85.5,
+  frequencyPath: "/lotto/frequency",
 };
 
 export default function Page({ aData }) {
