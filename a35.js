@@ -88,15 +88,15 @@ async function makeAnalytic55(){
 
 makeAnalytic55();
 
-const data56 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
+const dataSuper = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 // const dataCount = JSON.parse(fs.readFileSync('./json/dataLength.json'))
 
 // let count = 0;
-async function makeAnalytic56(){
+async function makeAnalyticSuper(){
   let sample = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
   let temp = []
   temp.push({stat: sample})
-  for await (let each of data56) {
+  for await (let each of dataSuper) {
     let sample2 = [...sample]
     for await (let item of each.ketqua){
       let index = item - 1;
@@ -108,9 +108,9 @@ async function makeAnalytic56(){
     sample = sample2;
     temp.push({stat: sample2})
   }
-  // dataCount.power = count;
-  // fs.writeFileSync('./json/dataLength.json', JSON.stringify(dataCount))
-  fs.writeFileSync('./json/data56.json', JSON.stringify(temp))
+  dataCount.super = dataSuper.length;
+  fs.writeFileSync('./json/dataLength.json', JSON.stringify(dataCount))
+  fs.writeFileSync('./json/data.super.json', JSON.stringify(temp))
 }
 
-makeAnalytic56();
+makeAnalyticSuper();

@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     } else if (message === 'power') {
       fileName = 'sumonly55.json';
     } else if (message === 'super') {
-      fileName = 'sumonly56.json';
+      fileName = 'sumonly.super.json';
     } else if (message === 'lotto') {
       fileName = 'sumonly35.json';
     } else {

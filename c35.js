@@ -183,59 +183,59 @@ extract55();
 
 
 
-const data56 = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
+const dataSuper = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 
 // let temp = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 // fs.writeFileSync('./json/freq45.json', "{\n\t\"stat\": " + JSON.stringify(temp) + "\n}")
 
-// let arr100 = data5645.slice(data5645.length - 18, data5645.length)
+// let arr100 = dataSuper45.slice(dataSuper45.length - 18, dataSuper45.length)
 // arr100 = arr100.map(each => {
 //   return each.ketqua
 // })
 
 // console.log(temp.length);
 
-async function extract56() {
+async function extractSuper() {
   for (let i = 1; i < 56; i++) {
     if(i < 10) {
       const pivot = "0" + (i - 0);
-      fs.writeFileSync('./json/collection56/type' + pivot + '.json', "[")
+      fs.writeFileSync('./json/collectionSuper/type' + pivot + '.json', "[")
       let hasFirst = false;
-      for await (let each of data56) {
+      for await (let each of dataSuper) {
         if(!hasFirst){
           if(each.ketqua.includes(pivot)) {
-            fs.appendFileSync('./json/collection56/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            fs.appendFileSync('./json/collectionSuper/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
             hasFirst = true;
           }
         } else {
           if(each.ketqua.includes(pivot)) {
-            fs.appendFileSync('./json/collection56/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+            fs.appendFileSync('./json/collectionSuper/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
           }
         }
       }
-      fs.appendFileSync('./json/collection56/type' + pivot + '.json',"\n]")
+      fs.appendFileSync('./json/collectionSuper/type' + pivot + '.json',"\n]")
     }
     
     if(i >= 10) {
       const pivot = i + "";
-      fs.writeFileSync('./json/collection56/type' + pivot + '.json', "[")
+      fs.writeFileSync('./json/collectionSuper/type' + pivot + '.json', "[")
       let hasFirst = false;
-      for await (let each of data56) {
+      for await (let each of dataSuper) {
         if(!hasFirst){
           if(each.ketqua.includes(pivot)) {
-            fs.appendFileSync('./json/collection56/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
+            fs.appendFileSync('./json/collectionSuper/type' + pivot + '.json', "\n\t" + JSON.stringify(each))
             hasFirst = true;
           }
         } else {
           if(each.ketqua.includes(pivot)) {
-            fs.appendFileSync('./json/collection56/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
+            fs.appendFileSync('./json/collectionSuper/type' + pivot + '.json', ",\n\t" + JSON.stringify(each))
           }
         }
       }
-      fs.appendFileSync('./json/collection56/type' + pivot + '.json',"\n]")
+      fs.appendFileSync('./json/collectionSuper/type' + pivot + '.json',"\n]")
     }
   }
 
 }
 
-extract56();
+extractSuper();

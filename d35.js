@@ -643,13 +643,13 @@ async function extract55() {
 extract55();
 
 
-let sample56 = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51', '52', '53', '54', '55']
+let sampleSuper = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51', '52', '53', '54', '55']
 
-async function extract56() {
-  fs.writeFileSync('./json/modeList56.json', "[\n");
-  for await(let each of sample56) {
+async function extractSuper() {
+  fs.writeFileSync('./json/modeList.super.json', "[\n");
+  for await(let each of sampleSuper) {
     let pivot = each;
-    let data = JSON.parse(fs.readFileSync("./json/collection56/type" + pivot + ".json"));
+    let data = JSON.parse(fs.readFileSync("./json/collectionSuper/type" + pivot + ".json"));
     let obj = {
       modePivot: pivot,
       modeList: [
@@ -885,14 +885,14 @@ async function extract56() {
       }
     }
     if(each == 55){
-      fs.appendFileSync('./json/modeList56.json', "\t" + JSON.stringify(obj) + "\n")
+      fs.appendFileSync('./json/modeList.super.json', "\t" + JSON.stringify(obj) + "\n")
     } else {
-      fs.appendFileSync('./json/modeList56.json', "\t" + JSON.stringify(obj) + ",\n")
+      fs.appendFileSync('./json/modeList.super.json', "\t" + JSON.stringify(obj) + ",\n")
     }
     
   }
-  fs.appendFileSync('./json/modeList56.json', "\n]");
+  fs.appendFileSync('./json/modeList.super.json', "\n]");
 
 }
 
-extract56();
+extractSuper();
