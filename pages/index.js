@@ -178,7 +178,8 @@ export async function getServerSideProps() {
     const res = await axios.get(`${process.env.basepath}/api/gameName`);
     gameName.megaParam = `/mega/0-${res.data.mega - 27}-${res.data.mega}`;
     gameName.powerParam = `/power/0-${res.data.power - 24}-${res.data.power}`;
-    gameName.superParam = `/super/0-${res.data.power - 36}-${res.data.power}`;
+    const superLength = res.data.super || res.data.power;
+    gameName.superParam = `/super/0-${superLength - 36}-${superLength}`;
     gameName.lottoParam = `/lotto/0-${res.data.lotto - 12}-${res.data.lotto}`;
   } catch (error) {
     console.error(error);

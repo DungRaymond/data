@@ -32,6 +32,28 @@ fs.writeFileSync('./ringed.json', JSON.stringify(sums55))
 // Biến `big` chứa toàn bộ tổng và các bộ số tạo thành nó và viết vào file sumbreakdown.
 
 
+let bigSuper = {};
+let sumsSuper = {}
+
+for(let each of r55) {
+  const sum = Number(each.ketqua[0]) + Number(each.ketqua[1]) +
+              Number(each.ketqua[2]) + Number(each.ketqua[3]) +
+              Number(each.ketqua[4]) + Number(each.ketqua[5]) +
+              Number(each.ketqua[6]);
+  if(bigSuper[sum] == undefined) {
+    bigSuper[sum] = [];
+    bigSuper[sum].push(each.ketqua)
+    sumsSuper[sum] = []
+    sumsSuper[sum].push({term: each.term, ketqua: each.ketqua})
+  } else {
+    bigSuper[sum].push(each.ketqua)
+    sumsSuper[sum].push({term: each.term, ketqua: each.ketqua})
+  }
+}
+
+fs.writeFileSync('./json/sumbreakdown.super.json', JSON.stringify(bigSuper))
+fs.writeFileSync('./ringed.super.json', JSON.stringify(sumsSuper))
+
 const r45 = JSON.parse(fs.readFileSync('./json/reverb.45.json'))
 
 let big45 = {};

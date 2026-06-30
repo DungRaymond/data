@@ -11,7 +11,7 @@ Nhung game chinh:
 - `lotto`: bo 35 so, thuong dung 5 so jackpot, du lieu `35`.
 - `mega`: bo 45 so, 6 so jackpot, du lieu `45`.
 - `power`: bo 55 so, 6 so jackpot + magic number, du lieu thong ke `55`.
-- `super`: bien the dung ket qua 7 so (`ketqua`) tren raw log `reverb.55.json`, nhung nhieu thong ke rieng dung hau to `56`.
+- `super`: bien the dung ket qua 7 so (`ketqua`) tren raw log `reverb.55.json`; cac file thong ke rieng dung ten `.super.` de tranh nham voi `power`.
 
 Ung dung khong co database. Nguon su that hien tai la cac file JSON trong `json/`.
 
@@ -51,9 +51,9 @@ API routes dung `req.body.message` de chon file:
 | `lotto` | `reverb.35.json` | `data35.json` | `ratio35.json` | `sumAvg35.json` | `sumList.35.json` | `sumonly35.json` | `sumbreakdown35.json` | `modeList35.json` |
 | `mega` | `reverb.45.json` | `data45.json` | `ratio45.json` | `sumAvg45.json` | `sumList.45.json` | `sumonly45.json` | `sumbreakdown45.json` | `modeList45.json` |
 | `power` | `reverb.55.json` | `data55.json` | `ratio55.json` | `sumAvg55.json` | `sumList.55.json` | `sumonly55.json` | `sumbreakdown55.json` | `modeList55.json` |
-| `super` | `reverb.55.json` | `data56.json` | `ratio56.json` | `sumAvg56.json` | `sumList.56.json` | `sumonly56.json` | `sumbreakdown56.json` | `modeList56.json` |
+| `super` | `reverb.55.json` | `data.super.json` | `ratio.super.json` | `sumAvg.super.json` | `sumList.super.json` | `sumonly.super.json` | `sumbreakdown.super.json` | `modeList.super.json` |
 
-Can than: `super` khong co raw file rieng `reverb.56.json`; no doc `reverb.55.json` va dung field `ketqua` thay vi chi `jackpot` trong nhieu man hinh.
+Can than: `super` khong co raw file rieng; no doc `reverb.55.json` va dung field `ketqua` thay vi chi `jackpot` trong nhieu man hinh.
 
 Du lieu raw co dang gan nhu:
 
@@ -67,7 +67,7 @@ Du lieu raw co dang gan nhu:
 }
 ```
 
-`data35/45/55/56.json` la mang stat tich luy theo ky, moi item co `stat`, trong do index 0 tuong ung so 1.
+`data35/45/55.json` va `data.super.json` la mang stat tich luy theo ky, moi item co `stat`, trong do index 0 tuong ung so 1.
 
 ## Routes frontend
 
@@ -133,7 +133,7 @@ Neu sua pipeline, hay kiem tra output file trong `json/` co dung shape ma API va
 
 ## Luu y khi sua code
 
-- Khong doi mapping `super` mot cach tuy tien. Raw log dung `reverb.55.json`, nhung thong ke rieng la `56`.
+- Khong doi mapping `super` mot cach tuy tien. Raw log dung `reverb.55.json`, nhung thong ke rieng dung cac file `.super.`.
 - So trong raw result thuong la string 2 chu so (`"01"`, `"09"`). Khi so sanh voi input number can normalize bang `padStart(2, "0")`.
 - `term` trong raw log la string co zero padding; index trong mang lai bat dau tu 0. Nhieu UI nhap term/khoang can tru/cong 1 can than.
 - `PairsStatsPage` co ham clamp chi so de tranh range vuot do dai du lieu. Neu sua route `[pairs]`, giu hanh vi nay.

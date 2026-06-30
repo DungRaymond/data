@@ -196,7 +196,7 @@ const dataSuper = JSON.parse(fs.readFileSync('./json/reverb.55.json'))
 // console.log(temp.length);
 
 async function extractSuper() {
-  for (let i = 1; i < 56; i++) {
+  for (let i = 1; i <= 55; i++) {
     if(i < 10) {
       const pivot = "0" + (i - 0);
       fs.writeFileSync('./json/collectionSuper/type' + pivot + '.json', "[")

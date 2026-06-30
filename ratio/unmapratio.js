@@ -14,7 +14,7 @@ import fs from "fs"
     
 let data45 = JSON.parse(fs.readFileSync('./json/data45.json'))
 let data55 = JSON.parse(fs.readFileSync('./json/data55.json'))
-let data56 = JSON.parse(fs.readFileSync('./json/data56.json'))
+let dataSuper = JSON.parse(fs.readFileSync('./json/data.super.json'))
 let data35 = JSON.parse(fs.readFileSync('./json/data35.json'))
 // worked
 const interval_power = 25
@@ -23,14 +23,14 @@ const inverval_super = 20
 const interval_lotto = 1
 
 
-async function ratio57() {
-    let arr56 = []
-    for await (const [index, obj] of data56.entries()) {
+async function ratioSuper() {
+    let arrSuper = []
+    for await (const [index, obj] of dataSuper.entries()) {
         if((index + 1) % inverval_super === 0) {
             let mapped = obj.stat.map(each => {
                 return (each/(index + 1))
             })
-            arr56.push({  term: index + 1,
+            arrSuper.push({  term: index + 1,
                         ratio: mapped
             })
             
@@ -42,14 +42,14 @@ async function ratio57() {
         }
     }
 
-    // console.log(JSON.stringify(arr56))
+    // console.log(JSON.stringify(arrSuper))
     
-    fs.writeFileSync('./json/ratioUnmapped56.json', JSON.stringify(arr56))
+    fs.writeFileSync('./json/ratioUnmapped.super.json', JSON.stringify(arrSuper))
     // fs.appendFileSync('./json/ratio55.json', "\n]")
     // console.log(data55[1].stat)
 }
 
-ratio57();
+ratioSuper();
 
 async function ratio55() {
     let arr55 = []

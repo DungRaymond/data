@@ -39,15 +39,15 @@ let ar = rev55.map(each => {
                                     Number(each.ketqua[2]) + Number(each.ketqua[3]) + Number(each.ketqua[4]) + 
                                     Number(each.ketqua[5]) + Number(each.ketqua[6])}
 })
-let sum56 = 0;
+let sumSuper = 0;
 let ar2 = [];
 for(let [index, obj] of ar.entries()) {
-    sum56 += Number(obj.sum);
-    ar2.push({term: obj.term, sumAvg: sum56/(Number(index) + 1)})
+    sumSuper += Number(obj.sum);
+    ar2.push({term: obj.term, sumAvg: sumSuper/(Number(index) + 1)})
 }
 
-fs.writeFileSync('./json/sumList.56.json', JSON.stringify(ar))
-fs.writeFileSync('./json/sumAvg56.json', JSON.stringify(ar2))
+fs.writeFileSync('./json/sumList.super.json', JSON.stringify(ar))
+fs.writeFileSync('./json/sumAvg.super.json', JSON.stringify(ar2))
 
 let a = rev55.map(each => {
     return {term: each.term, sum:   Number(each.jackpot[0]) + Number(each.jackpot[1]) + 
