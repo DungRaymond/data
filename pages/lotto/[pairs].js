@@ -12,7 +12,7 @@ const config = {
   firstOffset: 0,
   secondOffset: 0,
   lastWindow: 15,
-  resultField: "jackpot",
+  resultField: "ketqua",
   chartWidth: "2040px",
   chartHeight: "46vh",
   aspectRatio: 1,
