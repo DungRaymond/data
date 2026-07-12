@@ -10,6 +10,7 @@
     "lint": "next lint",
     "reverb": "node getResultData/updateReverb.js",
     "reverb:dry": "node getResultData/updateReverb.js --dry-run",
+    "analyze:535": "node analyze535.js",
     "refresh": "npm run reverb && npm run raw && npm run ratio",
     "raw": "node a35.js && node c35.js && node d35.js",
     "ratio": "node ratio/unmapratio.js && node ratio/ratio.js && node ratio/kmeans.js && node ratio/sumonly.js && node ratio/sbd.js",

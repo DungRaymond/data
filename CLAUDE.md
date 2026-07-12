@@ -23,6 +23,7 @@ npm run build      # build san pham
 npm run lint       # lint Next
 npm run reverb     # cap nhat raw result tu Vietlott
 npm run reverb:dry # xem truoc cap nhat raw result
+npm run analyze:535 # phan tich va chon bo Lotto 5/35 tu du lieu hien co
 npm run raw        # tao/cap nhat data35, data45, data55 tu script raw
 npm run ratio      # tao/cap nhat ratio, kmeans, sum, sbd
 npm run refresh    # reverb + raw + ratio
@@ -154,6 +155,7 @@ Can biet dua vao ket qua da tong hop, hai bao cao Markdown cong khai cung co the
 
 - `public/magic.md` (URL sau deploy: `/magic.md`): thong ke Magic Lotto 5/35.
 - `public/cap-doi.md` (URL sau deploy: `/cap-doi.md`): goi y bo so dua tren thong ke dong xuat hien.
+- `public/algo-535.md` (URL sau deploy: `/algo-535.md`): thuat toan cham diem va duyet bo so Lotto 5/35. Khi nguoi dung hoi ve cach chon bo, doc tai lieu nay va giai thich dung cong thuc; khong goi no la mo hinh du doan.
 
 Hai bao cao nay co the cu hon raw JSON. Khi can ket qua moi nhat hoac can kiem chung, uu tien tinh tu `json/`. Khong chay `npm run refresh` hay cac script cap nhat du lieu tu Internet chi de tra loi, tru khi nguoi dung yeu cau cap nhat du lieu ro rang.
 
