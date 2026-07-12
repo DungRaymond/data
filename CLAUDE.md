@@ -131,6 +131,32 @@ Neu sua pipeline, hay kiem tra output file trong `json/` co dung shape ma API va
 
 `getServerSideProps` va mot so trang dung `process.env.basepath` de fetch API noi bo. File `.env.local`/`.env.development` co cau hinh base path. Neu SSR fetch bi loi, kiem tra bien nay dau tien.
 
+## Huong dan cho Claude khi nguoi dung yeu cau phan tich so lieu
+
+Repo nay khong chi la code giao dien: cac file trong `json/` la nguon de tra loi cac yeu cau nhu "phan tich Mega", "so nao ra nhieu", "cap so dong xuat hien", "xu huong gan day" hoac "goi y bo so theo du lieu". Khi nhan yeu cau dang nay, Claude can tu phan tich file JSON phu hop va tra loi bang tieng Viet ro rang; khong chi mo ta code hay bao nguoi dung tu xem trang web.
+
+Quy trinh mac dinh:
+
+1. Xac dinh game (`lotto`, `mega`, `power`, hoac `super`) va pham vi ma nguoi dung muon xem. Neu pham vi khong duoc neu, dung toan bo ky hien co, dong thoi them mot goc nhin gan day hop ly (vi du 30 ky cuoi) neu du lieu cho phep.
+2. Doc raw log `reverb.*.json` de lay so ky, term va ngay du lieu moi nhat. Dung file stat/ratio/sum/mode tu bang mapping ben tren khi cau hoi can dung den chung. Khong tu suy doan tu ten file.
+3. Tu tinh toan va kiem tra ket qua tu JSON: tan suat, ty le, cap/bo dong xuat hien, chuyen tiep sang ky ke tiep, tong, hoac so ky gan day tuy theo cau hoi. Neu so sanh hai khoang, bao ro khoang term, so luong ky va cach tinh.
+4. Tra loi ngan gon truoc, sau do dua bang so lieu hoac cac bullet quan trong. Luon neu ro "du lieu den ky ... ngay ..." va co bao nhieu ky trong mau. Giu cac so dong hang thay vi tu y chon mot so duy nhat.
+5. Dien giai la thong ke lich su, khong phai du bao chac chan. Khong khang dinh bo so nao co kha nang trung cao hon trong mot ky quay doc lap; neu dua goi y, goi la goi y dua tren tieu chi da neu va kem xac suat/luu y phu hop.
+
+Quy uoc theo game:
+
+- `lotto`: phan tich 5 so jackpot va neu can thi tach rieng `magicnum` (01-12); khong tron magic vao tan suat cua 35 so chinh khi cau hoi khong yeu cau.
+- `mega`: phan tich 6 so `jackpot` trong pham vi 01-45.
+- `power`: phan tich 6 so `jackpot` trong pham vi 01-55; xu ly magic number rieng neu raw log co field nay.
+- `super`: dung day 7 so `ketqua` cua `reverb.55.json`, khong nham voi 6 so `jackpot` cua `power`.
+
+Can biet dua vao ket qua da tong hop, hai bao cao Markdown cong khai cung co the dung lam tham chieu nhanh:
+
+- `public/magic.md` (URL sau deploy: `/magic.md`): thong ke Magic Lotto 5/35.
+- `public/cap-doi.md` (URL sau deploy: `/cap-doi.md`): goi y bo so dua tren thong ke dong xuat hien.
+
+Hai bao cao nay co the cu hon raw JSON. Khi can ket qua moi nhat hoac can kiem chung, uu tien tinh tu `json/`. Khong chay `npm run refresh` hay cac script cap nhat du lieu tu Internet chi de tra loi, tru khi nguoi dung yeu cau cap nhat du lieu ro rang.
+
 ## Luu y khi sua code
 
 - Khong doi mapping `super` mot cach tuy tien. Raw log dung `reverb.55.json`, nhung thong ke rieng dung cac file `.super.`.
