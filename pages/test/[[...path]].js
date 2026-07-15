@@ -1,21 +1,31 @@
+import dynamic from "next/dynamic";
 import { HomePage } from "../index";
-import { GameComboPage, getComboServerSideProps } from "../../modules/GameComboPage";
-import {
-  GameFrequencyPage,
-  getFrequencyServerSideProps,
-} from "../../modules/GameFrequencyPage";
-import { GameKmeanPage, getKmeanServerSideProps } from "../../modules/GameKmeanPage";
-import {
-  PairsStatsPage,
-  getPairsServerSideProps,
-} from "../../modules/PairsStatsPage";
-import { TripletCheckerPage } from "../../modules/TripletCheckerPage";
-import LottoLinePage from "../lotto/linechart";
-import MegaLinePage from "../mega/linechart";
-import PowerLinePage from "../power/linechart";
-import SuperLinePage from "../super/linechart";
+import { getComboServerSideProps } from "../../modules/GameComboPage";
+import { getFrequencyServerSideProps } from "../../modules/GameFrequencyPage";
+import { getKmeanServerSideProps } from "../../modules/GameKmeanPage";
+import { TestStatsPage } from "../../modules/TestStatsPage";
 import { getProcessedLotteryData } from "../../lib/lotteryData";
-import { fetchLotteryCount } from "../../lib/supabaseRest";
+
+const GameComboPage = dynamic(() =>
+  import("../../modules/GameComboPage").then((module) => module.GameComboPage),
+);
+const GameFrequencyPage = dynamic(() =>
+  import("../../modules/GameFrequencyPage").then(
+    (module) => module.GameFrequencyPage,
+  ),
+);
+const GameKmeanPage = dynamic(() =>
+  import("../../modules/GameKmeanPage").then((module) => module.GameKmeanPage),
+);
+const TripletCheckerPage = dynamic(() =>
+  import("../../modules/TripletCheckerPage").then(
+    (module) => module.TripletCheckerPage,
+  ),
+);
+const LottoLinePage = dynamic(() => import("../lotto/linechart"));
+const MegaLinePage = dynamic(() => import("../mega/linechart"));
+const PowerLinePage = dynamic(() => import("../power/linechart"));
+const SuperLinePage = dynamic(() => import("../super/linechart"));
 
 const ROUTE_PREFIX = "/test";
 
@@ -220,11 +230,11 @@ const withTestRoute = (config) => ({
   homePath: ROUTE_PREFIX,
 });
 
-const homeLinks = (counts) => ({
-  megaParam: `${ROUTE_PREFIX}/mega/0-${Math.max(0, counts.mega - GAME_CONFIG.mega.homeOffset)}-${counts.mega}`,
-  powerParam: `${ROUTE_PREFIX}/power/0-${Math.max(0, counts.power - GAME_CONFIG.power.homeOffset)}-${counts.power}`,
-  superParam: `${ROUTE_PREFIX}/super/0-${Math.max(0, counts.super - GAME_CONFIG.super.homeOffset)}-${counts.super}`,
-  lottoParam: `${ROUTE_PREFIX}/lotto/0-${Math.max(0, counts.lotto - GAME_CONFIG.lotto.homeOffset)}-${counts.lotto}`,
+const homeLinks = () => ({
+  megaParam: `${ROUTE_PREFIX}/mega/stats`,
+  powerParam: `${ROUTE_PREFIX}/power/stats`,
+  superParam: `${ROUTE_PREFIX}/super/stats`,
+  lottoParam: `${ROUTE_PREFIX}/lotto/stats`,
   megaline: `${ROUTE_PREFIX}/mega/linechart`,
   powerline: `${ROUTE_PREFIX}/power/linechart`,
   superLine: `${ROUTE_PREFIX}/super/linechart`,
@@ -280,10 +290,9 @@ export default function TestAppPage(props) {
 
   if (props.view === "stats") {
     return (
-      <PairsStatsPage
-        aData={props.aData}
+      <TestStatsPage
+        draws={props.draws}
         config={props.config}
-        pairs={props.pairs}
       />
     );
   }
@@ -316,22 +325,10 @@ async function buildServerSideProps({ params }) {
   const path = params?.path || [];
 
   if (!path.length) {
-    const [lotto, mega, power] = await Promise.all([
-      fetchLotteryCount("535"),
-      fetchLotteryCount("645"),
-      fetchLotteryCount("655"),
-    ]);
-    const counts = {
-      lotto,
-      mega,
-      power,
-      super: power,
-    };
-
     return {
       props: {
         view: "home",
-        gameName: homeLinks(counts),
+        gameName: homeLinks(),
       },
     };
   }
@@ -341,10 +338,9 @@ async function buildServerSideProps({ params }) {
   if (!gameConfig || rest.length) return { notFound: true };
 
   if (!route) {
-    const end = await fetchLotteryCount(gameConfig.code);
     return {
       redirect: {
-        destination: `${ROUTE_PREFIX}/${game}/0-${Math.max(0, end - gameConfig.stats.lastWindow)}-${end}`,
+        destination: `${ROUTE_PREFIX}/${game}/stats`,
         permanent: false,
       },
     };
@@ -353,24 +349,24 @@ async function buildServerSideProps({ params }) {
   const processed = await getProcessedLotteryData(gameConfig.stats.message);
   const payload = (operation) => processed[operation];
 
-  if (/^\d+-\d+-\d+$/.test(route)) {
-    const config = withTestRoute(gameConfig.stats);
-    const result = await getPairsServerSideProps(
-      { pairs: route },
-      config,
-      async () => ({
-        statData: payload("getcountlog"),
-        resultData: payload("getrawlog"),
-        modeData: payload("getduo"),
-      }),
-    );
-
+  if (route === "stats") {
     return {
       props: {
         view: "stats",
-        pairs: route,
-        config,
-        ...result.props,
+        config: withTestRoute({
+          ...gameConfig.stats,
+          numbersField: game === "super" ? "ketqua" : "jackpot",
+        }),
+        draws: payload("getrawlog"),
+      },
+    };
+  }
+
+  if (/^\d+-\d+-\d+$/.test(route)) {
+    return {
+      redirect: {
+        destination: `${ROUTE_PREFIX}/${game}/stats`,
+        permanent: false,
       },
     };
   }

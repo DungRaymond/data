@@ -32,6 +32,7 @@
     "@mui/material": "^5.16.7",
     "axios": "^1.7.7",
     "chart.js": "4.2.1",
+    "chartist": "^1.5.0",
     "next": "12",
     "react": "18",
     "react-chartjs-2": "^5.2.0",
