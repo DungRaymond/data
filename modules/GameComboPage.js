@@ -62,7 +62,10 @@ export function GameComboPage({ aData, config }) {
   const [pair, setPair] = useState([]);
   const [checked, setChecked] = useState([]);
   const resultField = config.resultField || "jackpot";
-  const frequencyPath = config.frequencyPath || `/${config.message}/frequency`;
+  const routePrefix = config.routePrefix || "";
+  const homePath = config.homePath || routePrefix || "/";
+  const frequencyPath =
+    config.frequencyPath || `${routePrefix}/${config.message}/frequency`;
 
   const searchNumbers = useMemo(
     () =>
@@ -113,7 +116,7 @@ export function GameComboPage({ aData, config }) {
             <button
               type="button"
               className="pure-material-button-contained"
-              onClick={() => router.push("/")}
+              onClick={() => router.push(homePath)}
             >
               /
             </button>
@@ -297,9 +300,10 @@ export function GameComboPage({ aData, config }) {
   );
 }
 
-export async function getComboServerSideProps(config) {
-  const base = process.env.basepath;
-  const data = await postJson(`${base}api/getrawlog`, config.message);
+export async function getComboServerSideProps(config, loadData) {
+  const data = loadData
+    ? await loadData()
+    : await postJson(`${process.env.basepath}api/getrawlog`, config.message);
 
   return {
     props: {

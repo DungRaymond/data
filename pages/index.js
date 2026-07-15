@@ -61,6 +61,9 @@ export function HomePage({ gameName }) {
       <main className="home-page">
         <header className="home-header">
           <h1>Lottery Tools</h1>
+          <a className="test-route-button" href="/test">
+            Supabase Test
+          </a>
         </header>
 
         <section className="game-grid">
@@ -89,6 +92,10 @@ export function HomePage({ gameName }) {
           font-family: Arial, sans-serif;
         }
         .home-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
           max-width: 1180px;
           margin: 0 auto 18px;
         }
@@ -134,7 +141,19 @@ export function HomePage({ gameName }) {
         a:hover {
           background: #255c5c;
         }
+        .test-route-button {
+          width: auto;
+          min-width: 150px;
+          padding: 0 16px;
+        }
         @media (max-width: 560px) {
+          .home-header {
+            align-items: stretch;
+            flex-direction: column;
+          }
+          .test-route-button {
+            width: auto;
+          }
           .game-grid {
             grid-template-columns: 1fr;
           }

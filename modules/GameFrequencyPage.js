@@ -18,7 +18,9 @@ export function GameFrequencyPage({ aData, config }) {
   const router = useRouter();
   const [draftSum, setDraftSum] = useState(String(config.defaultSum));
   const [activeSum, setActiveSum] = useState(String(config.defaultSum));
-  const comboPath = config.comboPath || `/${config.message}/combo`;
+  const routePrefix = config.routePrefix || "";
+  const homePath = config.homePath || routePrefix || "/";
+  const comboPath = config.comboPath || `${routePrefix}/${config.message}/combo`;
 
   const onEnter = (event) => {
     if (event.key !== "Enter") return;
@@ -44,7 +46,7 @@ export function GameFrequencyPage({ aData, config }) {
             <button
               type="button"
               className="pure-material-button-contained"
-              onClick={() => router.push("/")}
+              onClick={() => router.push(homePath)}
             >
               /
             </button>
@@ -120,11 +122,13 @@ export function GameFrequencyPage({ aData, config }) {
   );
 }
 
-export async function getFrequencyServerSideProps(config) {
-  const sumbreakdown = await postJson(
-    `${process.env.basepath}api/getsumbreakdown`,
-    config.message,
-  );
+export async function getFrequencyServerSideProps(config, loadData) {
+  const sumbreakdown = loadData
+    ? await loadData()
+    : await postJson(
+        `${process.env.basepath}api/getsumbreakdown`,
+        config.message,
+      );
 
   return {
     props: {

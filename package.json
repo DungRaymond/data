@@ -14,6 +14,8 @@
     "analyze:645": "node analyze645.js",
     "analyze:655": "node analyze655.js",
     "analyze:sum655": "node analyzeSum655.js",
+    "migrate:supabase": "node scripts/migrateReverbToSupabase.js",
+    "verify:supabase": "node scripts/verifySupabaseTransforms.js",
     "refresh": "npm run reverb && npm run raw && npm run ratio",
     "raw": "node a35.js && node c35.js && node d35.js",
     "ratio": "node ratio/unmapratio.js && node ratio/ratio.js && node ratio/kmeans.js && node ratio/sumonly.js && node ratio/sbd.js",

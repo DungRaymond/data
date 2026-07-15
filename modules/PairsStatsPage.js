@@ -40,11 +40,10 @@ const getPairIndexes = (pairs, maxIndex) => {
   ];
 };
 
-export function PairsStatsPage({ aData, config }) {
+export function PairsStatsPage({ aData, config, pairs }) {
   const router = useRouter();
-  const queryParam = router.query.pairs
-    ? router.query.pairs.split("-")
-    : ["0", "0", "0"];
+  const pairValue = pairs || router.query.pairs || "0-0-0";
+  const queryParam = pairValue.split("-");
 
   const [inputs, setInputs] = useState({
     first: "",
@@ -64,14 +63,14 @@ export function PairsStatsPage({ aData, config }) {
   const [selectedPair, setSelectedPair] = useState(null);
 
   useEffect(() => {
-    if (!router.query.pairs) return;
+    if (!pairValue) return;
     setInputs((prev) => ({
       ...prev,
       first: queryParam[0] || "",
       second: queryParam[1] || "",
       third: queryParam[2] || "",
     }));
-  }, [router.query.pairs]);
+  }, [pairValue]);
 
   const setInput = (field, value) =>
     setInputs((prev) => ({ ...prev, [field]: value }));
@@ -84,7 +83,10 @@ export function PairsStatsPage({ aData, config }) {
     });
 
   const goTo = (path) => router.push(path);
-  const nav = (q0, q1, q2) => goTo(`/${config.route}/${q0}-${q1}-${q2}`);
+  const routePrefix = config.routePrefix || "";
+  const homePath = config.homePath || routePrefix || "/";
+  const nav = (q0, q1, q2) =>
+    goTo(`${routePrefix}/${config.route}/${q0}-${q1}-${q2}`);
 
   const setTerm = () => {
     const [param1, param2, param3] = [
@@ -229,7 +231,7 @@ export function PairsStatsPage({ aData, config }) {
       <main className="pairs-page">
       <Grid container spacing={1} justifyContent="space-between" alignItems="center" className="pairs-topbar">
         <Grid item xs={12} sm="auto">
-          <button type="button" className={BTN} onClick={() => goTo("/")}>
+          <button type="button" className={BTN} onClick={() => goTo(homePath)}>
             /
           </button>
         </Grid>
@@ -541,7 +543,7 @@ export function PairsStatsPage({ aData, config }) {
   );
 }
 
-export async function getPairsServerSideProps(params, config) {
+export async function getPairsServerSideProps(params, config, loadData) {
   const pairs = (params?.pairs || "0-0-0").split("-");
   const finalData = {
     obj: [],
@@ -565,12 +567,20 @@ export async function getPairsServerSideProps(params, config) {
         return response.json();
       });
 
-    const basepath = process.env.basepath;
-    const [statData, resultData, modeData] = await Promise.all([
-      post(`${basepath}api/getcountlog`),
-      post(`${basepath}api/getrawlog`),
-      post(`${basepath}api/getduo`),
-    ]);
+    let statData;
+    let resultData;
+    let modeData;
+
+    if (loadData) {
+      ({ statData, resultData, modeData } = await loadData());
+    } else {
+      const basepath = process.env.basepath;
+      [statData, resultData, modeData] = await Promise.all([
+        post(`${basepath}api/getcountlog`),
+        post(`${basepath}api/getrawlog`),
+        post(`${basepath}api/getduo`),
+      ]);
+    }
 
     finalData.resultData = resultData || [];
     finalData.modeData = modeData || [];

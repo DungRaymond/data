@@ -104,6 +104,7 @@ const chartOptions = {
 
 export function GameKmeanPage({ data, avgData, onlysum, error, config }) {
   const router = useRouter();
+  const homePath = config.homePath || config.routePrefix || "/";
   const defaultStart = Math.max(0, data.length - config.defaultWindow);
   const [sumInput, setSumInput] = useState([defaultStart, data.length]);
   const [avgInput, setAvgInput] = useState([0, Math.min(config.avgWindow, avgData.length)]);
@@ -188,7 +189,7 @@ export function GameKmeanPage({ data, avgData, onlysum, error, config }) {
           }}
         >
           <Grid item xs={12} sm="auto">
-            <Button className="pure-material-button-contained" onClick={() => router.push("/")}>
+            <Button className="pure-material-button-contained" onClick={() => router.push(homePath)}>
               Back
             </Button>
           </Grid>
@@ -328,14 +329,22 @@ function ChartSection({
   );
 }
 
-export async function getKmeanServerSideProps(config) {
+export async function getKmeanServerSideProps(config, loadData) {
   try {
-    const base = process.env.basepath;
-    const [fullsum, fullsumavg, onlysum] = await Promise.all([
-      postJson(`${base}api/getfullsumlist`, config.message),
-      postJson(`${base}api/getavgsum`, config.message),
-      postJson(`${base}api/getonlysum`, config.message),
-    ]);
+    let fullsum;
+    let fullsumavg;
+    let onlysum;
+
+    if (loadData) {
+      ({ fullsum, fullsumavg, onlysum } = await loadData());
+    } else {
+      const base = process.env.basepath;
+      [fullsum, fullsumavg, onlysum] = await Promise.all([
+        postJson(`${base}api/getfullsumlist`, config.message),
+        postJson(`${base}api/getavgsum`, config.message),
+        postJson(`${base}api/getonlysum`, config.message),
+      ]);
+    }
 
     const limit = config.dataLimit || fullsum.length;
     return {
