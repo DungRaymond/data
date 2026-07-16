@@ -1,6 +1,6 @@
 import Head from "next/head";
 
-export function PrimaryDataError({ config, legacyPath }) {
+export function PrimaryDataError({ config, legacyPath, fallbackLabel = "Mở bản Legacy" }) {
   return (
     <>
       <Head>
@@ -8,7 +8,7 @@ export function PrimaryDataError({ config, legacyPath }) {
       </Head>
       <main className="primary-error">
         <p>Không tải được dữ liệu Supabase.</p>
-        <a href={legacyPath}>Mở bản Legacy</a>
+        <a href={legacyPath}>{fallbackLabel}</a>
         <style jsx>{`
           .primary-error {
             display: grid;

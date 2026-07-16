@@ -18,7 +18,7 @@
     "verify:supabase": "node scripts/verifySupabaseTransforms.js",
     "refresh": "npm run reverb && npm run raw && npm run ratio",
     "raw": "node a35.js && node c35.js && node d35.js",
-    "ratio": "node ratio/unmapratio.js && node ratio/ratio.js && node ratio/kmeans.js && node ratio/sumonly.js && node ratio/sbd.js",
+    "ratio": "node ratio/kmeans.js && node ratio/sumonly.js && node ratio/sbd.js",
     "all": "yarn raw && yarn ratio",
     "sbd": "node ratio/sbd.js",
     "iso": "node ringedisolate.js",

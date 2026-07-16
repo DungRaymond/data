@@ -35,12 +35,6 @@ const EXPECTED_FILES = {
     power: 'modeList55.json',
     super: 'modeList.super.json',
   },
-  getratio: {
-    lotto: 'ratio35.json',
-    mega: 'ratio45.json',
-    power: 'ratio55.json',
-    super: 'ratio.super.json',
-  },
   getavgsum: {
     lotto: 'sumAvg35.json',
     mega: 'sumAvg45.json',

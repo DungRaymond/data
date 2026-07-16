@@ -38,7 +38,9 @@ const findMatches = (draws, inputNumbers) => {
   draws.forEach((entry) => {
     if (!Array.isArray(entry.jackpot)) return;
 
-    const jackpot = entry.jackpot.map((number) => normalizeNumber(number)).filter(Boolean);
+    const jackpot = entry.jackpot
+      .map((number) => normalizeNumber(number))
+      .filter(Boolean);
     generateTriplets(jackpot).forEach((triplet) => {
       if (inputSet.has(tripletKey(triplet))) {
         matches.push({
@@ -54,7 +56,9 @@ const findMatches = (draws, inputNumbers) => {
 };
 
 export function TripletCheckerPage({ config }) {
-  const [jsonData, setJsonData] = useState(JSON.stringify(config.sampleData, null, 2));
+  const [jsonData, setJsonData] = useState(
+    JSON.stringify(config.sampleData, null, 2),
+  );
   const [numbers, setNumbers] = useState(Array(6).fill(""));
   const [result, setResult] = useState(null);
 

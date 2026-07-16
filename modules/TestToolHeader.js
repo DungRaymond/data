@@ -2,6 +2,13 @@ import styles from "../styles/TestTools.module.css";
 
 export function TestToolHeader({ config, active, totalLabel }) {
   const basePath = `${config.routePrefix}/${config.message}`;
+  const routes = [
+    ["stats", "Stats"],
+    ["combo", "Combo"],
+    ["frequency", "Frequency"],
+  ];
+
+  if (config.inputCount) routes.push(["filter", "Filter"]);
 
   return (
     <header className={styles.header}>
@@ -10,11 +17,7 @@ export function TestToolHeader({ config, active, totalLabel }) {
           {config.homeLabel || "← Test"}
         </a>
         <nav className={styles.nav} aria-label="Công cụ phân tích">
-          {[
-            ["stats", "Stats"],
-            ["combo", "Combo"],
-            ["frequency", "Frequency"],
-          ].map(([route, label]) => (
+          {routes.map(([route, label]) => (
             <a
               className={active === route ? styles.navActive : undefined}
               href={`${basePath}/${route}`}

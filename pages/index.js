@@ -11,7 +11,6 @@ const groups = [
       ["Frequency", "megaFrequency"],
       ["Kmean", "megaKmeans"],
       ["Filter", "megaSCheck"],
-      ["Line", "megaline"],
     ],
   },
   {
@@ -22,7 +21,6 @@ const groups = [
       ["Combo", "superCombo"],
       ["Frequency", "superFrequency"],
       ["Kmean", "superKmeans"],
-      ["Line", "superLine"],
     ],
   },
   {
@@ -34,7 +32,6 @@ const groups = [
       ["Frequency", "powerFrequency"],
       ["Kmean", "powerKmeans"],
       ["Filter", "powerSCheck"],
-      ["Line", "powerline"],
     ],
   },
   {
@@ -46,7 +43,6 @@ const groups = [
       ["Frequency", "lottoFrequency"],
       ["Kmean", "lottoKmeans"],
       ["Filter", "lottoSCheck"],
-      ["Line", "lottoline"],
     ],
   },
 ];
@@ -182,10 +178,6 @@ export async function getServerSideProps() {
     powerParam: "/power/stats",
     superParam: "/super/stats",
     lottoParam: "/lotto/stats",
-    megaline: "/mega/linechart",
-    powerline: "/power/linechart",
-    superLine: "/super/linechart",
-    lottoline: "/lotto/linechart",
     megaCombo: "/mega/combo",
     powerCombo: "/power/combo",
     superCombo: "/super/combo",

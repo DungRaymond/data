@@ -25,7 +25,7 @@ npm run reverb     # cap nhat raw result tu Vietlott
 npm run reverb:dry # xem truoc cap nhat raw result
 npm run analyze:535 # phan tich va chon bo Lotto 5/35 tu du lieu hien co
 npm run raw        # tao/cap nhat data35, data45, data55 tu script raw
-npm run ratio      # tao/cap nhat ratio, kmeans, sum, sbd
+npm run ratio      # tao/cap nhat kmeans, sum, sbd
 npm run refresh    # reverb + raw + ratio
 npm run all        # yarn raw + yarn ratio
 ```
@@ -39,7 +39,7 @@ npm run all        # yarn raw + yarn ratio
 - `modules/`: React components va helper dung chung cho nhieu game.
 - `json/`: du lieu da xu ly va raw log. Day la phan quan trong nhat cua app.
 - `getResultData/`: script lay/cap nhat ket qua tu Vietlott, dac biet `updateReverb.js` va `vietlott.js`.
-- `ratio/`: script tao cac file ratio, sum, kmeans, sum breakdown.
+- `ratio/`: script tao cac file sum, kmeans, sum breakdown.
 - `styles/`: CSS global va style rieng cu.
 - Cac file root nhu `a35.js`, `c35.js`, `d35.js`: script tao raw/stat JSON theo game.
 
@@ -47,12 +47,12 @@ npm run all        # yarn raw + yarn ratio
 
 API routes dung `req.body.message` de chon file:
 
-| Message | Raw log | Count/stat | Ratio | Sum avg | Sum list | Sum only | SBD | Duo/mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `lotto` | `reverb.35.json` | `data35.json` | `ratio35.json` | `sumAvg35.json` | `sumList.35.json` | `sumonly35.json` | `sumbreakdown35.json` | `modeList35.json` |
-| `mega` | `reverb.45.json` | `data45.json` | `ratio45.json` | `sumAvg45.json` | `sumList.45.json` | `sumonly45.json` | `sumbreakdown45.json` | `modeList45.json` |
-| `power` | `reverb.55.json` | `data55.json` | `ratio55.json` | `sumAvg55.json` | `sumList.55.json` | `sumonly55.json` | `sumbreakdown55.json` | `modeList55.json` |
-| `super` | `reverb.55.json` | `data.super.json` | `ratio.super.json` | `sumAvg.super.json` | `sumList.super.json` | `sumonly.super.json` | `sumbreakdown.super.json` | `modeList.super.json` |
+| Message | Raw log | Count/stat | Sum avg | Sum list | Sum only | SBD | Duo/mode |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `lotto` | `reverb.35.json` | `data35.json` | `sumAvg35.json` | `sumList.35.json` | `sumonly35.json` | `sumbreakdown35.json` | `modeList35.json` |
+| `mega` | `reverb.45.json` | `data45.json` | `sumAvg45.json` | `sumList.45.json` | `sumonly45.json` | `sumbreakdown45.json` | `modeList45.json` |
+| `power` | `reverb.55.json` | `data55.json` | `sumAvg55.json` | `sumList.55.json` | `sumonly55.json` | `sumbreakdown55.json` | `modeList55.json` |
+| `super` | `reverb.55.json` | `data.super.json` | `sumAvg.super.json` | `sumList.super.json` | `sumonly.super.json` | `sumbreakdown.super.json` | `modeList.super.json` |
 
 Can than: `super` khong co raw file rieng; no doc `reverb.55.json` va dung field `ketqua` thay vi chi `jackpot` trong nhieu man hinh.
 
@@ -82,7 +82,6 @@ Moi game thuong co cac route:
 - `/<game>/combo`: tim cac lan xuat hien cua bo so va check combination.
 - `/<game>/frequency`: xem `sumbreakdown` theo tong.
 - `/<game>/kmean`: bieu do sum, average sum va Gaussian chart.
-- `/<game>/linechart`: bieu do ratio theo tung so.
 - `/<game>/filter`: co o `lotto`, `mega`, `power`; dung cho cac bo loc/check rieng.
 
 `pages/index.js` goi `/api/gameName` de lay do dai du lieu hien tai tu `json/dataLength.json`, roi tao link mac dinh den route `[pairs]`.
@@ -93,7 +92,6 @@ Moi game thuong co cac route:
 - `modules/GameComboPage.js`: component combo chung cho `lotto`, `mega`, `power`, `super`.
 - `modules/GameFrequencyPage.js`: component frequency/sumbreakdown chung.
 - `modules/GameKmeanPage.js`: component kmean/sum chart chung.
-- `modules/RatioDotsLineChart.js`: line/scatter chart cho ratio va linear trend.
 - `modules/combination.js`, `combinationMagic.js`, `combination4.js`, `combinationUtils.js`: logic check combination.
 - Cac file `Gaussian*.js`: bieu do phan phoi/gaussian cho tung game hoac bien the.
 
@@ -107,7 +105,6 @@ Tat ca API dang doc file tu `process.cwd()/json` bang `fs`. Cac route chinh:
 - `POST /api/getrawlog`: tra raw log theo `message`.
 - `POST /api/getcountlog`: tra stat/count theo `message`.
 - `POST /api/getduo`: tra mode list theo `message`.
-- `POST /api/getratio`: tra ratio theo `message`.
 - `POST /api/getavgsum`: tra average sum.
 - `POST /api/getfullsumlist`: tra full sum list.
 - `POST /api/getonlysum`: tra mang sum only.
@@ -123,7 +120,7 @@ Payload POST co dang:
 
 1. `npm run reverb` chay `getResultData/updateReverb.js`, goi `updateGames` trong `getResultData/vietlott.js` de cap nhat raw `reverb.*.json`.
 2. `npm run raw` chay `a35.js`, `c35.js`, `d35.js` de tao/cap nhat stat raw nhu `data35.json`, `data45.json`, `data55.json`.
-3. `npm run ratio` chay cac script trong `ratio/` de tao `ratio*.json`, `sum*.json`, `modeList*.json`, `sumbreakdown*.json`.
+3. `npm run ratio` chay cac script trong `ratio/` de tao `sum*.json`, `modeList*.json`, `sumbreakdown*.json`.
 4. `npm run refresh` gom ca ba buoc tren.
 
 Neu sua pipeline, hay kiem tra output file trong `json/` co dung shape ma API va components dang mong doi.
@@ -139,7 +136,7 @@ Repo nay khong chi la code giao dien: cac file trong `json/` la nguon de tra loi
 Quy trinh mac dinh:
 
 1. Xac dinh game (`lotto`, `mega`, `power`, hoac `super`) va pham vi ma nguoi dung muon xem. Neu pham vi khong duoc neu, dung toan bo ky hien co, dong thoi them mot goc nhin gan day hop ly (vi du 30 ky cuoi) neu du lieu cho phep.
-2. Doc raw log `reverb.*.json` de lay so ky, term va ngay du lieu moi nhat. Dung file stat/ratio/sum/mode tu bang mapping ben tren khi cau hoi can dung den chung. Khong tu suy doan tu ten file.
+2. Doc raw log `reverb.*.json` de lay so ky, term va ngay du lieu moi nhat. Dung file stat/sum/mode tu bang mapping ben tren khi cau hoi can dung den chung. Khong tu suy doan tu ten file.
 3. Tu tinh toan va kiem tra ket qua tu JSON: tan suat, ty le, cap/bo dong xuat hien, chuyen tiep sang ky ke tiep, tong, hoac so ky gan day tuy theo cau hoi. Neu so sanh hai khoang, bao ro khoang term, so luong ky va cach tinh.
 4. Tra loi ngan gon truoc, sau do dua bang so lieu hoac cac bullet quan trong. Luon neu ro "du lieu den ky ... ngay ..." va co bao nhieu ky trong mau. Giu cac so dong hang thay vi tu y chon mot so duy nhat.
 5. Dien giai la thong ke lich su, khong phai du bao chac chan. Khong khang dinh bo so nao co kha nang trung cao hon trong mot ky quay doc lap; neu dua goi y, goi la goi y dua tren tieu chi da neu va kem xac suat/luu y phu hop.
