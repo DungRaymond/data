@@ -7,6 +7,6 @@ export default function Page({ error, legacyPath, ...props }) {
   return <TestComboPage {...props} />;
 }
 
-export function getServerSideProps() {
-  return getPrimaryServerSideProps("mega", "combo");
+export function getServerSideProps(context) {
+  return getPrimaryServerSideProps("mega", "combo", context);
 }

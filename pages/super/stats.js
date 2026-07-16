@@ -7,6 +7,6 @@ export default function Page({ error, legacyPath, ...props }) {
   return <TestStatsPage {...props} />;
 }
 
-export function getServerSideProps() {
-  return getPrimaryServerSideProps("super", "stats");
+export function getServerSideProps(context) {
+  return getPrimaryServerSideProps("super", "stats", context);
 }

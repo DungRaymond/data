@@ -7,6 +7,6 @@ export default function Page({ error, legacyPath, ...props }) {
   return <TestFrequencyPage {...props} />;
 }
 
-export function getServerSideProps() {
-  return getPrimaryServerSideProps("power", "frequency");
+export function getServerSideProps(context) {
+  return getPrimaryServerSideProps("power", "frequency", context);
 }
