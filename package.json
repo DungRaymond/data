@@ -41,6 +41,8 @@
   },
   "devDependencies": {
     "@types/node": "20.10.5",
+    "eslint": "8.57.1",
+    "eslint-config-next": "12.3.4",
     "typescript": "5.3.3"
   }
 }

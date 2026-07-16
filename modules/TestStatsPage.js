@@ -168,6 +168,19 @@ export function TestStatsPage({ draws, config }) {
     applyRange(Math.max(1, total - size + 1), total);
   };
 
+  const stepRange = (field, delta) => {
+    const current = normalizeRange(range.start, range.end, total);
+    const next = {
+      ...current,
+      [field]:
+        field === "start"
+          ? clamp(current.start + delta, 1, current.end)
+          : clamp(current.end + delta, current.start, total),
+    };
+    setDraftRange(next);
+    setRange(next);
+  };
+
   const startDraw = draws[range.start - 1];
   const endDraw = draws[range.end - 1];
   const selectedRate = selectedDraws.length
@@ -183,7 +196,7 @@ export function TestStatsPage({ draws, config }) {
       <main className="test-stats-page">
         <header className="page-header">
           <a className="back-link" href={config.homePath}>
-            ← Test
+            {config.homeLabel || "← Test"}
           </a>
           <div>
             <p className="eyebrow">Supabase statistics</p>
@@ -210,35 +223,75 @@ export function TestStatsPage({ draws, config }) {
           <div className="range-controls">
             <label>
               Kỳ bắt đầu
-              <input
-                type="number"
-                min="1"
-                max={total}
-                value={draftRange.start}
-                onChange={(event) =>
-                  setDraftRange((current) => ({
-                    ...current,
-                    start: event.target.value,
-                  }))
-                }
-                onKeyDown={(event) => event.key === "Enter" && applyRange()}
-              />
+              <span className="range-stepper">
+                <button
+                  aria-label="Giảm kỳ bắt đầu"
+                  className="step-button"
+                  disabled={range.start <= 1}
+                  onClick={() => stepRange("start", -1)}
+                  type="button"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  min="1"
+                  max={total}
+                  value={draftRange.start}
+                  onChange={(event) =>
+                    setDraftRange((current) => ({
+                      ...current,
+                      start: event.target.value,
+                    }))
+                  }
+                  onKeyDown={(event) => event.key === "Enter" && applyRange()}
+                />
+                <button
+                  aria-label="Tăng kỳ bắt đầu"
+                  className="step-button"
+                  disabled={range.start >= range.end}
+                  onClick={() => stepRange("start", 1)}
+                  type="button"
+                >
+                  +
+                </button>
+              </span>
             </label>
             <label>
               Kỳ kết thúc
-              <input
-                type="number"
-                min="1"
-                max={total}
-                value={draftRange.end}
-                onChange={(event) =>
-                  setDraftRange((current) => ({
-                    ...current,
-                    end: event.target.value,
-                  }))
-                }
-                onKeyDown={(event) => event.key === "Enter" && applyRange()}
-              />
+              <span className="range-stepper">
+                <button
+                  aria-label="Giảm kỳ kết thúc"
+                  className="step-button"
+                  disabled={range.end <= range.start}
+                  onClick={() => stepRange("end", -1)}
+                  type="button"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  min="1"
+                  max={total}
+                  value={draftRange.end}
+                  onChange={(event) =>
+                    setDraftRange((current) => ({
+                      ...current,
+                      end: event.target.value,
+                    }))
+                  }
+                  onKeyDown={(event) => event.key === "Enter" && applyRange()}
+                />
+                <button
+                  aria-label="Tăng kỳ kết thúc"
+                  className="step-button"
+                  disabled={range.end >= total}
+                  onClick={() => stepRange("end", 1)}
+                  type="button"
+                >
+                  +
+                </button>
+              </span>
             </label>
             <button className="primary-button" type="button" onClick={() => applyRange()}>
               Cập nhật
@@ -486,6 +539,32 @@ export function TestStatsPage({ draws, config }) {
         input:focus {
           border-color: var(--brand);
           box-shadow: 0 0 0 3px rgba(21, 94, 91, 0.12);
+        }
+        .range-stepper {
+          display: grid;
+          grid-template-columns: 40px minmax(70px, 1fr) 40px;
+          gap: 5px;
+        }
+        .range-stepper input {
+          min-width: 0;
+          text-align: center;
+        }
+        .step-button {
+          min-height: 44px;
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          background: var(--soft);
+          color: var(--brand-dark);
+          font-size: 20px;
+          font-weight: 900;
+        }
+        .step-button:hover:not(:disabled) {
+          border-color: var(--brand);
+          background: #e5f0ee;
+        }
+        .step-button:disabled {
+          cursor: default;
+          opacity: 0.38;
         }
         button {
           border: 0;

@@ -484,7 +484,14 @@ export function Page({ aData }) {
       <Grid item container sm={12} lg={11}>
         {last40.map((each) => {
           return (
-            <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
+            <Grid
+              item
+              lg={4}
+              xs={4}
+              sm={4}
+              borderRight="2px solid black"
+              key={each.term}
+            >
               <span>
                 <p>
                   <span className="bongterm">{each.term}</span>
@@ -563,7 +570,14 @@ export function Page({ aData }) {
         <Grid item container sm={12} lg={12}>
           {termplus6.map((each) => {
             return (
-              <Grid item lg={4} xs={4} sm={4} borderRight="2px solid black">
+              <Grid
+                item
+                lg={4}
+                xs={4}
+                sm={4}
+                borderRight="2px solid black"
+                key={each.term}
+              >
                 <>
                   <p>
                     <span className="bongterm2">{each.term}</span>
@@ -583,9 +597,17 @@ export function Page({ aData }) {
                         psyBong == parseInt(param2) ||
                         psyBong == parseInt(param3)
                       ) {
-                        return <span className="bongcloud-white2">{bong}</span>;
+                        return (
+                          <span className="bongcloud-white2" key={bong}>
+                            {bong}
+                          </span>
+                        );
                       }
-                      return <span className="bongcloud2">{bong}</span>;
+                      return (
+                        <span className="bongcloud2" key={bong}>
+                          {bong}
+                        </span>
+                      );
                     })}
                   </p>
                 </>

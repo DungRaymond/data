@@ -1,21 +1,12 @@
-import {
-  GameComboPage,
-  getComboServerSideProps,
-} from "../../modules/GameComboPage";
+import { TestComboPage } from "../../modules/TestComboPage";
+import { PrimaryDataError } from "../../modules/PrimaryDataError";
+import { getPrimaryServerSideProps } from "../../lib/primaryLotteryRoutes";
 
-const config = {
-  message: "power",
-  title: "Combo Power",
-  maxNumber: 55,
-  comboCount: 6,
-  defaultSum: 175,
-  frequencyPath: "/power/frequency",
-};
-
-export default function Page({ aData }) {
-  return <GameComboPage aData={aData} config={config} />;
+export default function Page({ error, legacyPath, ...props }) {
+  if (error) return <PrimaryDataError config={props.config} legacyPath={legacyPath} />;
+  return <TestComboPage {...props} />;
 }
 
-export async function getServerSideProps() {
-  return getComboServerSideProps(config);
+export function getServerSideProps() {
+  return getPrimaryServerSideProps("power", "combo");
 }

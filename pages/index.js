@@ -1,5 +1,5 @@
-import axios from "axios";
 import Head from "next/head";
+import Link from "next/link";
 
 const groups = [
   {
@@ -61,9 +61,11 @@ export function HomePage({ gameName }) {
       <main className="home-page">
         <header className="home-header">
           <h1>Lottery Tools</h1>
-          <a className="test-route-button" href="/test">
-            Supabase Test
-          </a>
+          <div className="home-actions">
+            <Link href="/legacy">
+              <a className="legacy-route-button">Legacy Backup</a>
+            </Link>
+          </div>
         </header>
 
         <section className="game-grid">
@@ -141,18 +143,26 @@ export function HomePage({ gameName }) {
         a:hover {
           background: #255c5c;
         }
-        .test-route-button {
+        .home-actions {
+          display: flex;
+          gap: 8px;
+        }
+        .legacy-route-button {
           width: auto;
-          min-width: 150px;
+          min-width: 130px;
           padding: 0 16px;
+          background: #64748b;
+        }
+        .legacy-route-button:hover {
+          background: #475569;
         }
         @media (max-width: 560px) {
           .home-header {
             align-items: stretch;
             flex-direction: column;
           }
-          .test-route-button {
-            width: auto;
+          .home-actions {
+            display: block;
           }
           .game-grid {
             grid-template-columns: 1fr;
@@ -168,10 +178,10 @@ export function HomePage({ gameName }) {
 
 export async function getServerSideProps() {
   const gameName = {
-    megaParam: "",
-    powerParam: "",
-    superParam: "",
-    lottoParam: "",
+    megaParam: "/mega/stats",
+    powerParam: "/power/stats",
+    superParam: "/super/stats",
+    lottoParam: "/lotto/stats",
     megaline: "/mega/linechart",
     powerline: "/power/linechart",
     superLine: "/super/linechart",
@@ -192,17 +202,6 @@ export async function getServerSideProps() {
     megaSCheck: "/mega/filter",
     lottoSCheck: "/lotto/filter",
   };
-
-  try {
-    const res = await axios.get(`${process.env.basepath}/api/gameName`);
-    gameName.megaParam = `/mega/0-${res.data.mega - 27}-${res.data.mega}`;
-    gameName.powerParam = `/power/0-${res.data.power - 24}-${res.data.power}`;
-    const superLength = res.data.super || res.data.power;
-    gameName.superParam = `/super/0-${superLength - 36}-${superLength}`;
-    gameName.lottoParam = `/lotto/0-${res.data.lotto - 12}-${res.data.lotto}`;
-  } catch (error) {
-    console.error(error);
-  }
 
   return {
     props: { gameName },
