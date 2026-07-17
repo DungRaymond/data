@@ -39,6 +39,7 @@ export default function LegacyHome() {
                   </a>
                   <a href={`/legacy/${game}/combo`}>Combo</a>
                   <a href={`/legacy/${game}/frequency`}>Frequency</a>
+                  <a href={`/legacy/${game}/kmean`}>Kmean</a>
                   {game !== "super" && (
                     <a href={`/legacy/${game}/filter`}>Filter</a>
                   )}

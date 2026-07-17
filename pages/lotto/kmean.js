@@ -1,25 +1,12 @@
-import {
-  GameKmeanPage,
-  getKmeanServerSideProps,
-} from "../../modules/GameKmeanPage";
+import { TestKmeanPage } from "../../modules/TestKmeanPage";
+import { PrimaryDataError } from "../../modules/PrimaryDataError";
+import { getPrimaryServerSideProps } from "../../lib/primaryLotteryRoutes";
 
-const config = {
-  message: "lotto",
-  title: "Lotto kmean",
-  heading: "Lotto Sum Analysis",
-  threshold: 91,
-  defaultWindow: 240,
-  avgWindow: 200,
-  gaussianWindow: 420,
-  gaussianMin: 47,
-  gaussianMax: 234,
-  gaussianChart: "default",
-};
-
-export default function Page(props) {
-  return <GameKmeanPage {...props} config={config} />;
+export default function Page({ error, legacyPath, ...props }) {
+  if (error) return <PrimaryDataError config={props.config} legacyPath={legacyPath} />;
+  return <TestKmeanPage {...props} />;
 }
 
-export async function getServerSideProps() {
-  return getKmeanServerSideProps(config);
+export function getServerSideProps(context) {
+  return getPrimaryServerSideProps("lotto", "kmean", context);
 }

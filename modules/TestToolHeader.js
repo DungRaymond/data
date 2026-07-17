@@ -6,6 +6,7 @@ export function TestToolHeader({ config, active, totalLabel }) {
     ["stats", "Stats"],
     ["combo", "Combo"],
     ["frequency", "Frequency"],
+    ["kmean", "Kmean"],
   ];
 
   if (config.inputCount) routes.push(["filter", "Filter"]);
