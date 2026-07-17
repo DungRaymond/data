@@ -19,14 +19,18 @@ function chooseTriples(numbers) {
   return triples;
 }
 
-function parseNumbers(values, maxNumber) {
+function parseNumbers(values, maxNumber, maxCount) {
   const numbers = values
     .map((value) => String(value).trim())
     .filter(Boolean)
     .map(Number);
 
-  if (numbers.length < 3) {
-    return { error: "Nhập ít nhất 3 số để lọc lịch sử quay." };
+  if (numbers.length && numbers.length < 3) {
+    return { error: "Nhập ít nhất 3 số nếu muốn kiểm tra bộ ba." };
+  }
+
+  if (numbers.length > maxCount) {
+    return { error: `Chỉ nhận tối đa ${maxCount} số.` };
   }
 
   if (
@@ -51,10 +55,14 @@ function drawNumbers(draw, field) {
     .filter(Number.isFinite);
 }
 
+const sumNumbers = (numbers) =>
+  numbers.reduce((total, number) => total + number, 0);
+
 export function TestFilterPage({ draws, config }) {
   const [inputs, setInputs] = useState(() => Array(config.inputCount).fill(""));
+  const [sumInput, setSumInput] = useState("");
   const [activeNumbers, setActiveNumbers] = useState([]);
-  const [threshold, setThreshold] = useState(config.minimumMatches || 3);
+  const [activeSum, setActiveSum] = useState(null);
   const [activeTriplet, setActiveTriplet] = useState("");
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(30);
@@ -69,6 +77,11 @@ export function TestFilterPage({ draws, config }) {
     [config.numbersField, draws],
   );
 
+  const sameSumDraws = useMemo(() => {
+    if (activeSum === null) return [];
+    return normalizedDraws.filter(({ numbers }) => sumNumbers(numbers) === activeSum);
+  }, [activeSum, normalizedDraws]);
+
   const selectedTriplet = useMemo(
     () => (activeTriplet ? activeTriplet.split("-").map(Number) : []),
     [activeTriplet],
@@ -79,7 +92,7 @@ export function TestFilterPage({ draws, config }) {
 
     return chooseTriples(activeNumbers)
       .map((numbers) => {
-        const count = normalizedDraws.filter(({ set }) =>
+        const count = sameSumDraws.filter(({ set }) =>
           numbers.every((number) => set.has(number)),
         ).length;
         return { numbers, key: numbers.join("-"), count };
@@ -88,52 +101,52 @@ export function TestFilterPage({ draws, config }) {
         (left, right) =>
           right.count - left.count || left.key.localeCompare(right.key),
       );
-  }, [activeNumbers, normalizedDraws]);
+  }, [activeNumbers, sameSumDraws]);
 
   const matches = useMemo(() => {
-    if (!activeNumbers.length) return [];
+    if (activeSum === null) return [];
 
-    const required = selectedTriplet.length
-      ? selectedTriplet.length
-      : Math.min(threshold, activeNumbers.length);
-
-    return normalizedDraws
+    return sameSumDraws
       .map(({ draw, numbers, set }) => {
         const common = activeNumbers.filter((number) => set.has(number));
-        const passes = selectedTriplet.length
-          ? selectedTriplet.every((number) => set.has(number))
-          : common.length >= required;
+        const passes = !selectedTriplet.length
+          || selectedTriplet.every((number) => set.has(number));
         return { draw, numbers, common, passes };
       })
       .filter(({ passes }) => passes)
       .sort((left, right) => Number(right.draw.term) - Number(left.draw.term));
-  }, [activeNumbers, normalizedDraws, selectedTriplet, threshold]);
-
-  const matchDistribution = useMemo(() => {
-    const distribution = new Map();
-    matches.forEach(({ common }) => {
-      distribution.set(common.length, (distribution.get(common.length) || 0) + 1);
-    });
-    return distribution;
-  }, [matches]);
+  }, [activeNumbers, activeSum, sameSumDraws, selectedTriplet]);
 
   const runFilter = () => {
-    const parsed = parseNumbers(inputs, config.maxNumber);
+    const parsed = parseNumbers(inputs, config.maxNumber, config.inputCount);
     if (parsed.error) {
       setError(parsed.error);
       return;
     }
 
+    const enteredSum = Number(sumInput);
+    const hasEnteredSum = Number.isInteger(enteredSum) && enteredSum > 0;
+    const calculatedSum = parsed.numbers.length === config.inputCount
+      ? sumNumbers(parsed.numbers)
+      : null;
+
+    if (!hasEnteredSum && calculatedSum === null) {
+      setError(`Nhập tổng, hoặc nhập đủ ${config.inputCount} số để tự tính tổng.`);
+      return;
+    }
+
     setError("");
     setActiveNumbers(parsed.numbers);
+    setActiveSum(hasEnteredSum ? enteredSum : calculatedSum);
     setActiveTriplet("");
-    setThreshold((current) => Math.min(current, parsed.numbers.length));
     setVisible(30);
   };
 
   const clearFilter = () => {
     setInputs(Array(config.inputCount).fill(""));
+    setSumInput("");
     setActiveNumbers([]);
+    setActiveSum(null);
     setActiveTriplet("");
     setError("");
     setVisible(30);
@@ -144,7 +157,7 @@ export function TestFilterPage({ draws, config }) {
     setVisible(30);
   };
 
-  const activeRequirement = selectedTriplet.length || threshold;
+  const appearedTripletCount = triplets.filter(({ count }) => count > 0).length;
 
   return (
     <>
@@ -163,18 +176,30 @@ export function TestFilterPage({ draws, config }) {
           <div className={`${styles.panelHeading} filterHeading`}>
             <div>
               <p className={styles.kicker}>Bộ lọc lịch sử</p>
-              <h2>Tìm kỳ quay chứa các số đã chọn</h2>
+              <h2>Tìm các kỳ quay có cùng tổng</h2>
               <p className={styles.helper}>
-                Chọn từ 3 đến {config.inputCount} số. Có thể xem mọi kỳ có ít
-                nhất một ngưỡng số trùng, hoặc bấm vào từng bộ ba để soi riêng.
+                Nhập tổng để lấy tập hợp kỳ quay tương ứng. Bộ số là tùy chọn,
+                dùng để kiểm tra các bộ ba trong tập hợp đó.
               </p>
             </div>
             <span className={`${styles.metricPill} filterPill`}>
-              {activeNumbers.length ? `${matches.length} kỳ khớp` : "Chưa lọc"}
+              {activeSum !== null ? `${sameSumDraws.length} kỳ cùng tổng` : "Chưa lọc"}
             </span>
           </div>
 
           <div className={`${styles.controlRow} filterControls`}>
+            <label className="filterSumInput">
+              Tổng cần kiểm tra
+              <input
+                aria-label="Tổng cần kiểm tra"
+                inputMode="numeric"
+                min="1"
+                onChange={(event) => setSumInput(event.target.value.replace(/\D/g, "").slice(0, 3))}
+                placeholder="Ví dụ: 137"
+                type="text"
+                value={sumInput}
+              />
+            </label>
             <div className={`${styles.numberInputs} filterInputs`} aria-label="Các số cần lọc">
               {inputs.map((value, index) => (
                 <input
@@ -196,7 +221,7 @@ export function TestFilterPage({ draws, config }) {
               ))}
             </div>
             <button className={`${styles.primaryButton} filterPrimary`} onClick={runFilter} type="button">
-              Lọc lịch sử
+              Lọc theo tổng
             </button>
             <button className={`${styles.ghostButton} filterGhost`} onClick={clearFilter} type="button">
               Xóa
@@ -204,7 +229,7 @@ export function TestFilterPage({ draws, config }) {
           </div>
           {error && <p className={styles.error}>{error}</p>}
 
-          {activeNumbers.length > 0 && (
+          {activeSum !== null && (
             <div className={`${styles.filterSummary} filterSummary`}>
               <div className={`${styles.filterBalls} filterBalls`} aria-label="Các số đang lọc">
                 {activeNumbers.map((number) => (
@@ -213,51 +238,32 @@ export function TestFilterPage({ draws, config }) {
                   </span>
                 ))}
               </div>
-              <div className={`${styles.thresholdControls} filterThresholds`} aria-label="Ngưỡng số trùng">
-                <span>Ít nhất</span>
-                {Array.from({ length: activeNumbers.length - 2 }, (_, index) => index + 3).map(
-                  (value) => (
-                    <button
-                      className={
-                        !selectedTriplet.length && threshold === value
-                          ? styles.thresholdActive
-                          : undefined
-                      }
-                      key={value}
-                      onClick={() => {
-                        setActiveTriplet("");
-                        setThreshold(value);
-                        setVisible(30);
-                      }}
-                      type="button"
-                    >
-                      {value} số
-                    </button>
-                  ),
-                )}
+              <div className={`${styles.thresholdControls} filterThresholds`} aria-label="Tổng đang kiểm tra">
+                <span>Tổng đang kiểm tra</span>
+                <strong>{activeSum}</strong>
               </div>
             </div>
           )}
         </section>
 
-        {activeNumbers.length > 0 && (
+        {activeSum !== null && (
           <>
             <section className={`${styles.metricGrid} filterMetrics`} aria-label="Tổng quan lọc">
               <article className={`${styles.metricCard} filterMetric`}>
-                <span>Kỳ khớp</span>
-                <strong>{matches.length}</strong>
+                <span>Kỳ cùng tổng</span>
+                <strong>{sameSumDraws.length}</strong>
               </article>
               <article className={`${styles.metricCard} filterMetric`}>
-                <span>Ngưỡng hiện tại</span>
-                <strong>{activeRequirement} số</strong>
+                <span>Tổng bộ đã chọn</span>
+                <strong>{activeSum}</strong>
               </article>
               <article className={`${styles.metricCard} filterMetric`}>
-                <span>Bộ ba đã xét</span>
-                <strong>{triplets.length}</strong>
+                <span>Bộ ba đã xuất hiện</span>
+                <strong>{appearedTripletCount}</strong>
               </article>
               <article className={`${styles.metricCard} filterMetric`}>
-                <span>Khớp toàn bộ</span>
-                <strong>{matchDistribution.get(activeNumbers.length) || 0}</strong>
+                <span>Bộ ba chưa xuất hiện</span>
+                <strong>{triplets.length - appearedTripletCount}</strong>
               </article>
             </section>
 
@@ -265,8 +271,8 @@ export function TestFilterPage({ draws, config }) {
               <section className={`${styles.panel} filterPanel`}>
                 <div className={`${styles.panelHeading} filterHeading`}>
                   <div>
-                    <p className={styles.kicker}>Phủ bộ ba</p>
-                    <h2>{triplets.length} bộ ba có thể kiểm tra</h2>
+                    <p className={styles.kicker}>Bộ ba trong cùng tổng</p>
+                    <h2>{triplets.length} bộ ba đã kiểm tra</h2>
                   </div>
                   {selectedTriplet.length > 0 && (
                     <button
@@ -300,7 +306,7 @@ export function TestFilterPage({ draws, config }) {
                         ))}
                       </div>
                       <strong>{triplet.count}</strong>
-                      <small>kỳ</small>
+                      <small>{triplet.count ? "đã có" : "chưa có"}</small>
                     </button>
                   ))}
                 </div>
@@ -310,7 +316,7 @@ export function TestFilterPage({ draws, config }) {
                 <div className={`${styles.panelHeading} filterHeading`}>
                   <div>
                     <p className={styles.kicker}>
-                      {selectedTriplet.length ? "Kỳ chứa bộ ba đã chọn" : "Các kỳ khớp gần nhất"}
+                      {selectedTriplet.length ? "Kỳ cùng tổng chứa bộ ba đã chọn" : "Tất cả kỳ có cùng tổng"}
                     </p>
                     <h2>{matches.length} kỳ phù hợp</h2>
                   </div>
@@ -392,6 +398,9 @@ export function TestFilterPage({ draws, config }) {
           .filterPage .filterHeading > div > p:first-child { margin: 0 0 5px; color: var(--brand); font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
           .filterPage .filterPill { flex: 0 0 auto; border-radius: 99px; padding: 9px 13px; background: var(--soft); color: var(--brand-dark); font-size: 13px; font-weight: 900; }
           .filterPage .filterControls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+          .filterPage .filterSumInput { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 850; }
+          .filterPage .filterSumInput input { box-sizing: border-box; width: 116px; height: 44px; border: 1px solid #b9cac7; border-radius: 10px; padding: 8px 10px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: 850; outline: none; }
+          .filterPage .filterSumInput input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(21,94,91,.12); }
           .filterPage .filterInputs { display: flex; flex-wrap: wrap; gap: 8px; }
           .filterPage .filterInputs input { box-sizing: border-box; width: 58px; height: 44px; border: 1px solid #b9cac7; border-radius: 10px; padding: 8px 5px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: 850; text-align: center; outline: none; }
           .filterPage .filterInputs input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(21,94,91,.12); }
@@ -404,6 +413,7 @@ export function TestFilterPage({ draws, config }) {
           .filterPage .filterBalls span, .filterPage .filterMatch i, .filterPage .filterTriplet i { display: inline-grid; width: 31px; height: 31px; place-items: center; border-radius: 50%; font-size: 12px; font-style: normal; font-weight: 900; }
           .filterPage .filterBalls span { background: var(--brand); color: #fff; }
           .filterPage .filterThresholds { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 850; }
+          .filterPage .filterThresholds strong { border-radius: 99px; padding: 7px 11px; background: var(--brand); color: #fff; font-size: 14px; }
           .filterPage .filterThresholds button { border: 1px solid var(--line); border-radius: 99px; padding: 7px 10px; background: #fff; color: var(--brand-dark); font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
           .filterPage .filterThresholds button:hover, .filterPage .filterThresholds button[class*="thresholdActive"] { border-color: var(--brand); background: var(--brand); color: #fff; }
           .filterPage .filterMetrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
@@ -432,6 +442,8 @@ export function TestFilterPage({ draws, config }) {
             .filterPage :global(.toolNav) { width: 100%; box-sizing: border-box; }
             .filterPage :global(.toolNav) a { flex: 1; padding-right: 8px; padding-left: 8px; text-align: center; }
             .filterPage .filterInputs { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .filterPage .filterSumInput { flex: 1; }
+            .filterPage .filterSumInput input { width: 100%; }
             .filterPage .filterInputs input { width: 100%; }
             .filterPage .filterControls .filterPrimary, .filterPage .filterControls .filterGhost { flex: 1; }
             .filterPage .filterSummary { align-items: flex-start; flex-direction: column; }
