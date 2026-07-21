@@ -101,11 +101,19 @@ function calculateStatistics(draws, recentCount) {
   return { mainFrequency, recentFrequency, mainPairs, seenResults };
 }
 
-function findBestCandidates(statistics) {
+function compareCandidates(left, right) {
+  return (
+    right.total - left.total ||
+    left.main.join("-").localeCompare(right.main.join("-"))
+  );
+}
+
+function findBestCandidates(statistics, suggestionCount) {
   const pairs = statistics.mainPairs;
   const base = MAIN_MAX + 1;
   let bestTotal = -1;
   const bestCandidates = [];
+  const rankedCandidates = [];
   let evaluated = 0;
   let skipped = 0;
 
@@ -146,17 +154,28 @@ function findBestCandidates(statistics) {
                 pairs[d][f] +
                 pairs[e][f];
 
+              const candidate = {
+                main: [a, b, c, d, e, f],
+                total,
+                sum: a + b + c + d + e + f,
+              };
+
               if (total > bestTotal) {
                 bestTotal = total;
                 bestCandidates.length = 0;
               }
 
               if (total === bestTotal) {
-                bestCandidates.push({
-                  main: [a, b, c, d, e, f],
-                  total,
-                  sum: a + b + c + d + e + f,
-                });
+                bestCandidates.push(candidate);
+              }
+
+              if (
+                rankedCandidates.length < suggestionCount ||
+                compareCandidates(candidate, rankedCandidates.at(-1)) < 0
+              ) {
+                rankedCandidates.push(candidate);
+                rankedCandidates.sort(compareCandidates);
+                rankedCandidates.length = Math.min(rankedCandidates.length, suggestionCount);
               }
             }
           }
@@ -165,11 +184,9 @@ function findBestCandidates(statistics) {
     }
   }
 
-  bestCandidates.sort((left, right) =>
-    left.main.join("-").localeCompare(right.main.join("-")),
-  );
+  bestCandidates.sort(compareCandidates);
 
-  return { bestTotal, bestCandidates, evaluated, skipped };
+  return { bestTotal, bestCandidates, rankedCandidates, evaluated, skipped };
 }
 
 function printFrequency(title, items) {
@@ -207,6 +224,16 @@ function printReport(draws, statistics, result, recentCount, topCount, dataFile)
     );
   });
 
+  const alternatives = result.rankedCandidates.filter(
+    (candidate) => candidate.total < result.bestTotal,
+  );
+  if (alternatives.length > 0) {
+    console.log("\nCac lua chon diem cao tiep theo:");
+    alternatives.forEach((candidate, index) => {
+      console.log(`${index + 1}. ${formatMain(candidate.main)} | diem cap ${candidate.total}`);
+    });
+  }
+
   console.log("\nLuu y: diem chi mo ta dong xuat hien trong lich su.");
   console.log(
     `Moi bo van co xac suat ly thuyet 1/${THEORETICAL_ODDS.toLocaleString("vi-VN")} trong mot ky quay doc lap.`,
@@ -216,6 +243,7 @@ function printReport(draws, statistics, result, recentCount, topCount, dataFile)
 function main() {
   const recentCount = readNumberOption("recent", 30);
   const topCount = readNumberOption("top", 10);
+  const suggestionCount = readNumberOption("suggestions", 5);
   const dataArgument = readStringOption("data", "json/reverb.45.json");
   const dataFile = path.resolve(process.cwd(), dataArgument);
 
@@ -226,7 +254,7 @@ function main() {
 
   const draws = rawDraws.map(normalizeDraw);
   const statistics = calculateStatistics(draws, recentCount);
-  const result = findBestCandidates(statistics);
+  const result = findBestCandidates(statistics, suggestionCount);
   printReport(draws, statistics, result, recentCount, topCount, dataArgument);
 }
 

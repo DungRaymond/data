@@ -128,9 +128,20 @@ function scoreSpecial(main, special, mainSpecialPairs) {
   return main.reduce((score, number) => score + mainSpecialPairs[number][special], 0);
 }
 
-function findBestCandidates(statistics) {
+function compareCandidates(left, right) {
+  return (
+    right.total - left.total ||
+    right.mainScore - left.mainScore ||
+    right.specialScore - left.specialScore ||
+    left.main.join("-").localeCompare(right.main.join("-")) ||
+    left.special - right.special
+  );
+}
+
+function findBestCandidates(statistics, suggestionCount) {
   let bestTotal = -1;
   const bestCandidates = [];
+  const rankedCandidates = [];
   let evaluated = 0;
   let skipped = 0;
 
@@ -152,20 +163,31 @@ function findBestCandidates(statistics) {
               const specialScore = scoreSpecial(main, special, statistics.mainSpecialPairs);
               const total = mainScore + specialScore;
 
+              const candidate = {
+                main: [...main],
+                special,
+                mainScore,
+                specialScore,
+                total,
+                sum: main.reduce((sum, number) => sum + number, 0),
+              };
+
               if (total > bestTotal) {
                 bestTotal = total;
                 bestCandidates.length = 0;
               }
 
               if (total === bestTotal) {
-                bestCandidates.push({
-                  main: [...main],
-                  special,
-                  mainScore,
-                  specialScore,
-                  total,
-                  sum: main.reduce((sum, number) => sum + number, 0),
-                });
+                bestCandidates.push(candidate);
+              }
+
+              if (
+                rankedCandidates.length < suggestionCount ||
+                compareCandidates(candidate, rankedCandidates.at(-1)) < 0
+              ) {
+                rankedCandidates.push(candidate);
+                rankedCandidates.sort(compareCandidates);
+                rankedCandidates.length = Math.min(rankedCandidates.length, suggestionCount);
               }
             }
           }
@@ -174,15 +196,9 @@ function findBestCandidates(statistics) {
     }
   }
 
-  bestCandidates.sort(
-    (left, right) =>
-      right.mainScore - left.mainScore ||
-      right.specialScore - left.specialScore ||
-      left.main.join("-").localeCompare(right.main.join("-")) ||
-      left.special - right.special,
-  );
+  bestCandidates.sort(compareCandidates);
 
-  return { bestTotal, bestCandidates, evaluated, skipped };
+  return { bestTotal, bestCandidates, rankedCandidates, evaluated, skipped };
 }
 
 function printFrequency(title, items) {
@@ -223,6 +239,19 @@ function printReport(draws, statistics, result, recentCount, topCount, dataFile)
     );
   });
 
+  const alternatives = result.rankedCandidates.filter(
+    (candidate) => candidate.total < result.bestTotal,
+  );
+  if (alternatives.length > 0) {
+    console.log("\nCac lua chon diem cao tiep theo:");
+    alternatives.forEach((candidate, index) => {
+      console.log(
+        `${index + 1}. ${formatMain(candidate.main)} | DB ${formatNumber(candidate.special)}` +
+          ` | tong diem ${candidate.total}`,
+      );
+    });
+  }
+
   console.log("\nLuu y: diem chi mo ta dong xuat hien trong lich su.");
   console.log("Moi bo day du van co xac suat ly thuyet 1/3.895.584 trong mot ky quay doc lap.");
 }
@@ -230,6 +259,7 @@ function printReport(draws, statistics, result, recentCount, topCount, dataFile)
 function main() {
   const recentCount = readNumberOption("recent", 30);
   const topCount = readNumberOption("top", 10);
+  const suggestionCount = readNumberOption("suggestions", 5);
   const dataArgument = readStringOption("data", "json/reverb.35.json");
   const dataFile = path.resolve(process.cwd(), dataArgument);
 
@@ -240,7 +270,7 @@ function main() {
 
   const draws = rawDraws.map(normalizeDraw);
   const statistics = calculateStatistics(draws, recentCount);
-  const result = findBestCandidates(statistics);
+  const result = findBestCandidates(statistics, suggestionCount);
   printReport(draws, statistics, result, recentCount, topCount, dataArgument);
 }
 

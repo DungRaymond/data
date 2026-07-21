@@ -24,6 +24,8 @@ npm run lint       # lint Next
 npm run reverb     # cap nhat raw result tu Vietlott
 npm run reverb:dry # xem truoc cap nhat raw result
 npm run analyze:535 # phan tich va chon bo Lotto 5/35 tu du lieu hien co
+npm run analyze:645 # phan tich va chon bo Mega 6/45 tu du lieu hien co
+npm run analyze:655 # phan tich va chon bo Power 6/55 tu du lieu hien co
 npm run raw        # tao/cap nhat data35, data45, data55 tu script raw
 npm run ratio      # tao/cap nhat kmeans, sum, sbd
 npm run refresh    # reverb + raw + ratio

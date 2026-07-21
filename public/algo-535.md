@@ -11,7 +11,7 @@ npm run analyze:535
 Có thể đổi số kỳ gần đây, số lượng tần suất hiển thị hoặc file đầu vào:
 
 ```bash
-node analyze535.js --recent=60 --top=15 --data=json/reverb.35.json
+node analyze535.js --recent=60 --top=15 --suggestions=5 --data=json/reverb.35.json
 ```
 
 ## Dữ liệu đầu vào
@@ -127,12 +127,11 @@ Các chỉ số này chỉ nhằm làm rõ lý do bộ được xếp hạng, kh
 
 ## Ví dụ kết quả hiện tại
 
-Theo dữ liệu đến kỳ 00757 ngày 12/07/2026, hai bộ đồng hạng cao nhất theo công thức trên đều có tổng điểm 254:
+Theo dữ liệu đến kỳ 00770 ngày 18/07/2026, bộ có điểm cao nhất theo công thức trên đạt tổng điểm 259:
 
 | 5 số chính | Số đặc biệt | Điểm cặp chính | Điểm chính–đặc biệt | Tổng điểm |
 | --- | ---: | ---: | ---: | ---: |
-| 14 – 15 – 19 – 22 – 27 | 10 | 190 | 64 | 254 |
-| 07 – 10 – 22 – 28 – 34 | 03 | 190 | 64 | 254 |
+| 14 – 15 – 19 – 22 – 27 | 10 | 193 | 66 | 259 |
 
 ## Giới hạn quan trọng
 
