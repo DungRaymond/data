@@ -1,64 +1,47 @@
-# Mo ta du an cho agent
+# Hướng dẫn cho agent trong repo `F:\repo\data`
 
-Tai lieu nay giup agent khac nhu Claude nhanh chong hieu repo `F:\repo\data` truoc khi sua code.
+## Tổng quan hiện tại
 
-## Tong quan
+Đây là ứng dụng Next.js 12 dùng Pages Router, React 18, JavaScript ESM (`package.json` đặt `"type": "module"`) để xem và phân tích dữ liệu xổ số Vietlott. UI dùng Material UI 5, Chart.js và `react-chartjs-2`.
 
-Day la ung dung Next.js 12 + React 18 dung de xem, loc va phan tich du lieu xo so/lottery. App doc cac file JSON local trong thu muc `json/`, expose qua Next API routes trong `pages/api/`, sau do hien thi bang cac trang SSR o `pages/`.
+Repo hiện có hai luồng dữ liệu:
 
-Nhung game chinh:
+- Luồng chính ở `/lotto`, `/mega`, `/power`, `/super` đọc dữ liệu từ Supabase qua REST ở server-side, dùng `lib/supabaseRest.js` và `lib/lotteryData.js`.
+- Luồng Legacy ở `/legacy` và các route động cũ đọc các file JSON trong `json/` qua các helper trong `modules/` và các API route `pages/api/`. Đây là fallback/đối chiếu, không phải luồng chính.
 
-- `lotto`: bo 35 so, thuong dung 5 so jackpot, du lieu `35`.
-- `mega`: bo 45 so, 6 so jackpot, du lieu `45`.
-- `power`: bo 55 so, 6 so jackpot + magic number, du lieu thong ke `55`.
-- `super`: bien the dung ket qua 7 so (`ketqua`) tren raw log `reverb.55.json`; cac file thong ke rieng dung ten `.super.` de tranh nham voi `power`.
+Không có ORM hay client Supabase riêng; kết nối database được thực hiện bằng `fetch` tới Supabase REST. Secret key chỉ được dùng server-side.
 
-Ung dung khong co database. Nguon su that hien tai la cac file JSON trong `json/`.
+## Cấu trúc quan trọng
 
-## Lenh thuong dung
+- `pages/`: route frontend và SSR của Next.js.
+- `pages/api/`: API cũ đọc JSON local.
+- `modules/`: component và helper dùng chung cho UI chính và Legacy.
+- `lib/primaryLotteryRoutes.js`: cấu hình game, route chính, cache và fallback Legacy.
+- `lib/lotteryData.js`: chuyển các row Supabase thành payload/draw dùng cho UI.
+- `lib/supabaseRest.js`: REST client, retry, timeout, phân trang và upsert Supabase.
+- `json/`: raw log, dữ liệu đã tổng hợp và các collection trung gian; vẫn cần cho Legacy, pipeline và kiểm tra.
+- `getResultData/`: lấy/cập nhật kết quả từ Vietlott vào `json/reverb.*.json`.
+- `ratio/`: tạo dữ liệu tổng, trung bình, sum-only và sum breakdown.
+- `scripts/`: migrate JSON raw sang Supabase và kiểm tra transform.
+- `supabase/migrations/`: schema/database migration cho Supabase.
+- `public/`: các báo cáo Markdown công khai.
+- `styles/`: CSS global và CSS module.
+- `utils/`: script thử nghiệm/tiện ích; không phải toàn bộ đều là một phần của build.
+- Các script root `a35.js`, `c35.js`, `d35.js`: tạo stat, collection và mode list.
+- `analyze*.js`: công cụ phân tích/chấm điểm bộ số độc lập.
 
-```bash
-npm run dev        # chay Next dev server tai port 3000
-npm run build      # build san pham
-npm run lint       # lint Next
-npm run reverb     # cap nhat raw result tu Vietlott
-npm run reverb:dry # xem truoc cap nhat raw result
-npm run analyze:535 # phan tich va chon bo Lotto 5/35 tu du lieu hien co
-npm run analyze:645 # phan tich va chon bo Mega 6/45 tu du lieu hien co
-npm run analyze:655 # phan tich va chon bo Power 6/55 tu du lieu hien co
-npm run raw        # tao/cap nhat data35, data45, data55 tu script raw
-npm run ratio      # tao/cap nhat kmeans, sum, sbd
-npm run refresh    # reverb + raw + ratio
-npm run all        # yarn raw + yarn ratio
-```
+## Game và quy ước dữ liệu
 
-`package.json` dat `"type": "module"`, vi vay cac script Node moi nen dung ESM `import` tru khi co ly do khac.
+| Game | Code | Số chính | Số tối đa | Số phụ | File raw local |
+| --- | --- | ---: | ---: | --- | --- |
+| `lotto` | `535` | 5 | 35 | `special` 1–12 | `reverb.35.json` |
+| `mega` | `645` | 6 | 45 | Không có | `reverb.45.json` |
+| `power` | `655` | 6 | 55 | `magicnum` 1–55 | `reverb.55.json` |
+| `super` | `655` | 6 + số phụ | 55 | Dùng `magicnum` của Power | `reverb.55.json` |
 
-## Cau truc thu muc
+`super` không có game/database/raw file riêng. Nó dùng cùng dữ liệu Power (`game_code = 655`, `reverb.55.json`) nhưng nhiều màn hình hiển thị đủ 7 số trong field `ketqua`.
 
-- `pages/`: Next pages. Moi route frontend nam o day.
-- `pages/api/`: API doc file JSON local va tra JSON cho SSR/client.
-- `modules/`: React components va helper dung chung cho nhieu game.
-- `json/`: du lieu da xu ly va raw log. Day la phan quan trong nhat cua app.
-- `getResultData/`: script lay/cap nhat ket qua tu Vietlott, dac biet `updateReverb.js` va `vietlott.js`.
-- `ratio/`: script tao cac file sum, kmeans, sum breakdown.
-- `styles/`: CSS global va style rieng cu.
-- Cac file root nhu `a35.js`, `c35.js`, `d35.js`: script tao raw/stat JSON theo game.
-
-## Mapping du lieu quan trong
-
-API routes dung `req.body.message` de chon file:
-
-| Message | Raw log | Count/stat | Sum avg | Sum list | Sum only | SBD | Duo/mode |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `lotto` | `reverb.35.json` | `data35.json` | `sumAvg35.json` | `sumList.35.json` | `sumonly35.json` | `sumbreakdown35.json` | `modeList35.json` |
-| `mega` | `reverb.45.json` | `data45.json` | `sumAvg45.json` | `sumList.45.json` | `sumonly45.json` | `sumbreakdown45.json` | `modeList45.json` |
-| `power` | `reverb.55.json` | `data55.json` | `sumAvg55.json` | `sumList.55.json` | `sumonly55.json` | `sumbreakdown55.json` | `modeList55.json` |
-| `super` | `reverb.55.json` | `data.super.json` | `sumAvg.super.json` | `sumList.super.json` | `sumonly.super.json` | `sumbreakdown.super.json` | `modeList.super.json` |
-
-Can than: `super` khong co raw file rieng; no doc `reverb.55.json` va dung field `ketqua` thay vi chi `jackpot` trong nhieu man hinh.
-
-Du lieu raw co dang gan nhu:
+Raw record thường có dạng:
 
 ```json
 {
@@ -70,130 +53,171 @@ Du lieu raw co dang gan nhu:
 }
 ```
 
-`data35/45/55.json` va `data.super.json` la mang stat tich luy theo ky, moi item co `stat`, trong do index 0 tuong ung so 1.
+Lưu ý khi sửa logic: `jackpot` là các số chính; `ketqua` có thể bao gồm số phụ. Trong `lib/lotteryData.js`, các phép tính tổng/count dùng `drawNumbers`: chỉ `super` tự nối `extra_number`; còn raw log cho code `535` cũng tạo `ketqua` gồm jackpot + `special`. Vì vậy phải kiểm tra `config.resultField`/`numbersField` của route trước khi đổi field, không suy luận chỉ từ tên game.
 
-## Routes frontend
+Database Supabase được định nghĩa trong `supabase/migrations/001_lottery_schema.sql` với các bảng `lottery_games`, `lottery_draws`, `lottery_sync_runs`. RLS được bật và quyền thao tác dành cho `service_role`. `lottery_draws` lưu `game_code`, `term`, `draw_date`, `main_numbers`, `extra_number` cùng các cột sum/index liên quan.
 
-Trang chinh:
+## Route frontend
 
-- `/`: menu dieu huong cho 4 game.
+Trang chính `/` liên kết đến:
 
-Moi game thuong co cac route:
+- `/lotto/{stats,combo,frequency,kmean,filter}`
+- `/mega/{stats,combo,frequency,kmean,filter}`
+- `/power/{stats,combo,frequency,kmean,filter}`
+- `/super/{stats,combo,frequency,kmean}`; hiện không có route `super/filter` trên trang chính.
 
-- `/<game>/<p0>-<p1>-<p2>`: thong ke tan suat theo khoang ky, dung `PairsStatsPage` cho `lotto`, `mega`, `power`. Route `super/[pairs].js` hien van la implementation rieng cu, chua duoc gom hoan toan.
-- `/<game>/combo`: tim cac lan xuat hien cua bo so va check combination.
-- `/<game>/frequency`: xem `sumbreakdown` theo tong.
-- `/<game>/kmean`: bieu do sum, average sum va Gaussian chart.
-- `/<game>/filter`: co o `lotto`, `mega`, `power`; dung cho cac bo loc/check rieng.
+Các page chính dùng các component mới:
 
-`pages/index.js` goi `/api/gameName` de lay do dai du lieu hien tai tu `json/dataLength.json`, roi tao link mac dinh den route `[pairs]`.
+- `TestStatsPage`
+- `TestComboPage`
+- `TestFrequencyPage`
+- `TestKmeanPage`
+- `TestFilterPage`
 
-## Components dung chung
+`getPrimaryServerSideProps()` tải dữ liệu từ Supabase, cache row trong 4 phút, giới hạn mỗi trang 1.000 row và tối đa 20 trang. Khi Supabase lỗi, page trả về `PrimaryDataError` để người dùng mở route Legacy.
 
-- `modules/PairsStatsPage.js`: component thong ke chinh cho route `[pairs]`, co chart bar, tim so hay di kem, tim so xuat hien o ky tiep theo, xem last N ky, loc theo khoang term.
-- `modules/GameComboPage.js`: component combo chung cho `lotto`, `mega`, `power`, `super`.
-- `modules/GameFrequencyPage.js`: component frequency/sumbreakdown chung.
-- `modules/GameKmeanPage.js`: component kmean/sum chart chung.
-- `modules/combination.js`, `combinationMagic.js`, `combination4.js`, `combinationUtils.js`: logic check combination.
-- Cac file `Gaussian*.js`: bieu do phan phoi/gaussian cho tung game hoac bien the.
+Các route cũ vẫn tồn tại:
 
-Khi them/tach code, uu tien reuse cac module chung thay vi copy logic trong page rieng.
+- `/legacy`: menu Legacy Backup.
+- `/legacy/{game}/{pairs}`: thống kê theo khoảng kỳ.
+- `/legacy/{game}/combo`, `/frequency`, `/kmean` và `filter` cho lotto/mega/power.
+- `/mega/{pairs}`, `/power/{pairs}`, `/lotto/{pairs}`, `/super/{pairs}`: route động implementation cũ đọc API/JSON local.
+- `/mega` và `/power` redirect vào route động cũ; không nhầm với `/mega/stats` và `/power/stats` của luồng chính.
 
-## API routes
+Các module Legacy chính gồm `PairsStatsPage`, `GameComboPage`, `GameFrequencyPage` và `GameKmeanPage`. `pages/super/[pairs].js` là implementation cũ riêng, có nhiều logic lặp và nên sửa từng bước.
 
-Tat ca API dang doc file tu `process.cwd()/json` bang `fs`. Cac route chinh:
+## API local và mapping file
 
-- `GET /api/gameName`: tra `json/dataLength.json`.
-- `POST /api/getrawlog`: tra raw log theo `message`.
-- `POST /api/getcountlog`: tra stat/count theo `message`.
-- `POST /api/getduo`: tra mode list theo `message`.
-- `POST /api/getavgsum`: tra average sum.
-- `POST /api/getfullsumlist`: tra full sum list.
-- `POST /api/getonlysum`: tra mang sum only.
-- `POST /api/getsumbreakdown`: tra breakdown theo tong.
+Các API dưới đây là API Legacy, đọc trực tiếp từ `process.cwd()/json` và nhận POST body `{ "message": "lotto|mega|power|super" }` (ngoại lệ `GET /api/gameName`):
 
-Payload POST co dang:
+| API | lotto | mega | power | super |
+| --- | --- | --- | --- | --- |
+| `getrawlog` | `reverb.35.json` | `reverb.45.json` | `reverb.55.json` | `reverb.55.json` |
+| `getcountlog` | `data35.json` | `data45.json` | `data55.json` | `data.super.json` |
+| `getduo` | `modeList35.json` | `modeList45.json` | `modeList55.json` | `modeList.super.json` |
+| `getavgsum` | `sumAvg35.json` | `sumAvg45.json` | `sumAvg55.json` | `sumAvg.super.json` |
+| `getfullsumlist` | `sumList.35.json` | `sumList.45.json` | `sumList.55.json` | `sumList.super.json` |
+| `getonlysum` | `sumonly35.json` | `sumonly45.json` | `sumonly55.json` | `sumonly.super.json` |
+| `getsumbreakdown` | `sumbreakdown35.json` | `sumbreakdown45.json` | `sumbreakdown55.json` | `sumbreakdown.super.json` |
 
-```json
-{ "message": "mega" }
+`GET /api/gameName` trả `json/dataLength.json`, hiện ghi nhận: Mega 1536 kỳ, Power 1372 kỳ, Lotto 767 kỳ, Super 1372 kỳ. Đây là metadata/file local và có thể cũ hơn dữ liệu Supabase.
+
+## Lệnh npm
+
+```bash
+npm run dev                 # Next dev server tại port 3000
+npm run build               # production build
+npm run start               # chạy production build
+npm run lint                # Next lint
+
+npm run reverb              # cập nhật raw từ Vietlott
+npm run reverb:dry          # dry-run cập nhật raw
+npm run raw                 # a35 + c35 + d35, tạo stat/collection/mode
+npm run ratio               # kmeans + sumonly + sbd
+npm run refresh             # reverb + raw + ratio; có network và ghi JSON
+npm run all                 # yarn raw && yarn ratio
+
+npm run analyze:535         # phân tích Lotto 5/35
+npm run analyze:645         # phân tích Mega 6/45
+npm run analyze:655         # phân tích Power 6/55
+npm run analyze:sum655      # phân tích theo tổng Power
+
+npm run migrate:supabase    # upsert raw Lotto/Mega/Power vào Supabase
+npm run mig                  # yarn reverb && yarn migrate:supabase
+npm run verify:supabase     # kiểm tra transform local khớp JSON API
+npm run sbd                 # chạy riêng ratio/sbd.js
+npm run iso                 # tra ringed.json bằng -p <key>
+npm run iso4                # tra ringed4.json bằng -p <key>
+npm run iso3                # tra ringed3.json bằng -p <key>
 ```
 
-## Luong cap nhat du lieu
+`reverb` mặc định cập nhật `lotto`, `mega`, `power`; có thể truyền game hoặc giới hạn số lần fetch, ví dụ:
 
-1. `npm run reverb` chay `getResultData/updateReverb.js`, goi `updateGames` trong `getResultData/vietlott.js` de cap nhat raw `reverb.*.json`.
-2. `npm run raw` chay `a35.js`, `c35.js`, `d35.js` de tao/cap nhat stat raw nhu `data35.json`, `data45.json`, `data55.json`.
-3. `npm run ratio` chay cac script trong `ratio/` de tao `sum*.json`, `modeList*.json`, `sumbreakdown*.json`.
-4. `npm run refresh` gom ca ba buoc tren.
+```bash
+npm run reverb -- --dry-run --max=1 mega
+```
 
-Neu sua pipeline, hay kiem tra output file trong `json/` co dung shape ma API va components dang mong doi.
+Các lệnh `raw`, `ratio`, `refresh`, `all` có thể ghi đè nhiều file trong `json/`. Không chạy chúng chỉ để xem dữ liệu nếu người dùng chưa yêu cầu cập nhật pipeline. `reverb`, `migrate:supabase` và `mig` cần network; migration cần biến môi trường Supabase hợp lệ.
 
-## Bien moi truong
+## Pipeline dữ liệu
 
-`getServerSideProps` va mot so trang dung `process.env.basepath` de fetch API noi bo. File `.env.local`/`.env.development` co cau hinh base path. Neu SSR fetch bi loi, kiem tra bien nay dau tien.
+1. `npm run reverb` gọi Vietlott và cập nhật `json/reverb.35.json`, `reverb.45.json`, `reverb.55.json`.
+2. `npm run raw` chạy `a35.js`, `c35.js`, `d35.js`, cập nhật `data*.json`, `dataLength.json`, `special35.json`, các thư mục `collection35/45/55/Super/` và `modeList*.json`.
+3. `npm run ratio` chạy `ratio/kmeans.js`, `ratio/sumonly.js`, `ratio/sbd.js`, cập nhật `sumList*`, `sumAvg*`, `sumonly*`, `sumbreakdown*`.
+4. `npm run migrate:supabase` đọc ba raw file Lotto/Mega/Power, validate và upsert vào bảng `lottery_draws`; không migrate `super` riêng.
+5. `npm run verify:supabase` dựng lại các payload từ JSON local và so sánh với các file JSON hiện có; đây là kiểm tra transform, không phải kiểm tra kết nối database.
 
-## Huong dan cho Claude khi nguoi dung yeu cau phan tich so lieu
+Hiện trạng checkout này có độ lệch giữa raw và file tổng hợp: raw có Lotto/Mega/Power lần lượt 777/1538/1374 kỳ, trong khi `data*.json` có 768/1537/1373 phần tử và `sumList*.json` có 767/1536/1372 phần tử. Vì vậy `npm run verify:supabase` hiện đang báo mismatch ở các payload dẫn xuất. Không coi `dataLength.json` hoặc file tổng hợp là số kỳ raw mới nhất; nếu cần đồng bộ, phải chạy pipeline có chủ đích rồi kiểm tra diff.
 
-Repo nay khong chi la code giao dien: cac file trong `json/` la nguon de tra loi cac yeu cau nhu "phan tich Mega", "so nao ra nhieu", "cap so dong xuat hien", "xu huong gan day" hoac "goi y bo so theo du lieu". Khi nhan yeu cau dang nay, Claude can tu phan tich file JSON phu hop va tra loi bang tieng Viet ro rang; khong chi mo ta code hay bao nguoi dung tu xem trang web.
+Khi sửa pipeline, phải kiểm tra shape output mà cả API Legacy, module Legacy và `lib/lotteryData.js` đang mong đợi. Tránh format lại toàn bộ JSON lớn nếu không cần.
 
-Quy trinh mac dinh:
+## Biến môi trường
 
-1. Xac dinh game (`lotto`, `mega`, `power`, hoac `super`) va pham vi ma nguoi dung muon xem. Neu pham vi khong duoc neu, dung toan bo ky hien co, dong thoi them mot goc nhin gan day hop ly (vi du 30 ky cuoi) neu du lieu cho phep.
-2. Doc raw log `reverb.*.json` de lay so ky, term va ngay du lieu moi nhat. Dung file stat/sum/mode tu bang mapping ben tren khi cau hoi can dung den chung. Khong tu suy doan tu ten file.
-3. Tu tinh toan va kiem tra ket qua tu JSON: tan suat, ty le, cap/bo dong xuat hien, chuyen tiep sang ky ke tiep, tong, hoac so ky gan day tuy theo cau hoi. Neu so sanh hai khoang, bao ro khoang term, so luong ky va cach tinh.
-4. Tra loi ngan gon truoc, sau do dua bang so lieu hoac cac bullet quan trong. Luon neu ro "du lieu den ky ... ngay ..." va co bao nhieu ky trong mau. Giu cac so dong hang thay vi tu y chon mot so duy nhat.
-5. Dien giai la thong ke lich su, khong phai du bao chac chan. Khong khang dinh bo so nao co kha nang trung cao hon trong mot ky quay doc lap; neu dua goi y, goi la goi y dua tren tieu chi da neu va kem xac suat/luu y phu hop.
+`.env.example` yêu cầu:
 
-Quy uoc theo game:
+```text
+SUPABASE_URL=...
+SUPABASE_SECRET_KEY=...
+```
 
-- `lotto`: phan tich 5 so jackpot va neu can thi tach rieng `magicnum` (01-12); khong tron magic vao tan suat cua 35 so chinh khi cau hoi khong yeu cau.
-- `mega`: phan tich 6 so `jackpot` trong pham vi 01-45.
-- `power`: phan tich 6 so `jackpot` trong pham vi 01-55; xu ly magic number rieng neu raw log co field nay.
-- `super`: dung day 7 so `ketqua` cua `reverb.55.json`, khong nham voi 6 so `jackpot` cua `power`.
+Code còn chấp nhận `SUPABASE_SERVICE_ROLE_KEY` thay cho `SUPABASE_SECRET_KEY` trong `lib/supabaseRest.js`. `.env.local` hiện có `basepath`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`; không commit giá trị secret. `.env.development` hiện tắt lint/type checking trong Next:
 
-Can biet dua vao ket qua da tong hop, hai bao cao Markdown cong khai cung co the dung lam tham chieu nhanh:
+```text
+NEXT_DISABLE_ESLINT=true
+NEXT_DISABLE_TYPECHECKING=true
+```
 
-- `public/magic.md` (URL sau deploy: `/magic.md`): thong ke Magic Lotto 5/35.
-- `public/cap-doi.md` (URL sau deploy: `/cap-doi.md`): goi y bo so dua tren thong ke dong xuat hien.
-- `public/algo-535.md` (URL sau deploy: `/algo-535.md`): thuat toan cham diem va duyet bo so Lotto 5/35. Khi nguoi dung hoi ve cach chon bo, doc tai lieu nay va giai thich dung cong thuc; khong goi no la mo hinh du doan.
+`basepath` được dùng bởi một số route/API Legacy để fetch nội bộ. Khi SSR Legacy lỗi fetch, kiểm tra biến này trước.
 
-Hai bao cao nay co the cu hon raw JSON. Khi can ket qua moi nhat hoac can kiem chung, uu tien tinh tu `json/`. Khong chay `npm run refresh` hay cac script cap nhat du lieu tu Internet chi de tra loi, tru khi nguoi dung yeu cau cap nhat du lieu ro rang.
+## Hướng dẫn phân tích số liệu
 
-## Luu y khi sua code
+Các file trong `json/` là nguồn dữ liệu cho câu hỏi về tần suất, cặp/bộ số, tổng, chuyển tiếp kỳ sau và xu hướng gần đây. Khi trả lời:
 
-- Khong doi mapping `super` mot cach tuy tien. Raw log dung `reverb.55.json`, nhung thong ke rieng dung cac file `.super.`.
-- So trong raw result thuong la string 2 chu so (`"01"`, `"09"`). Khi so sanh voi input number can normalize bang `padStart(2, "0")`.
-- `term` trong raw log la string co zero padding; index trong mang lai bat dau tu 0. Nhieu UI nhap term/khoang can tru/cong 1 can than.
-- `PairsStatsPage` co ham clamp chi so de tranh range vuot do dai du lieu. Neu sua route `[pairs]`, giu hanh vi nay.
-- Mot so page cu van con DOM access truc tiep (`document.getElementById`) va code lap lai, dac biet `pages/super/[pairs].js`. Khi refactor, lam tung buoc va test route lien quan.
-- Du lieu JSON lon; tranh format lai toan bo file JSON neu khong can thiet de giam diff.
-- App dung Material UI v5 va Chart.js/react-chartjs-2. Khi them UI, giu style hien co: layout bang MUI Grid/Box, chart responsive, khong doi palette lon neu khong duoc yeu cau.
+1. Xác định game và phạm vi kỳ; nếu không nêu, dùng toàn bộ kỳ hiện có và có thể bổ sung cửa sổ gần đây.
+2. Đọc raw log để xác định term, ngày mới nhất và số kỳ; không suy đoán số kỳ từ tên file.
+3. Chọn đúng file stat/sum/mode theo bảng mapping hoặc tự tính từ raw JSON rồi kiểm tra chéo.
+4. Nêu rõ dữ liệu đến term/ngày nào, số kỳ mẫu và cách tính.
+5. Diễn giải là thống kê lịch sử, không phải dự báo chắc chắn. Không khẳng định một bộ số có xác suất cao hơn trong các kỳ quay độc lập.
 
-## Cach kiem tra nhanh sau khi sua
+Quy ước số chính: Lotto dùng 5 `jackpot` và tách `special` khi câu hỏi không yêu cầu số phụ; Mega dùng 6 `jackpot`; Power dùng 6 `jackpot` và tách `magicnum`; Super dùng 7 số `ketqua` theo behavior của route Super.
 
-Chay:
+Các báo cáo Markdown có sẵn nhưng có thể cũ hơn JSON:
+
+- `public/magic.md`
+- `public/cap-doi.md`
+- `public/algo-535.md`
+
+`algo-535.md` mô tả thuật toán chấm điểm/duyệt bộ Lotto 5/35, không phải mô hình dự đoán.
+
+## Quy tắc khi sửa code
+
+- Đọc route/component hiện tại trước khi sửa; repo có luồng Primary mới và Legacy cũ song song.
+- Ưu tiên module dùng chung, nhưng không gộp hoặc refactor toàn bộ Legacy chỉ vì một thay đổi UI nhỏ.
+- Không đổi mapping `super`: code database/raw là `655`/`reverb.55.json`, còn UI Super dùng `ketqua` 7 số.
+- Số trong raw JSON thường là string hai chữ số; khi so sánh với number phải normalize bằng `String(Number(value)).padStart(2, "0")`.
+- `term` raw có zero-padding; mảng stat local có phần tử khởi tạo ở index 0, còn nhiều UI dùng range theo term bắt đầu từ 1. Kiểm tra kỹ lệch index khi sửa route `[pairs]`.
+- Không đưa `SUPABASE_SECRET_KEY` hoặc `SUPABASE_SERVICE_ROLE_KEY` vào client bundle/log.
+- Không dùng dữ liệu Supabase trực tiếp ở client nếu có thể tải ở SSR server-side; giữ cơ chế cache/error fallback hiện tại.
+- Các file JSON lớn và thư mục collection là output sinh tự động; tránh sửa tay hoặc reformat hàng loạt.
+
+## Kiểm tra sau khi sửa
+
+Tối thiểu chạy:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-Neu sua UI, chay:
+Nếu thay đổi pipeline/transform, chạy thêm:
 
 ```bash
-npm run dev
+npm run verify:supabase
 ```
 
-Sau do mo cac route dai dien:
+Nếu thay đổi UI, chạy `npm run dev` và kiểm tra các route đại diện:
 
 - `/`
-- `/mega/combo`
-- `/power/frequency`
-- `/lotto/0-720-732` hoac link "Lotto Stats" tren trang chu
-- `/super/combo`
-
-## Nguyen tac lam viec trong repo nay
-
-- Doc file route/component hien co truoc khi sua vi co nhieu pattern cu va moi song song.
-- Sua trong pham vi hep; khong refactor toan bo pipeline du lieu neu yeu cau chi lien quan UI nho.
-- Khi them game/endpoint moi, cap nhat ca API mapping, route page, link trang chu va script tao JSON.
-- Khi dung script sinh du lieu, can biet no se ghi de file trong `json/`; nen chay dry-run neu co.
+- `/lotto/stats`, `/lotto/combo`, `/lotto/frequency`, `/lotto/kmean`, `/lotto/filter`
+- `/mega/stats`, `/power/frequency`, `/super/combo`
+- `/legacy`, `/legacy/lotto/combo`, `/legacy/super/stats`
