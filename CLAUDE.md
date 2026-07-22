@@ -100,7 +100,7 @@ Các API dưới đây là API Legacy, đọc trực tiếp từ `process.cwd()/
 | `getonlysum` | `sumonly35.json` | `sumonly45.json` | `sumonly55.json` | `sumonly.super.json` |
 | `getsumbreakdown` | `sumbreakdown35.json` | `sumbreakdown45.json` | `sumbreakdown55.json` | `sumbreakdown.super.json` |
 
-`GET /api/gameName` trả `json/dataLength.json`, hiện ghi nhận: Mega 1536 kỳ, Power 1372 kỳ, Lotto 767 kỳ, Super 1372 kỳ. Đây là metadata/file local và có thể cũ hơn dữ liệu Supabase.
+`GET /api/gameName` trả `json/dataLength.json`, hiện ghi nhận: Mega 1538 kỳ, Power 1374 kỳ, Lotto 777 kỳ, Super 1374 kỳ. Đây là metadata/file local và có thể cũ hơn dữ liệu Supabase.
 
 ## Lệnh npm
 
@@ -147,7 +147,7 @@ Các lệnh `raw`, `ratio`, `refresh`, `all` có thể ghi đè nhiều file tro
 4. `npm run migrate:supabase` đọc ba raw file Lotto/Mega/Power, validate và upsert vào bảng `lottery_draws`; không migrate `super` riêng.
 5. `npm run verify:supabase` dựng lại các payload từ JSON local và so sánh với các file JSON hiện có; đây là kiểm tra transform, không phải kiểm tra kết nối database.
 
-Hiện trạng checkout này có độ lệch giữa raw và file tổng hợp: raw có Lotto/Mega/Power lần lượt 777/1538/1374 kỳ, trong khi `data*.json` có 768/1537/1373 phần tử và `sumList*.json` có 767/1536/1372 phần tử. Vì vậy `npm run verify:supabase` hiện đang báo mismatch ở các payload dẫn xuất. Không coi `dataLength.json` hoặc file tổng hợp là số kỳ raw mới nhất; nếu cần đồng bộ, phải chạy pipeline có chủ đích rồi kiểm tra diff.
+Hiện tại các file raw và file tổng hợp đã đồng bộ sau khi chạy `npm run raw` và `npm run ratio`: raw/sum có Lotto/Mega/Power lần lượt 777/1538/1374 kỳ; `data*.json` có thêm một phần tử stat khởi tạo nên lần lượt dài 778/1539/1375. `npm run verify:supabase` đã chạy thành công. Khi raw thay đổi, phải chạy lại pipeline có chủ đích rồi kiểm tra diff.
 
 Khi sửa pipeline, phải kiểm tra shape output mà cả API Legacy, module Legacy và `lib/lotteryData.js` đang mong đợi. Tránh format lại toàn bộ JSON lớn nếu không cần.
 
