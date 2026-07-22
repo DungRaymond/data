@@ -127,11 +127,11 @@ Các chỉ số này chỉ nhằm làm rõ lý do bộ được xếp hạng, kh
 
 ## Ví dụ kết quả hiện tại
 
-Theo dữ liệu đến kỳ 00770 ngày 18/07/2026, bộ có điểm cao nhất theo công thức trên đạt tổng điểm 259:
+Theo dữ liệu đến kỳ 00775 ngày 21/07/2026, bộ có điểm cao nhất theo công thức trên đạt tổng điểm 260:
 
 | 5 số chính | Số đặc biệt | Điểm cặp chính | Điểm chính–đặc biệt | Tổng điểm |
 | --- | ---: | ---: | ---: | ---: |
-| 14 – 15 – 19 – 22 – 27 | 10 | 193 | 66 | 259 |
+| 14 – 15 – 19 – 22 – 27 | 10 | 194 | 66 | 260 |
 
 ## Giới hạn quan trọng
 
