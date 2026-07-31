@@ -84,9 +84,17 @@ export function GameComboPage({ aData, config }) {
   };
 
   const findAllCombo = () => {
-    const jackpot = comboInputs.map((value) =>
-      normalizeNumber(value, config.maxNumber),
-    );
+    const jackpot = [
+      ...new Set(
+        comboInputs
+          .map((value) => normalizeNumber(value, config.maxNumber))
+          .filter(Boolean),
+      ),
+    ];
+    if (jackpot.length < 3) {
+      setChecked([]);
+      return;
+    }
     const checker = config.comboCount === 7 ? isIncludeMagic : isInclude;
     setChecked(checker(aData.data, jackpot, resultField));
   };

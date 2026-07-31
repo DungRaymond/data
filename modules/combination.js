@@ -1,13 +1,13 @@
 import {
   filterJackpotsByCombinations,
-  SIX_NUMBER_TRIPLES,
+  generateTripleIndexCombinations,
 } from "./combinationUtils";
 
 export default function isInclude(jackpotResults, jackpotResult, resultField = "jackpot") {
   return filterJackpotsByCombinations(
     jackpotResults,
     jackpotResult,
-    SIX_NUMBER_TRIPLES,
+    generateTripleIndexCombinations(jackpotResult.length),
     resultField,
   );
 }

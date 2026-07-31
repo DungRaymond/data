@@ -11,14 +11,14 @@ const numbersFromDraw = (draw, field) =>
     .map(Number)
     .filter(Number.isFinite);
 
-function parseInputs(values, maxNumber, requiredCount) {
+function parseInputs(values, maxNumber, minimumCount = 1) {
   const entered = values.map((value) => String(value).trim()).filter(Boolean);
   const numbers = entered.map(Number);
   const invalid = numbers.some(
     (number) => !Number.isInteger(number) || number < 1 || number > maxNumber,
   );
   const duplicate = new Set(numbers).size !== numbers.length;
-  const incomplete = requiredCount ? numbers.length !== requiredCount : !numbers.length;
+  const incomplete = numbers.length < minimumCount;
 
   return {
     numbers,
@@ -28,9 +28,7 @@ function parseInputs(values, maxNumber, requiredCount) {
       : duplicate
         ? "Mỗi số chỉ được nhập một lần."
         : incomplete
-          ? requiredCount
-            ? `Cần nhập đủ ${requiredCount} số.`
-            : "Nhập ít nhất một số để tìm."
+          ? `Cần nhập ít nhất ${minimumCount} số.`
           : "",
   };
 }
@@ -176,7 +174,7 @@ export function TestComboPage({ draws, config }) {
   };
 
   const runCoverage = () => {
-    const parsed = parseInputs(comboInputs, config.maxNumber, config.comboCount);
+    const parsed = parseInputs(comboInputs, config.maxNumber, 3);
     setComboError(parsed.error);
     if (!parsed.valid) return;
     setCandidate(parsed.numbers);
@@ -249,7 +247,7 @@ export function TestComboPage({ draws, config }) {
               <p className={styles.kicker}>Độ phủ bộ ba</p>
               <h2>Kiểm tra toàn bộ combo</h2>
               <p className={styles.helper}>
-                Tách bộ {config.comboCount} số thành mọi nhóm 3 số và đếm số kỳ cùng xuất hiện.
+                Nhập từ 3 đến {config.comboCount} số, tách thành mọi nhóm 3 số và đếm số kỳ cùng xuất hiện.
               </p>
             </div>
             <span className={styles.metricPill} data-testid="triplet-count">
