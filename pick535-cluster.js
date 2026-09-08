@@ -214,7 +214,7 @@ function compareCandidates(left, right) {
 // bo ba / bo tu (dung ky thuat cong don theo tung lop, tuong tu ban goc) roi nhan
 // trong so w2/w3/w4. Bo nao da tung xuat hien DUNG (chinh + dac biet) bi loai.
 function findTopCandidates(statistics, recentFrequency, poolSize, weightsConfig) {
-  const { pairCounts, tripleCounts, quadCounts, mainSpecialPairs, seenResults } = statistics;
+  const { pairCounts, tripleCounts, quadCounts, mainSpecialPairs, mainOnlyRaw, seenResults } = statistics;
   const { w2, w3, w4 } = weightsConfig;
   const getQuad = (a, b, c, d) => quadCounts.get(quadKey(a, b, c, d)) || 0;
 
@@ -249,6 +249,15 @@ function findTopCandidates(statistics, recentFrequency, poolSize, weightsConfig)
               quadABCD + getQuad(a, b, c, e) + getQuad(a, b, d, e) + getQuad(a, c, d, e) + getQuad(b, c, d, e);
 
             const main = [a, b, c, d, e];
+
+            // QUAN TRONG: cam tai su dung nguyen bo 5 SO CHINH da tung ra trong
+            // lich su, bat ke so dac biet la gi. Neu chi kiem tra seenResults
+            // (chinh+dac biet) nhu truoc, thuat toan se de dang "lach" bang cach
+            // giu nguyen 5 so chinh vua moi ra (dang co diem cum cao nhat vi vua
+            // duoc cong trong so moi nhat) va chi doi so dac biet — tuc la goi y
+            // lai gan nhu y het ky vua quay, vo nghia ve mat thuc te.
+            if (mainOnlyRaw.has(mainKey(main))) continue;
+
             const mainScore = w2 * pairABCDE + w3 * tripleABCDE + w4 * quadABCDE;
             const recentSum = recentFrequency[a] + recentFrequency[b] + recentFrequency[c] + recentFrequency[d] + recentFrequency[e];
 
