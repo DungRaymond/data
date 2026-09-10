@@ -17,6 +17,8 @@
     "pick645": "node pick645.js",
     "pick655": "node pick655.js",
     "cluster:535": "node pick535-cluster.js",
+    "independent:535": "node pick535-independent.js",
+    "horizon:535": "node pick535-horizon.js",
     "cluster:645": "node pick645-cluster.js",
     "cluster:655": "node pick655-cluster.js",
     "analyze:sum655": "node analyzeSum655.js",
@@ -30,7 +32,9 @@
     "sbd": "node ratio/sbd.js",
     "iso": "node ringedisolate.js",
     "iso4": "node ringedisolate45.js",
-    "iso3": "node ringedisolate35.js"
+    "iso3": "node ringedisolate35.js",
+    "backprop:655": "node pick655-poolnn.js --data=json/reverb.55.json --window=18 --epochs=2000 --poolsize=16 --holdout=5",
+    "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",

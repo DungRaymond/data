@@ -88,6 +88,23 @@ function idx4(a, b, c, d) {
   return ((a * BASE + b) * BASE + c) * BASE + d;
 }
 
+function key5(a, b, c, d, e) {
+  return (((a * BASE + b) * BASE + c) * BASE + d) * BASE + e;
+}
+
+// Sinh tat ca 6 tap con 5-so (bo 1 so) tu mot bo 6 so da sort tang dan.
+function fiveSubsetsOf(main) {
+  const subsets = [];
+  for (let skip = 0; skip < main.length; skip += 1) {
+    const subset = [];
+    for (let i = 0; i < main.length; i += 1) {
+      if (i !== skip) subset.push(main[i]);
+    }
+    subsets.push(subset);
+  }
+  return subsets;
+}
+
 function formatNumber(number) {
   return String(number).padStart(2, "0");
 }
@@ -122,6 +139,7 @@ function calculateStatistics(draws, halfLife) {
   const quadRaw = new Int32Array(BASE ** 4);
 
   const seenResults = new Set();
+  const seenFiveSubsets = new Set();
   const weights = calculateDrawWeights(draws.length, halfLife);
 
   draws.forEach((draw, index) => {
@@ -158,9 +176,12 @@ function calculateStatistics(draws, halfLife) {
     }
 
     seenResults.add(resultKey(m));
+    for (const subset of fiveSubsetsOf(m)) {
+      seenFiveSubsets.add(key5(subset[0], subset[1], subset[2], subset[3], subset[4]));
+    }
   });
 
-  return { pairCounts, pairRaw, tripleCounts, tripleRaw, quadCounts, quadRaw, seenResults };
+  return { pairCounts, pairRaw, tripleCounts, tripleRaw, quadCounts, quadRaw, seenResults, seenFiveSubsets };
 }
 
 function compareCandidates(left, right) {
@@ -176,7 +197,7 @@ function compareCandidates(left, right) {
 // (a->b->c->d->e->f), tuong tu ky thuat cong don pair-score o cac ban truoc nhung
 // mo rong them 2 bac. Bo da tung xuat hien du bi loai.
 function findTopCandidates(statistics, poolSize, weightsConfig) {
-  const { pairCounts: P, tripleCounts: T, quadCounts: Q, seenResults } = statistics;
+  const { pairCounts: P, tripleCounts: T, quadCounts: Q, seenResults, seenFiveSubsets } = statistics;
   const { w2, w3, w4 } = weightsConfig;
   const ranked = [];
 
@@ -204,6 +225,18 @@ function findTopCandidates(statistics, poolSize, weightsConfig) {
               const main = [a, b, c, d, e, f];
               const key = resultKey(main);
               if (seenResults.has(key)) continue;
+
+              // Loai bo neu ton tai 5/6 so trung voi mot ky da tung ve (chi khac 1 so).
+              if (
+                seenFiveSubsets.has(key5(b, c, d, e, f)) ||
+                seenFiveSubsets.has(key5(a, c, d, e, f)) ||
+                seenFiveSubsets.has(key5(a, b, d, e, f)) ||
+                seenFiveSubsets.has(key5(a, b, c, e, f)) ||
+                seenFiveSubsets.has(key5(a, b, c, d, f)) ||
+                seenFiveSubsets.has(key5(a, b, c, d, e))
+              ) {
+                continue;
+              }
 
               const pairScore = pairABCDE + P[a][f] + P[b][f] + P[c][f] + P[d][f] + P[e][f];
               const tripleScore =

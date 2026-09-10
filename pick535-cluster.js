@@ -92,6 +92,19 @@ function quadKey(a, b, c, d) {
   return ((a * base + b) * base + c) * base + d;
 }
 
+// Sinh tat ca 4 tap con 4-so (bo 1 so) tu mot bo 5 so da sort tang dan.
+function fourSubsetsOf(main) {
+  const subsets = [];
+  for (let skip = 0; skip < main.length; skip += 1) {
+    const subset = [];
+    for (let i = 0; i < main.length; i += 1) {
+      if (i !== skip) subset.push(main[i]);
+    }
+    subsets.push(subset);
+  }
+  return subsets;
+}
+
 function formatNumber(number) {
   return String(number).padStart(2, "0");
 }
@@ -134,6 +147,7 @@ function calculateStatistics(draws, recentCount, halfLife) {
   const recentFrequency = Array(MAIN_MAX + 1).fill(0);
   const recentSpecialFrequency = Array(SPECIAL_MAX + 1).fill(0);
   const seenResults = new Set();
+  const seenFourSubsets = new Set();
   const weights = calculateDrawWeights(draws.length, halfLife);
 
   draws.forEach((draw, index) => {
@@ -172,6 +186,10 @@ function calculateStatistics(draws, recentCount, halfLife) {
     const mk = mainKey(m);
     mainOnlyRaw.set(mk, (mainOnlyRaw.get(mk) || 0) + 1);
 
+    for (const subset of fourSubsetsOf(m)) {
+      seenFourSubsets.add(quadKey(subset[0], subset[1], subset[2], subset[3]));
+    }
+
     seenResults.add(resultKey(m, draw.special));
   });
 
@@ -192,6 +210,7 @@ function calculateStatistics(draws, recentCount, halfLife) {
     recentFrequency,
     recentSpecialFrequency,
     seenResults,
+    seenFourSubsets,
   };
 }
 
@@ -214,7 +233,7 @@ function compareCandidates(left, right) {
 // bo ba / bo tu (dung ky thuat cong don theo tung lop, tuong tu ban goc) roi nhan
 // trong so w2/w3/w4. Bo nao da tung xuat hien DUNG (chinh + dac biet) bi loai.
 function findTopCandidates(statistics, recentFrequency, poolSize, weightsConfig) {
-  const { pairCounts, tripleCounts, quadCounts, mainSpecialPairs, mainOnlyRaw, seenResults } = statistics;
+  const { pairCounts, tripleCounts, quadCounts, mainSpecialPairs, mainOnlyRaw, seenResults, seenFourSubsets } = statistics;
   const { w2, w3, w4 } = weightsConfig;
   const getQuad = (a, b, c, d) => quadCounts.get(quadKey(a, b, c, d)) || 0;
 
@@ -257,6 +276,17 @@ function findTopCandidates(statistics, recentFrequency, poolSize, weightsConfig)
             // duoc cong trong so moi nhat) va chi doi so dac biet — tuc la goi y
             // lai gan nhu y het ky vua quay, vo nghia ve mat thuc te.
             if (mainOnlyRaw.has(mainKey(main))) continue;
+
+            // Loai bo neu ton tai 4/5 so trung voi mot ky da tung ve (chi khac 1 so).
+            if (
+              seenFourSubsets.has(quadKey(b, c, d, e)) ||
+              seenFourSubsets.has(quadKey(a, c, d, e)) ||
+              seenFourSubsets.has(quadKey(a, b, d, e)) ||
+              seenFourSubsets.has(quadKey(a, b, c, e)) ||
+              seenFourSubsets.has(quadKey(a, b, c, d))
+            ) {
+              continue;
+            }
 
             const mainScore = w2 * pairABCDE + w3 * tripleABCDE + w4 * quadABCDE;
             const recentSum = recentFrequency[a] + recentFrequency[b] + recentFrequency[c] + recentFrequency[d] + recentFrequency[e];
@@ -429,6 +459,7 @@ function main() {
   const w3 = readFloatOption("w3", DEFAULT_W_TRIPLE);
   const w4 = readFloatOption("w4", DEFAULT_W_QUAD);
   const dataArgument = readStringOption("data", "json/reverb.35.json");
+  const beforeTerm = readStringOption("before", "");
   const dataFile = path.resolve(process.cwd(), dataArgument);
 
   const rawDraws = JSON.parse(fs.readFileSync(dataFile, "utf8"));
@@ -436,12 +467,23 @@ function main() {
     throw new Error("File du lieu phai la mot mang khong rong.");
   }
 
-  const draws = rawDraws.map(normalizeDraw);
+  const filteredRawDraws = beforeTerm
+    ? rawDraws.filter((draw) => String(draw.term ?? "") < beforeTerm)
+    : rawDraws;
+  if (filteredRawDraws.length === 0) {
+    throw new Error(`Khong co du lieu truoc ky ${beforeTerm}.`);
+  }
+
+  const draws = filteredRawDraws.map(normalizeDraw);
   const statistics = calculateStatistics(draws, recentCount, halfLife);
   const weightsConfig = { w2, w3, w4 };
   const topCandidates = findTopCandidates(statistics, statistics.recentFrequency, poolSize, weightsConfig);
 
   printReport({ draws, topCandidates, statistics, recentCount, halfLife, weightsConfig, dataFile: dataArgument });
+
+  if (beforeTerm) {
+    console.log(`\nBACKTEST: chi dung cac ky truoc ${beforeTerm} (--before=${beforeTerm}).`);
+  }
 }
 
 try {
