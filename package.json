@@ -34,6 +34,7 @@
     "iso4": "node ringedisolate45.js",
     "iso3": "node ringedisolate35.js",
     "backprop:655": "node pick655-poolnn.js --data=json/reverb.55.json --window=18 --epochs=2000 --poolsize=16 --holdout=5",
+    "backprop:645": "node pick645-poolnn.js --data=json/reverb.45.json --window=18 --epochs=2000 --poolsize=16 --holdout=5",
     "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
   },
   "dependencies": {
