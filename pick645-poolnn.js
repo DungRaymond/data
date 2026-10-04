@@ -11,7 +11,7 @@ const BASE = MAIN_MAX + 1;
 const DEFAULT_WINDOW = 18; // so ky lien tiep dung lam dau vao (khuyen nghi 12-24)
 const DEFAULT_BLOCK = 15; // muc tieu: tim 1 bo CO DINH de choi lap lai trong bao nhieu ky toi
 const DEFAULT_HIDDEN = 64;
-const DEFAULT_EPOCHS = 2000;
+const DEFAULT_EPOCHS = 1200; // sau ~1200 epoch, MSE cai thien khong dang ke voi thuat toan hien tai
 const DEFAULT_LR = 0.02;
 const DEFAULT_HOLDOUT = 1; // 1 = giu lai dung `block` ky cuoi de backtest trung thuc; 0 = khong backtest
 const DEFAULT_POOL_SIZE = 16;
@@ -21,6 +21,13 @@ const DEFAULT_W_PAIR = 1;
 const DEFAULT_W_TRIPLE = 8;
 const DEFAULT_W_QUAD = 40;
 const DEFAULT_MAX_OVERLAP = 4; // cam de xuat trung >= (MAX_OVERLAP+1) so voi bat ky ky nao trong lich su
+
+// So duoc chon vao pool = ket hop diem NN + tan suat "nong" trong 1 cua so dai
+// hon, SAU KHI loai cung cac so vua xuat hien gan day (cooldown).
+const DEFAULT_HOT_WINDOW = 30; // tinh tan suat "nong" trong bao nhieu ky gan day
+const DEFAULT_COOLDOWN = 4; // loai cung so da xuat hien trong bao nhieu ky gan nhat (3-5 theo yeu cau)
+const DEFAULT_NN_WEIGHT = 1; // trong so cua diem du doan NN khi ghep diem pool
+const DEFAULT_HOT_WEIGHT = 1; // trong so cua tan suat "nong" khi ghep diem pool
 
 function readNumberOption(name, defaultValue) {
   const prefix = `--${name}=`;
@@ -164,6 +171,71 @@ function topKNumbers(vector, k) {
   return vector.map((score, index) => ({ number: index + 1, score })).sort((a, b) => b.score - a.score).slice(0, k);
 }
 
+// Tan suat xuat hien cua tung so trong `hotWindow` ky ngay TRUOC asOfIndex.
+function computeHotFrequency(draws, asOfIndex, hotWindow) {
+  const freq = new Array(MAIN_MAX).fill(0);
+  const start = Math.max(0, asOfIndex - hotWindow);
+  for (let idx = start; idx < asOfIndex; idx += 1) {
+    for (const number of draws[idx].main) freq[number - 1] += 1;
+  }
+  return freq;
+}
+
+// Tap cac so bi CAM CHON vi da xuat hien trong `cooldown` ky ngay TRUOC asOfIndex.
+function computeCooldownSet(draws, asOfIndex, cooldown) {
+  const excluded = new Set();
+  const start = Math.max(0, asOfIndex - cooldown);
+  for (let idx = start; idx < asOfIndex; idx += 1) {
+    for (const number of draws[idx].main) excluded.add(number);
+  }
+  return excluded;
+}
+
+function minMaxNormalize(values) {
+  if (values.length === 0) return [];
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min;
+  return values.map((v) => (range > 0 ? (v - min) / range : 0));
+}
+
+// Xay pool: ket hop diem NN (du doan) + tan suat "nong" (hotWindow ky gan day),
+// SAU KHI loai cung cac so da xuat hien trong `cooldown` ky gan nhat. Ca hai
+// cua so (hotWindow, cooldown) deu tinh tren draws[0, asOfIndex) - khong bao gio
+// nhin thay du lieu sau thoi diem dang xet, giu dung nguyen tac khong ro ri.
+function buildPool(nnScores, draws, asOfIndex, hotWindow, cooldown, poolSize, nnWeight, hotWeight) {
+  const hotFreq = computeHotFrequency(draws, asOfIndex, hotWindow);
+  const excluded = computeCooldownSet(draws, asOfIndex, cooldown);
+
+  const eligible = [];
+  for (let i = 0; i < nnScores.length; i += 1) {
+    const number = i + 1;
+    if (!excluded.has(number)) eligible.push(i);
+  }
+
+  if (eligible.length < poolSize) {
+    console.log(
+      `  [canh bao] Chi con ${eligible.length} so hop le sau khi loai ${excluded.size} so vua ra trong ${cooldown} ky gan nhat` +
+        ` (< poolsize=${poolSize}). Dung het so hop le hien co.`,
+    );
+  }
+
+  const nnEligible = eligible.map((i) => nnScores[i]);
+  const hotEligible = eligible.map((i) => hotFreq[i]);
+  const nnNorm = minMaxNormalize(nnEligible);
+  const hotNorm = minMaxNormalize(hotEligible);
+
+  const scored = eligible.map((i, idx) => ({
+    number: i + 1,
+    nnScore: nnScores[i],
+    hotFreq: hotFreq[i],
+    blended: nnWeight * nnNorm[idx] + hotWeight * hotNorm[idx],
+  }));
+
+  scored.sort((a, b) => b.blended - a.blended || b.hotFreq - a.hotFreq);
+  return scored.slice(0, Math.min(poolSize, scored.length));
+}
+
 function trainNetwork(draws, window, hidden, epochs, lr, block, endExclusive, label) {
   const examples = buildExamples(draws, window, block, endExclusive);
   const net = createNetwork(window * MAIN_MAX, hidden, MAIN_MAX);
@@ -262,6 +334,20 @@ function scoreCombo(main, stats, weightsConfig) {
   return { pairScore, tripleScore, quadScore, total: w2 * pairScore + w3 * tripleScore + w4 * quadScore };
 }
 
+function scoreHotColdCombo(combo, stats, weightsConfig, recentFreq) {
+  const ranked = [...combo].sort((a, b) => recentFreq[b - 1] - recentFreq[a - 1] || a - b);
+  let best = null;
+  for (const hotCount of [2, 3, 4]) {
+    const hot = new Set(ranked.slice(0, hotCount));
+    const cold = new Set(ranked.slice(hotCount));
+    const scored = scoreCombo(combo, stats, weightsConfig);
+    if (!best || scored.total > best.total) {
+      best = { ...scored, hotCount, hotNumbers: [...hot].sort((a, b) => a - b), coldNumbers: [...cold].sort((a, b) => a - b) };
+    }
+  }
+  return best;
+}
+
 function hasNearDuplicate(main, quintSeen, maxOverlap) {
   if (maxOverlap >= MAIN_COUNT - 1) return false;
   return combinations(main, 5).some(([a, b, c, d, e]) => quintSeen.has(idx5(a, b, c, d, e)));
@@ -269,11 +355,13 @@ function hasNearDuplicate(main, quintSeen, maxOverlap) {
 
 // Pipeline day du: du doan pool tu 1 mang net + 1 bo thong ke cum (chi dung du
 // lieu truoc `asOfIndex`), roi chon ra bo 6 so diem cao nhat trong pool.
-function pickBestCombo(net, draws, asOfIndex, window, poolSize, clusterStats, weightsConfig, maxOverlap) {
+function pickBestCombo(net, draws, asOfIndex, window, poolSize, clusterStats, weightsConfig, maxOverlap, poolConfig) {
   const inputWindow = [];
   for (let w = asOfIndex - window; w < asOfIndex; w += 1) inputWindow.push(...encodeDraw(draws[w].main));
   const { out } = forward(net, inputWindow);
-  const pool = topKNumbers(out, poolSize);
+  const { hotWindow, cooldown, nnWeight, hotWeight } = poolConfig;
+  const pool = buildPool(out, draws, asOfIndex, hotWindow, cooldown, poolSize, nnWeight, hotWeight);
+  const recentFreq = computeHotFrequency(draws, asOfIndex, 6);
   const poolNumbers = pool.map((p) => p.number).sort((a, b) => a - b);
   const allCombos = combinations(poolNumbers, MAIN_COUNT);
 
@@ -282,7 +370,7 @@ function pickBestCombo(net, draws, asOfIndex, window, poolSize, clusterStats, we
   for (const combo of allCombos) {
     if (clusterStats.seenResults.has(resultKey(combo))) { skippedSeen += 1; continue; }
     if (hasNearDuplicate(combo, clusterStats.quintSeen, maxOverlap)) { skippedNearDup += 1; continue; }
-    const scored = scoreCombo(combo, clusterStats, weightsConfig);
+    const scored = scoreHotColdCombo(combo, clusterStats, weightsConfig, recentFreq);
     if (!best || scored.total > best.total) best = { main: combo, ...scored };
   }
   return { pool, best, skippedSeen, skippedNearDup, comboCount: allCombos.length };
@@ -322,6 +410,10 @@ function main() {
   const w3 = readFloatOption("w3", DEFAULT_W_TRIPLE);
   const w4 = readFloatOption("w4", DEFAULT_W_QUAD);
   const maxOverlap = readNumberOption("maxoverlap", DEFAULT_MAX_OVERLAP);
+  const hotWindow = readNumberOption("hotwindow", DEFAULT_HOT_WINDOW);
+  const cooldown = readNumberOption("cooldown", DEFAULT_COOLDOWN);
+  const nnWeight = readFloatOption("nnweight", DEFAULT_NN_WEIGHT);
+  const hotWeight = readFloatOption("hotweight", DEFAULT_HOT_WEIGHT);
   const dataArgument = readStringOption("data", "json/reverb.45.json");
   const dataFile = path.resolve(process.cwd(), dataArgument);
 
@@ -340,6 +432,11 @@ function main() {
   console.log(`Kien truc: input ${window}x${MAIN_MAX} -> hidden ${hidden} (sigmoid) -> output ${MAIN_MAX} (LINEAR, hoi quy 0..${block})`);
 
   const weightsConfig = { w2, w3, w4 };
+  const poolConfig = { hotWindow, cooldown, nnWeight, hotWeight };
+  console.log(
+    `Pool: ket hop diem NN (trong so ${nnWeight}) + tan suat nong trong ${hotWindow} ky (trong so ${hotWeight}),` +
+      ` loai cung so da ra trong ${cooldown} ky gan nhat.`,
+  );
   const randomBaselinePerDraw = (MAIN_COUNT * MAIN_COUNT) / MAIN_MAX;
   const randomBaselineTotal = randomBaselinePerDraw * block;
 
@@ -352,7 +449,7 @@ function main() {
 
     const btNet = trainNetwork(draws, window, hidden, epochs, lr, block, trainEnd, "backtest");
     const btClusterStats = calculateClusterStatistics(draws, halfLife, trainEnd);
-    const btResult = pickBestCombo(btNet, draws, trainEnd, window, poolSize, btClusterStats, weightsConfig, maxOverlap);
+    const btResult = pickBestCombo(btNet, draws, trainEnd, window, poolSize, btClusterStats, weightsConfig, maxOverlap, poolConfig);
 
     if (!btResult.best) {
       console.log("\n[backtest] KHONG tim duoc to hop hop le trong pool luc backtest (thu tang --poolsize).");
@@ -386,11 +483,13 @@ function main() {
   console.log(`\n=== DU DOAN THUC TE cho ${block} ky tiep theo (dung toan bo ${draws.length} ky da co) ===`);
   const fullNet = trainNetwork(draws, window, hidden, epochs, lr, block, draws.length, "thuc te");
   const fullClusterStats = calculateClusterStatistics(draws, halfLife, draws.length);
-  const fullResult = pickBestCombo(fullNet, draws, draws.length, window, poolSize, fullClusterStats, weightsConfig, maxOverlap);
+  const fullResult = pickBestCombo(fullNet, draws, draws.length, window, poolSize, fullClusterStats, weightsConfig, maxOverlap, poolConfig);
 
   console.log(
     `\nPool du doan (${poolSize} so): ` +
-      fullResult.pool.map((p) => `${formatNumber(p.number)}(${p.score.toFixed(1)})`).join(", "),
+      fullResult.pool
+        .map((p) => `${formatNumber(p.number)}(blend ${p.blended.toFixed(2)}, nn=${p.nnScore.toFixed(1)}, nong=${p.hotFreq})`)
+        .join(", "),
   );
   console.log(
     `(Da loai ${fullResult.skippedSeen} bo trung lich su dung, ${fullResult.skippedNearDup} bo gan trung >=${maxOverlap + 1}/6 so voi 1 ky bat ky, trong ${fullResult.comboCount} to hop pool.)`,
@@ -406,6 +505,7 @@ function main() {
     `\n>>> BO SO DE CHOI LAP LAI TRONG ${block} KY TOI: ${formatMain(best.main)}` +
       ` | tong diem ${best.total.toFixed(2)} (cap ${best.pairScore.toFixed(2)}, bo-ba ${best.tripleScore.toFixed(2)}, bo-tu ${best.quadScore.toFixed(2)})`,
   );
+  console.log(`Phan bo diem cao nhat: ${best.hotCount} nong [${formatMain(best.hotNumbers)}] + ${MAIN_COUNT - best.hotCount} lanh [${formatMain(best.coldNumbers)}] (xep theo tan suat 6 ky gan nhat).`);
 
   const explanation = explainCombo(best.main, fullClusterStats);
   console.log("\nCac bo BA trong bo nay, so lan da tung ve chung (tho):");
