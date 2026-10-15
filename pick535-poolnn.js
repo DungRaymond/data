@@ -336,19 +336,27 @@ function pickBestCombo(net, draws, asOfIndex, window, poolSize, clusterStats, we
   const { out } = forward(net, inputWindow);
   const { hotWindow, cooldown, nnWeight, hotWeight } = poolConfig;
   const pool = buildPool(out, draws, asOfIndex, hotWindow, cooldown, poolSize, nnWeight, hotWeight);
-  const poolNumbers = pool.map((p) => p.number).sort((a, b) => a - b);
-  const allMainCombos = combinations(poolNumbers, MAIN_COUNT);
+  const recentFreq = computeHotFrequency(draws, asOfIndex, 6);
+  const hotPool = new Set([...pool]
+    .sort((a, b) => recentFreq[b.number - 1] - recentFreq[a.number - 1] || a.number - b.number)
+    .slice(0, Math.ceil(pool.length / 2))
+    .map((p) => p.number));
+  const coldPool = new Set(pool.map((p) => p.number).filter((number) => !hotPool.has(number)));
+  const allMainCombos = combinations(pool.map((p) => p.number).sort((a, b) => a - b), MAIN_COUNT)
+    .filter((combo) => [2, 3].some((hotCount) => combo.filter((number) => hotPool.has(number)).length === hotCount));
 
   let best = null;
   let skippedMainSeen = 0, skippedFullSeen = 0;
   for (const mainCombo of allMainCombos) {
     if (clusterStats.mainOnlyRaw.has(mainKey(mainCombo))) { skippedMainSeen += 1; continue; }
+    const hotNumbers = mainCombo.filter((number) => hotPool.has(number)).sort((a, b) => a - b);
+    const coldNumbers = mainCombo.filter((number) => coldPool.has(number)).sort((a, b) => a - b);
     const { pairScore, tripleScore, quadScore, mainScore } = scoreMainCombo(mainCombo, clusterStats, weightsConfig);
     for (let special = SPECIAL_MIN; special <= SPECIAL_MAX; special += 1) {
       if (clusterStats.seenResults.has(resultKey(mainCombo, special))) { skippedFullSeen += 1; continue; }
       const specialScore = scoreSpecial(mainCombo, special, clusterStats.mainSpecialPairs);
       const total = mainScore + specialScore;
-      if (!best || total > best.total) best = { main: mainCombo, special, pairScore, tripleScore, quadScore, specialScore, total };
+      if (!best || total > best.total) best = { main: mainCombo, special, hotNumbers, coldNumbers, pairScore, tripleScore, quadScore, specialScore, total };
     }
   }
   return { pool, best, skippedMainSeen, skippedFullSeen, comboCount: allMainCombos.length };
@@ -490,6 +498,7 @@ function main() {
     `\n>>> BO SO DE CHOI LAP LAI TRONG ${block} KY TOI: ${formatMain(best.main)} | DB ${formatNumber(best.special)}` +
       ` | tong diem ${best.total.toFixed(2)} (cap ${best.pairScore.toFixed(2)}, bo-ba ${best.tripleScore.toFixed(2)}, bo-tu ${best.quadScore.toFixed(2)}, DB ${best.specialScore.toFixed(2)})`,
   );
+  console.log(`Phan bo: ${best.hotNumbers.length} nong [${formatMain(best.hotNumbers)}] + ${best.coldNumbers.length} lanh [${formatMain(best.coldNumbers)}] (xep pool theo tan suat 6 ky gan nhat).`);
 
   const explanation = explainCombo(best.main, fullClusterStats);
   console.log("\nCac bo BA (trong 5 so chinh) da tung ve chung (tho):");
@@ -497,12 +506,6 @@ function main() {
   console.log("\nCac bo TU (trong 5 so chinh) da tung ve chung:");
   explanation.quads.forEach(({ group, raw }) => console.log(`  ${formatMain(group)} : ${raw} lan`));
 
-  // console.log(`\nNeu choi co dinh bo nay ${block} ky lien tiep, so trung CHINH ky vong (ngau nhien): ${randomBaselineMainTotal.toFixed(2)} / ${block * MAIN_COUNT}; so lan trung DAC BIET ky vong: ${randomBaselineSpecialTotal.toFixed(2)} / ${block}.`);
-  // console.log("Luu y: day chi la con so ky vong ly thuyet cho MOI bo (bat ke chon nhu the nao). Xo so la cac");
-  // console.log("su kien DOC LAP, ket qua ky truoc khong anh huong ky sau.");
-  // console.log(
-  //   `Xac suat trung Jackpot ly thuyet moi ky van la 1/${THEORETICAL_ODDS.toLocaleString("vi-VN")}, khong doi du choi 1 hay nhieu ky.`,
-  // );
 }
 
 try {
