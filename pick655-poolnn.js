@@ -347,15 +347,20 @@ function pickBestCombo(net, draws, asOfIndex, window, poolSize, clusterStats, we
   const { out } = forward(net, inputWindow);
   const { hotWindow, cooldown, nnWeight, hotWeight } = poolConfig;
   const pool = buildPool(out, draws, asOfIndex, hotWindow, cooldown, poolSize, nnWeight, hotWeight);
-  const poolNumbers = pool.map((p) => p.number).sort((a, b) => a - b);
-  const allCombos = combinations(poolNumbers, MAIN_COUNT);
+  const recentFreq = computeHotFrequency(draws, asOfIndex, 10);
+  const hotPool = new Set([...pool].sort((a, b) => recentFreq[b.number - 1] - recentFreq[a.number - 1] || a.number - b.number).slice(0, Math.ceil(pool.length / 2)).map((p) => p.number));
+  const coldPool = new Set(pool.map((p) => p.number).filter((number) => !hotPool.has(number)));
+  const allCombos = combinations(pool.map((p) => p.number).sort((a, b) => a - b), MAIN_COUNT)
+    .filter((combo) => [2, 3, 4].some((hotCount) => combo.filter((number) => hotPool.has(number)).length === hotCount));
 
   let best = null;
   let skippedSeen = 0, skippedNearDup = 0;
   for (const combo of allCombos) {
     if (clusterStats.seenResults.has(resultKey(combo))) { skippedSeen += 1; continue; }
     if (hasNearDuplicate(combo, clusterStats.quintSeen, maxOverlap)) { skippedNearDup += 1; continue; }
-    const scored = scoreCombo(combo, clusterStats, weightsConfig);
+    const hotNumbers = combo.filter((number) => hotPool.has(number)).sort((a, b) => a - b);
+    const coldNumbers = combo.filter((number) => coldPool.has(number)).sort((a, b) => a - b);
+    const scored = { ...scoreCombo(combo, clusterStats, weightsConfig), hotCount: hotNumbers.length, hotNumbers, coldNumbers };
     if (!best || scored.total > best.total) best = { main: combo, ...scored };
   }
   return { pool, best, skippedSeen, skippedNearDup, comboCount: allCombos.length };
@@ -490,6 +495,7 @@ function main() {
     `\n>>> BO SO DE CHOI LAP LAI TRONG ${block} KY TOI: ${formatMain(best.main)}` +
       ` | tong diem ${best.total.toFixed(2)} (cap ${best.pairScore.toFixed(2)}, bo-ba ${best.tripleScore.toFixed(2)}, bo-tu ${best.quadScore.toFixed(2)})`,
   );
+  console.log(`Phan bo: ${best.hotCount} nong [${formatMain(best.hotNumbers)}] + ${MAIN_COUNT - best.hotCount} lanh [${formatMain(best.coldNumbers)}] (theo tan suat 6 ky gan nhat).`);
 
   const explanation = explainCombo(best.main, fullClusterStats);
   console.log("\nCac bo BA trong bo nay, so lan da tung ve chung (tho):");
@@ -497,12 +503,6 @@ function main() {
   console.log("\nCac bo TU trong bo nay, so lan da tung ve chung:");
   explanation.quads.forEach(({ group, raw }) => console.log(`  ${formatMain(group)} : ${raw} lan`));
 
-  // console.log(`\nNeu choi co dinh bo nay ${block} ky lien tiep, so trung KY VONG neu moi thu la ngau nhien doc lap: ${randomBaselineTotal.toFixed(2)} / ${block * MAIN_COUNT} luot so.`);
-  // console.log("Luu y: day chi la con so ky vong ly thuyet cho MOI bo (bat ke chon nhu the nao) - khong phai");
-  // console.log("uu the rieng cua bo nay. Xo so la cac su kien DOC LAP, ket qua ky truoc khong anh huong ky sau.");
-  // console.log(
-  //   `Xac suat trung Jackpot ly thuyet moi ky van la 1/${THEORETICAL_ODDS.toLocaleString("vi-VN")}, khong doi du choi 1 hay nhieu ky.`,
-  // );
 }
 
 try {
