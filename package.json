@@ -36,6 +36,12 @@
     "nn:655": "node pick655-poolnn.js --data=json/reverb.55.json --epochs=1400",
     "nn:645": "node pick645-poolnn.js --data=json/reverb.45.json --epochs=1400",
     "nn:535": "node pick535-poolnn.js --data=json/reverb.35.json --epochs=1400",
+    "retrain:645": "node pick645-retrain.js --data=json/reverb.45.json",
+    "retrain:655": "node pick655-retrain.js --data=json/reverb.55.json",
+    "retrain:535": "node pick535-retrain.js --data=json/reverb.35.json",
+    "predict:645": "node pick645-retrain.js --data=json/reverb.45.json --predict",
+    "predict:655": "node pick655-retrain.js --data=json/reverb.55.json --predict",
+    "predict:535": "node pick535-retrain.js --data=json/reverb.35.json --predict",
     "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
   },
   "dependencies": {
