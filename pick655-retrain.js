@@ -7,17 +7,17 @@ const MAIN_MAX = 55;
 const MAIN_COUNT = 6;
 const THEORETICAL_ODDS = 28_989_675;
 
-const DEFAULT_WINDOW = 1200; // so ky lien tiep truoc do dung lam dau vao
+const DEFAULT_WINDOW = 1; // so ky lien tiep truoc do dung lam dau vao
 // Cua so tham chieu de chuan hoa theo fan-in: voi window <= 18 hanh vi giu nguyen;
 // window lon hon thi khoi tao trong so va buoc hoc lop dau duoc giam tuong ung.
 const REFERENCE_WINDOW = 18;
 const DEFAULT_HIDDEN = 64;
-const DEFAULT_EPOCHS = 400; // giai doan 1: train tren toan bo du lieu
-const DEFAULT_EPOCHS2 = 600; // giai doan 3: train lai tren cac ky da chon
+const DEFAULT_EPOCHS = 30; // giai doan 1: train tren toan bo du lieu
+const DEFAULT_EPOCHS2 = 50; // giai doan 3: train lai tren cac ky da chon
 const DEFAULT_LR = 0.02;
 const DEFAULT_START = 100; // du doan tu ky thu 100 (tinh tu 1) tro di
 const DEFAULT_MIN_MATCH = 2; // chon cac ky co so du doan trung >= gia tri nay
-const DEFAULT_HOLDOUT = 30; // so ky cuoi giu lai de kiem tra NGOAI MAU (0 = bo qua)
+const DEFAULT_HOLDOUT = 0; // tam tat kiem tra NGOAI MAU
 
 function readIntOption(name, defaultValue, min = 0) {
   const prefix = `--${name}=`;

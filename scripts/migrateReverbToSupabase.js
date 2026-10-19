@@ -5,6 +5,7 @@ import { fetchLotteryRows, upsertLotteryRows } from '../lib/supabaseRest.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BATCH_SIZE = 500;
+const RECENT_TERM_COUNT = 100;
 
 const SOURCES = [
   {
@@ -118,13 +119,16 @@ async function migrateSource(source) {
     throw new Error(`${source.file}: duplicate terms found`);
   }
 
-  for (let offset = 0; offset < rows.length; offset += BATCH_SIZE) {
-    await upsertLotteryRows(rows.slice(offset, offset + BATCH_SIZE));
+  const latestTerm = Math.max(...rows.map(({ term }) => term));
+  const recentRows = rows.filter((row) => row.term > latestTerm - RECENT_TERM_COUNT);
+
+  for (let offset = 0; offset < recentRows.length; offset += BATCH_SIZE) {
+    await upsertLotteryRows(recentRows.slice(offset, offset + BATCH_SIZE));
   }
 
   const storedRows = await fetchLotteryRows(source.code);
   const storedByTerm = new Map(storedRows.map((row) => [Number(row.term), row]));
-  const missingOrChanged = rows.filter((row) => {
+  const missingOrChanged = recentRows.filter((row) => {
     const stored = storedByTerm.get(row.term);
     return !stored
       || stored.draw_date !== row.draw_date
@@ -136,7 +140,7 @@ async function migrateSource(source) {
     throw new Error(`${source.code}: ${missingOrChanged.length} rows failed verification`);
   }
 
-  return { game: source.code, rows: rows.length };
+  return { game: source.code, rows: recentRows.length };
 }
 
 loadEnvFile('.env.local');
