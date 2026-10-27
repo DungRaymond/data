@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả đúng phương pháp đã dùng để tạo bộ số gợi ý Lotto 5/35 trong repo này. Đây là thuật toán **xếp hạng theo thống kê lịch sử**, không phải mô hình dự đoán kết quả quay số.
 
-Mã nguồn có thể chạy nằm tại `analyze535.js`. Chạy với thiết lập mặc định:
+Mã nguồn có thể chạy nằm tại `scripts/analysis/analyze535.js`. Chạy với thiết lập mặc định:
 
 ```bash
 npm run analyze:535
@@ -11,7 +11,7 @@ npm run analyze:535
 Có thể đổi số kỳ gần đây, số lượng tần suất hiển thị hoặc file đầu vào:
 
 ```bash
-node analyze535.js --recent=60 --top=15 --suggestions=5 --data=json/reverb.35.json
+node scripts/analysis/analyze535.js --recent=60 --top=15 --suggestions=5 --data=json/reverb.35.json
 ```
 
 ## Dữ liệu đầu vào

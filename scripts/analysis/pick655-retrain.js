@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { logPrediction } from "./predictionLog.js";
 
 const GAME_NAME = "POWER 6/55 (NN train 2 giai doan: train toan bo -> chon ky trung >= N so -> train lai)";
 const MAIN_MIN = 1;
@@ -383,6 +384,7 @@ function main() {
     const net = restoreNetwork(saved.net, cfg.window * MAIN_MAX, cfg.hidden, MAIN_MAX);
     const prediction = bestCombination(forward(net, window).out, new Set(draws.map((d) => d.main.join("-"))));
     const numbers = prediction.numbers.sort((a, b) => a - b);
+    logPrediction({ game: String(MAIN_MAX), sourceTerm: draws.at(-1).term, numbers, special: null, model: path.relative(process.cwd(), modelFile), mode: "predict" });
     console.log(`${GAME_NAME}\nDu lieu moi nhat: ky ${draws.at(-1).term}\nDu doan: ${formatMain(numbers)}`);
     console.log(`Diem to hop: z=${prediction.z.toFixed(3)}, diem=${prediction.finalScore.toFixed(6)}`);
     return;
@@ -420,6 +422,8 @@ function main() {
   const next1 = bestCombination(forward(main1.net1, nextWindow).out, historySet);
   const next3 = bestCombination(forward(main1.net2, nextWindow).out, historySet);
   const sortedNumbers = (list) => [...list.numbers].sort((a, b) => a - b);
+  const numbers = sortedNumbers(next3);
+  logPrediction({ game: String(MAIN_MAX), sourceTerm: draws.at(-1).term, numbers, special: null, model: path.relative(process.cwd(), modelFile), mode: "retrain" });
 
   console.log(`\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
   console.log(

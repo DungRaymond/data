@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { logPrediction } from "./predictionLog.js";
 
 const GAME_NAME = "LOTTO 5/35";
 const MAIN_MIN = 1;
@@ -474,6 +475,7 @@ function main() {
     const specialNet = restoreSpecialWeights(saved.specialNet, cfg.hidden);
     const special = topNumbers(specialForward(specialNet, window).output, 1)[0];
     const numbers = prediction.numbers.sort((a, b) => a - b);
+    logPrediction({ game: String(MAIN_MAX), sourceTerm: draws.at(-1).term, numbers, special: special.number, model: path.relative(process.cwd(), modelFile), mode: "predict" });
     console.log(`${GAME_NAME}\\nDu lieu moi nhat: ky ${draws.at(-1).term}\\nDu doan: ${formatMain(numbers)} | DB ${formatNumber(special.number)}`);
     console.log(`Diem to hop: z=${prediction.z.toFixed(3)}, diem=${prediction.finalScore.toFixed(6)}`);
     return;
@@ -521,6 +523,8 @@ function main() {
   const next3 = bestCombination(forward(main1.net2, nextWindow).out, historySet);
   const nextSpecial = topNumbers(specialForward(specialNet, nextWindow).output, 1)[0];
   const sortedNumbers = (list) => [...list.numbers].sort((a, b) => a - b);
+  const numbers = sortedNumbers(next3);
+  logPrediction({ game: String(MAIN_MAX), sourceTerm: draws.at(-1).term, numbers, special: nextSpecial.number, model: path.relative(process.cwd(), modelFile), mode: "retrain" });
 
   console.log(`\\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
   console.log(

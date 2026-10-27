@@ -27,8 +27,10 @@ Không có ORM hay client Supabase riêng; kết nối database được thực 
 - `public/`: các báo cáo Markdown công khai.
 - `styles/`: CSS global và CSS module.
 - `utils/`: script thử nghiệm/tiện ích; không phải toàn bộ đều là một phần của build.
-- Các script root `a35.js`, `c35.js`, `d35.js`: tạo stat, collection và mode list.
-- `analyze*.js`: công cụ phân tích/chấm điểm bộ số độc lập.
+- `scripts/pipeline/`: tạo stat, collection và mode list từ dữ liệu xổ số.
+- `scripts/analysis/`: công cụ phân tích/chấm điểm và huấn luyện model.
+- `scripts/lookup/`: tra cứu dữ liệu ringed theo game.
+- `scripts/checks/`: script kiểm tra/thử nghiệm.
 
 ## Game và quy ước dữ liệu
 
