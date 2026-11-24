@@ -1,10 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { logPrediction } from "../predictionLog.js";
+import {
+  randomMatchDistribution,
+  theoreticalRandomStats,
+  evaluateFrequencyBaseline,
+  evaluateRandomBaseline,
+  printBaselineComparison,
+} from "./baselines.js";
 import { DEFAULT_HYPERPARAMS } from "./gameConfig.js";
 import { createNetwork, cloneNetwork, restoreNetwork, forward, trainNetwork } from "./nn.js";
 import { readIntOption, readFloatOption, readStringOption, readBooleanFlag } from "./options.js";
 import { createRng, meanAndStd } from "./rng.js";
+
+export { randomMatchDistribution };
 
 export function formatNumber(number) {
   return String(number).padStart(2, "0");
@@ -12,24 +21,6 @@ export function formatNumber(number) {
 
 export function formatMain(main) {
   return main.map(formatNumber).join(" - ");
-}
-
-function binomial(n, k) {
-  if (k < 0 || k > n) return 0;
-  let result = 1;
-  for (let i = 0; i < k; i += 1) result = (result * (n - i)) / (i + 1);
-  return result;
-}
-
-/**
- * Exact hypergeometric match distribution when picking `mainCount` out of `mainMax` at random.
- */
-export function randomMatchDistribution(mainMax, mainCount) {
-  const total = binomial(mainMax, mainCount);
-  return Array.from(
-    { length: mainCount + 1 },
-    (_, k) => (binomial(mainCount, k) * binomial(mainMax - mainCount, mainCount - k)) / total,
-  );
 }
 
 /**
@@ -373,6 +364,21 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
 
       holdoutReport = { size: testExamples.length, gd1Avg: outGd1.average, gd3Avg: outGd3.average };
 
+      const theo = theoreticalRandomStats(gameCfg);
+      const freqSummary = evaluateFrequencyBaseline(draws, testExamples, gameCfg);
+      const simRandomSummary = evaluateRandomBaseline(testExamples, gameCfg, createRng(cfg.seed));
+
+      let gd1Row = {
+        label: "NN-GD1",
+        avgText: `${outGd1.average.toFixed(3)}/${gameCfg.mainCount}`,
+        atLeast2Text: `${(summaryAtLeast2(outGd1) * 100).toFixed(2)}%`,
+      };
+      let gd3Row = {
+        label: "NN-GD3",
+        avgText: `${outGd3.average.toFixed(3)}/${gameCfg.mainCount}`,
+        atLeast2Text: `${(summaryAtLeast2(outGd3) * 100).toFixed(2)}%`,
+      };
+
       if (cfg.runs > 1) {
         const gd1Runs = [outGd1];
         const gd3Runs = [outGd3];
@@ -402,7 +408,37 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
             ` | >=2: ${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
         );
         holdoutReport = { size: testExamples.length, gd1Avg: gd1Avg.mean, gd3Avg: gd3Avg.mean };
+        gd1Row = {
+          label: "NN-GD1",
+          avgText: `${gd1Avg.mean.toFixed(3)} +/- ${gd1Avg.std.toFixed(3)}`,
+          atLeast2Text: `${gd1At2.mean.toFixed(2)}% +/- ${gd1At2.std.toFixed(2)}%`,
+        };
+        gd3Row = {
+          label: "NN-GD3",
+          avgText: `${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}`,
+          atLeast2Text: `${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
+        };
       }
+
+      printBaselineComparison(
+        [
+          {
+            label: "Ngau nhien",
+            avgText: `${theo.average.toFixed(3)}/${gameCfg.mainCount}`,
+            atLeast2Text: `${(theo.atLeast2 * 100).toFixed(2)}%`,
+          },
+          {
+            label: "Tan suat",
+            avgText: `${freqSummary.average.toFixed(3)}/${gameCfg.mainCount}`,
+            atLeast2Text: `${(summaryAtLeast2(freqSummary) * 100).toFixed(2)}%`,
+          },
+          gd1Row,
+          gd3Row,
+        ],
+        simRandomSummary,
+        cfg.seed,
+        gameCfg,
+      );
     }
   } else if (cfg.runs > 1) {
     console.log(`\n--holdout=0 nen khong co tong hop ngoai mau qua ${cfg.runs} runs.`);
