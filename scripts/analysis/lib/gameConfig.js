@@ -1,6 +1,9 @@
 /**
  * Shared default training hyperparameters and per-game configuration table.
  */
+export const HONEST_MODEL_NOTICE =
+  "Luu y: walk-forward (xem docs/results_phase2_1.md) cho thay mo hinh khong khac ngau nhien; day chi la cong cu minh hoa.";
+
 export const DEFAULT_HYPERPARAMS = {
   window: 1,
   hidden: 64,

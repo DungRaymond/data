@@ -10,7 +10,7 @@ import {
   evaluateRandomBaseline,
   printBaselineComparison,
 } from "./baselines.js";
-import { DEFAULT_HYPERPARAMS } from "./gameConfig.js";
+import { DEFAULT_HYPERPARAMS, HONEST_MODEL_NOTICE } from "./gameConfig.js";
 import { createNetwork, cloneNetwork, restoreNetwork, forward, trainNetwork } from "./nn.js";
 import { readIntOption, readFloatOption, readStringOption, readBooleanFlag } from "./options.js";
 import { createRng, meanAndStd } from "./rng.js";
@@ -313,6 +313,7 @@ export async function runRetrainCli(gameCfg, specialHooks = null) {
     finalTest: readBooleanFlag("final-test"),
     yes: readBooleanFlag("yes"),
     noLog: readBooleanFlag("no-log"),
+    quietNotice: readBooleanFlag("quiet-notice"),
   };
   const dataArgument = readStringOption("data", gameCfg.defaultData);
   const dataFile = path.resolve(process.cwd(), dataArgument);
@@ -387,6 +388,7 @@ export async function runRetrainCli(gameCfg, specialHooks = null) {
       console.log(`${gameCfg.gameName}\nDu lieu moi nhat: ky ${draws.at(-1).term}\nDu doan: ${formatMain(numbers)}`);
     }
     console.log(`Diem to hop: z=${prediction.z.toFixed(3)}, diem=${prediction.finalScore.toFixed(6)}`);
+    if (!cfg.quietNotice) console.log(HONEST_MODEL_NOTICE);
     return;
   }
 
@@ -666,4 +668,5 @@ export async function runRetrainCli(gameCfg, specialHooks = null) {
       `- Xo so la cac su kien doc lap; xac suat Jackpot ly thuyet van la 1/${gameCfg.theoreticalOdds.toLocaleString("vi-VN")} moi ky.`,
     );
   }
+  if (!cfg.quietNotice) console.log(HONEST_MODEL_NOTICE);
 }

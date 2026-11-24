@@ -296,6 +296,9 @@ function printScoreReport(report, malformedCount, includeExperimental = false) {
           `  So dac biet: trung ${s.specialHits}/${s.specialEvaluated} (${((s.specialHits / s.specialEvaluated) * 100).toFixed(2)}%, ngau nhien: ${(100 / 12).toFixed(2)}%)`,
         );
       }
+      if (s.size < 200) {
+        console.log("  -> chua du mau (<200), khong ket luan");
+      }
     }
   }
 

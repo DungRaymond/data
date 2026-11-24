@@ -1,5 +1,13 @@
 # Hướng dẫn quy trình Train & Dự đoán (535 / 645 / 655)
 
+> [!IMPORTANT]
+> **Kết luận đánh giá P2.1 (ngày 2026-11-24, walk-forward 10 seed):**
+> - **535** (`00401..00877`, 477 kỳ): `NN-GD1` `z = 0.30`, `NN-GD3` `z = 0.52`
+> - **645** (`00501..01392`, 892 kỳ): `NN-GD1` `z = 0.46`, `NN-GD3` `z = 0.07`
+> - **655** (`00501..01227`, 727 kỳ): `NN-GD1` `z = -0.02`, `NN-GD3` `z = -0.40`
+>
+> **Các kỳ xổ số độc lập, mô hình không tăng cơ hội trúng** (tất cả đều có `|z| < 2`, ngang ngẫu nhiên và không thắng Tần suất). Hệ thống chỉ đóng vai trò công cụ minh họa và theo dõi dài hạn.
+
 ## 1. Quy trình hằng ngày
 
 1. **Cập nhật kết quả mới nhất** (chỉ chạy khi cần kéo dữ liệu mới từ Vietlott):

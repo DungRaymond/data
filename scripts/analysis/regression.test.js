@@ -67,6 +67,7 @@ test("regression CLI: retrain + predict round-trip on fixture with --no-log", ()
     assert.match(trainOut, /KIEM TRA NGOAI MAU \(KET LUAN CHINH\)/);
     assert.match(trainOut, /SO SANH NGOAI MAU \(20 ky\):/);
     assert.match(trainOut, /CANH BAO: Ket qua ngoai mau khong khac ngau nhien/);
+    assert.match(trainOut, /walk-forward \(xem docs\/results_phase2_1\.md\)/);
 
     const predictOut = execFileSync(
       process.execPath,
@@ -81,6 +82,22 @@ test("regression CLI: retrain + predict round-trip on fixture with --no-log", ()
       { encoding: "utf8" },
     );
     assert.match(predictOut, /Du doan: \d{2} - \d{2} - \d{2} - \d{2} - \d{2} - \d{2}/);
+    assert.match(predictOut, /walk-forward \(xem docs\/results_phase2_1\.md\)/);
+
+    const quietOut = execFileSync(
+      process.execPath,
+      [
+        "scripts/analysis/pick645-retrain.js",
+        `--data=${FIXTURE_PATH}`,
+        "--hidden=16",
+        "--no-log",
+        "--quiet-notice",
+        "--predict",
+        `--model=${modelPath}`,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.doesNotMatch(quietOut, /walk-forward \(xem docs\/results_phase2_1\.md\)/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
