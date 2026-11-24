@@ -13,14 +13,6 @@
     "analyze:535": "node scripts/analysis/analyze535.js",
     "analyze:645": "node scripts/analysis/analyze645.js",
     "analyze:655": "node scripts/analysis/analyze655.js",
-    "pick535": "node pick535.js",
-    "pick645": "node pick645.js",
-    "pick655": "node pick655.js",
-    "cluster:535": "node pick535-cluster.js",
-    "independent:535": "node pick535-independent.js",
-    "horizon:535": "node pick535-horizon.js",
-    "cluster:645": "node pick645-cluster.js",
-    "cluster:655": "node pick655-cluster.js",
     "analyze:sum655": "node scripts/analysis/analyzeSum655.js",
     "migrate:supabase": "node scripts/migrateReverbToSupabase.js",
     "mig": "npm run reverb && npm run migrate:supabase",
@@ -52,8 +44,7 @@
     "final-test:655": "node scripts/analysis/pick655-retrain.js --data=json/reverb.55.json --final-test --no-log --model=models/_tmp.json",
     "test": "node --test \"scripts/analysis/*.test.js\" \"scripts/analysis/test-*.js\"",
     "train:all": "npm run retrain:535 && npm run retrain:645 && npm run retrain:655",
-    "weekly": "npm run reverb && npm run train:all && npm run score",
-    "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
+    "weekly": "npm run reverb && npm run train:all && npm run score"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",
