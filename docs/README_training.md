@@ -20,9 +20,11 @@
    npm run score
    # thêm --write để xuất ra json/predictions.scored.json
    ```
-4. **Chạy kiểm thử tự động**:
+4. **Chạy kiểm thử tự động & walk-forward**:
    ```bash
    npm test
+   npm run wf:645              # walk-forward 5 seed cho 645 (tương tự wf:535, wf:655)
+   npm run final-test:645      # test khóa (hỏi xác nhận y/N; chỉ dùng khi chốt quyết định)
    ```
 
 ## 2. Ý nghĩa các chỉ số trong báo cáo

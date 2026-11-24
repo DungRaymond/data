@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import readline from "node:readline/promises";
 import { execSync } from "node:child_process";
 import { logPrediction } from "../predictionLog.js";
 import {
@@ -272,10 +273,30 @@ function appendLockedTestLog(gameCfg, cfg, termRange, size, gd1Stats, gd3Stats) 
   console.log(`Da ghi ket qua test khoa vao: ${logPath}`);
 }
 
+async function confirmFinalTest(yesFlag) {
+  console.log("\nCANH BAO: --final-test chi dung khi chot quyet dinh! Khong chinh model theo ket qua roi chay lai.");
+  if (yesFlag) return true;
+  if (!process.stdin.isTTY) {
+    console.log("Khong co TTY; huy --final-test (truyen --yes de xac nhan chay khong tuong tac).");
+    return false;
+  }
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = (await rl.question("Ban co chac chan muon chay --final-test tren tap test khoa? (y/N): ")).trim().toLowerCase();
+    if (answer !== "y" && answer !== "yes") {
+      console.log("Da huy --final-test.");
+      return false;
+    }
+    return true;
+  } finally {
+    rl.close();
+  }
+}
+
 /**
  * Execute the CLI retrain/predict flow for a given game config and optional special-number hooks.
  */
-export function runRetrainCli(gameCfg, specialHooks = null) {
+export async function runRetrainCli(gameCfg, specialHooks = null) {
   const cfg = {
     window: readIntOption("window", DEFAULT_HYPERPARAMS.window, 1),
     hidden: readIntOption("hidden", DEFAULT_HYPERPARAMS.hidden, 1),
@@ -290,6 +311,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     fresh: readBooleanFlag("fresh"),
     noStage3: readBooleanFlag("no-stage3"),
     finalTest: readBooleanFlag("final-test"),
+    yes: readBooleanFlag("yes"),
     noLog: readBooleanFlag("no-log"),
   };
   const dataArgument = readStringOption("data", gameCfg.defaultData);
@@ -396,6 +418,10 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
   if (cfg.finalTest && lockedIndex === -1) {
     throw new Error(`Khong tim thay ky lockedTestFrom=${gameCfg.lockedTestFrom} trong du lieu.`);
   }
+  if (cfg.finalTest) {
+    const ok = await confirmFinalTest(cfg.yes);
+    if (!ok) return;
+  }
 
   // ===== KIEM TRA NGOAI MAU (KET LUAN CHINH) =====
   if (cfg.finalTest || cfg.holdout > 0) {
@@ -414,7 +440,6 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
       console.log(`\n--holdout=${cfg.holdout} qua lon so voi du lieu, bo qua kiem tra ngoai mau.`);
     } else {
       if (cfg.finalTest) {
-        console.log("\nCANH BAO: --final-test chi dung khi chot quyet dinh! Khong chinh model theo ket qua roi chay lai.");
         console.log(
           `\n================ KIEM TRA TEST KHOA (--final-test): ky ${draws[trainEnd].term}..${draws[holdoutEnd - 1].term} (${holdoutEnd - trainEnd} ky) ================`,
         );

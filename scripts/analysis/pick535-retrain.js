@@ -106,7 +106,7 @@ const specialHooks = {
 };
 
 try {
-  runRetrainCli(gameCfg, specialHooks);
+  await runRetrainCli(gameCfg, specialHooks);
 } catch (error) {
   console.error(`Loi: ${error.message}`);
   process.exitCode = 1;

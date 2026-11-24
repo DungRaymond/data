@@ -214,6 +214,8 @@ npm run predict:535         # dự đoán từ model đã lưu (tương tự pre
 npm run nn:535              # chạy poolnn (tương tự nn:645, nn:655)
 npm run score               # chấm điểm dự đoán đã log trong json/predictions.jsonl
 npm run compare             # chạy walk-forward trên vùng phát triển
+npm run wf:535              # walk-forward 5 seed cho 535 (tương tự wf:645, wf:655)
+npm run final-test:535      # chạy test khóa có xác nhận y/N (tương tự final-test:645, final-test:655)
 npm test                    # chạy bộ unit test + hồi quy node:test
 ```
 

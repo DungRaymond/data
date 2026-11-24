@@ -15,6 +15,7 @@
 # production
 /build
 /models
+models/_tmp.json
 
 # misc
 .DS_Store

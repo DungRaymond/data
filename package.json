@@ -44,6 +44,12 @@
     "predict:535": "node scripts/analysis/pick535-retrain.js --data=json/reverb.35.json --predict",
     "score": "node scripts/analysis/scorePredictions.js",
     "compare": "node scripts/analysis/compareModels.js",
+    "wf:535": "node scripts/analysis/compareModels.js --games=535 --runs=5",
+    "wf:645": "node scripts/analysis/compareModels.js --games=645 --runs=5",
+    "wf:655": "node scripts/analysis/compareModels.js --games=655 --runs=5",
+    "final-test:535": "node scripts/analysis/pick535-retrain.js --data=json/reverb.35.json --final-test --no-log --model=models/_tmp.json",
+    "final-test:645": "node scripts/analysis/pick645-retrain.js --data=json/reverb.45.json --final-test --no-log --model=models/_tmp.json",
+    "final-test:655": "node scripts/analysis/pick655-retrain.js --data=json/reverb.55.json --final-test --no-log --model=models/_tmp.json",
     "test": "node --test \"scripts/analysis/*.test.js\" \"scripts/analysis/test-*.js\"",
     "train:all": "npm run retrain:535 && npm run retrain:645 && npm run retrain:655",
     "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
