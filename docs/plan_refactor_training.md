@@ -38,9 +38,15 @@
 - Thay mọi `Math.random` (khởi tạo trọng số, shuffle) bằng rng truyền vào. Mặc định seed = 1 (cố định) hoặc lấy từ thời gian nhưng **in ra** để tái lập.
 - Tham số `--seed=N` và `--runs=K`: chạy K seed liên tiếp (seed, seed+1, ...), báo cáo trung bình ± độ lệch chuẩn của chỉ số ngoài mẫu. Mặc định `runs=1`.
 - **Điều kiện xong:** cùng `--seed` chạy 2 lần cho output giống hệt nhau từng ký tự (trừ đường dẫn tạm).
+- Thêm luôn cờ `--no-log` (không gọi `logPrediction`); mọi lần chạy thử trong plan này phải dùng `--no-log` để không làm bẩn `json/predictions.jsonl`.
 
 ## Bước 3: Holdout mặc định và báo cáo ngoài mẫu
-- Đổi `DEFAULT_HOLDOUT` từ 0 sang **300** cho 645 và 655; **200** cho 535 (ít dữ liệu hơn). `--holdout=0` vẫn tắt được.
+> [!IMPORTANT]
+> Tuân theo mục **"Chiến lược đánh giá"** trong [plan_phase2.md](plan_phase2.md): các kỳ thuộc **tập test khóa** không được dùng để đánh giá trong lần chạy thường.
+
+- Thêm `lockedTestFrom` (term) vào `gameConfig.js`: 535 → `00878`, 645 → `01393`, 655 → `01228`.
+- Đổi `DEFAULT_HOLDOUT` từ 0 sang **300** cho 645 và 655; **200** cho 535. Đoạn holdout là N kỳ **ngay trước** `lockedTestFrom` (train trên các kỳ trước đoạn đó), **không** phải N kỳ cuối. `--holdout=0` vẫn tắt được.
+- Thêm cờ `--final-test`: đánh giá trên tập test khóa (train trên mọi kỳ trước `lockedTestFrom`). In cảnh báo "chi dung khi chot quyet dinh" và ghi một dòng vào `docs/locked_test_runs.md` (ngày, game, commit, seed, kết quả) mỗi lần chạy.
 - Đảo thứ tự in: khối **NGOAI MAU** lên trước và là kết luận chính. Các bảng GD2/GD3 trong mẫu đổi tiêu đề thành "chi tham khao (trong mau, bi thoi phong)".
 - Model lưu và dự đoán kỳ tiếp theo vẫn train trên **toàn bộ** dữ liệu (như hiện nay).
 - Thêm dòng cảnh báo cuối báo cáo nếu ngoài mẫu không hơn ngẫu nhiên đáng kể: tính z-score của (TB trúng − kỳ vọng ngẫu nhiên) với kỳ vọng `mainCount²/mainMax` và độ lệch chuẩn siêu bội; in "khong khac ngau nhien" khi |z| < 2.
