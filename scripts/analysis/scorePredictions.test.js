@@ -66,3 +66,50 @@ test("scorePredictions: skips malformed lines, deduplicates newest, handles v1/v
   assert.equal(report.pending[0].reason, "awaiting_next_draw");
   assert.equal(report.summaries[0].specialHits, 1);
 });
+
+test("scorePredictions: skips _tmp.json and test.json by default, includes them with --include-experimental", () => {
+  const raw = [
+    JSON.stringify({
+      game: "45",
+      sourceTerm: "0001",
+      numbers: [1, 2, 3, 4, 5, 6],
+      model: "models\\pick45-retrain.json",
+      mode: "retrain",
+    }),
+    JSON.stringify({
+      game: "45",
+      sourceTerm: "0001",
+      numbers: [1, 2, 3, 4, 5, 6],
+      model: "models/_tmp.json",
+      mode: "retrain",
+    }),
+    JSON.stringify({
+      game: "55",
+      sourceTerm: "9999",
+      numbers: [1, 2, 3, 4, 5, 6],
+      model: "models/test.json",
+      mode: "predict",
+    }),
+  ].join("\n");
+
+  const { records } = parsePredictionLines(raw);
+  const drawsByCode = {
+    535: [],
+    645: [
+      { term: "0001", date: "01/01/2026", jackpot: ["01", "02", "03", "04", "05", "06"] },
+      { term: "0002", date: "03/01/2026", jackpot: ["01", "02", "10", "11", "12", "13"] },
+    ],
+    655: [],
+  };
+
+  const filtered = scorePredictionsData(records, drawsByCode);
+  assert.equal(filtered.experimentalSkipped, 2);
+  assert.equal(filtered.scored.length, 1);
+  assert.equal(filtered.pending.length, 0);
+
+  const all = scorePredictionsData(records, drawsByCode, { includeExperimental: true });
+  assert.equal(all.experimentalSkipped, 0);
+  assert.equal(all.scored.length, 2);
+  assert.equal(all.pending.length, 1);
+  assert.equal(all.pending[0].reason, "source_not_found");
+});

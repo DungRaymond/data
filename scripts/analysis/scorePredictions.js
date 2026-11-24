@@ -46,8 +46,25 @@ export function parsePredictionLines(rawText) {
   return { records, malformedCount };
 }
 
+const OFFICIAL_MODEL_BASENAMES = new Set([
+  "pick35-retrain.json",
+  "pick535-retrain.json",
+  "pick45-retrain.json",
+  "pick55-retrain.json",
+]);
+
 function normalizeModelKey(model) {
   return String(model ?? "").replace(/\\/g, "/");
+}
+
+function modelBasename(model) {
+  return path.posix.basename(normalizeModelKey(model));
+}
+
+export function isOfficialModel(model) {
+  const base = modelBasename(model);
+  if (!base || base.endsWith("_tmp.json") || base.endsWith("test.json")) return false;
+  return OFFICIAL_MODEL_BASENAMES.has(base);
 }
 
 function recordTimestamp(record) {
@@ -90,8 +107,31 @@ export function deduplicatePredictions(records) {
 /**
  * Score deduplicated prediction records against in-memory draw arrays keyed by game code ("535", "645", "655").
  */
-export function scorePredictionsData(records, drawsByCode) {
-  const { deduplicated, duplicatesDropped } = deduplicatePredictions(records);
+export function scorePredictionsData(records, drawsByCode, options = {}) {
+  const includeExperimental = options.includeExperimental ?? false;
+  const officialRecords = [];
+  const experimentalRecords = [];
+
+  for (const rec of records) {
+    const code = GAME_CODE_MAP[String(rec.game)];
+    const draws = code ? drawsByCode[code] ?? [] : [];
+    const sourceMissing = !code || !draws.some((d) => String(d.term) === String(rec.sourceTerm));
+    const official = isOfficialModel(rec.model);
+    if (!includeExperimental && (!official || (sourceMissing && !official))) {
+      experimentalRecords.push({
+        game: String(rec.game),
+        code: code ?? String(rec.game),
+        sourceTerm: String(rec.sourceTerm),
+        mode: String(rec.mode ?? "unknown"),
+        model: normalizeModelKey(rec.model),
+        reason: sourceMissing ? "source_not_found" : "experimental_model",
+      });
+      continue;
+    }
+    officialRecords.push(rec);
+  }
+
+  const { deduplicated, duplicatesDropped } = deduplicatePredictions(officialRecords);
   const scored = [];
   const pending = [];
   const groups = new Map();
@@ -210,7 +250,14 @@ export function scorePredictionsData(records, drawsByCode) {
     });
   }
 
-  return { duplicatesDropped, scored, pending, summaries };
+  return {
+    experimentalSkipped: experimentalRecords.length,
+    experimentalRecords,
+    duplicatesDropped,
+    scored,
+    pending,
+    summaries,
+  };
 }
 
 function loadDrawsMap(baseDir) {
@@ -223,9 +270,11 @@ function loadDrawsMap(baseDir) {
   return drawsByCode;
 }
 
-function printScoreReport(report, malformedCount) {
+function printScoreReport(report, malformedCount, includeExperimental = false) {
   console.log("CHAM DIEM DU DOAN DA LOG");
+  if (includeExperimental) console.log("Che do: bao gom tat ca ban ghi thu nghiem (--include-experimental)");
   console.log(`So dong hong bi bo qua: ${malformedCount}`);
+  console.log(`Bo qua ${report.experimentalSkipped} ban ghi thu nghiem`);
   console.log(`So ban ghi trung bi loai (cung game + sourceTerm + mode + model): ${report.duplicatesDropped}`);
   console.log(`Tong so du doan da cham: ${report.scored.length} | Dang cho (pending): ${report.pending.length}`);
 
@@ -259,12 +308,20 @@ function printScoreReport(report, malformedCount) {
     }
   }
 
+  if (report.experimentalRecords.length > 0) {
+    console.log(`\nDANH SACH BO QUA (${report.experimentalRecords.length} ban ghi thu nghiem):`);
+    for (const ex of report.experimentalRecords) {
+      console.log(`  - [${ex.code} | ${ex.mode}] sourceTerm=${ex.sourceTerm} (${ex.reason}, model=${ex.model})`);
+    }
+  }
+
   console.log("\nLuu y: mau con nho, chua the ket luan duoc gi; chi theo doi dai han.");
 }
 
 function main() {
   const inputFile = path.resolve(process.cwd(), readStringOption("file", "json/predictions.jsonl"));
   const writeFlag = readBooleanFlag("write");
+  const includeExperimental = readBooleanFlag("include-experimental");
   const outFile = path.resolve(process.cwd(), readStringOption("out", "json/predictions.scored.json"));
 
   if (!fs.existsSync(inputFile)) {
@@ -273,14 +330,16 @@ function main() {
   const rawText = fs.readFileSync(inputFile, "utf8");
   const { records, malformedCount } = parsePredictionLines(rawText);
   const drawsByCode = loadDrawsMap(process.cwd());
-  const report = scorePredictionsData(records, drawsByCode);
+  const report = scorePredictionsData(records, drawsByCode, { includeExperimental });
 
-  printScoreReport(report, malformedCount);
+  printScoreReport(report, malformedCount, includeExperimental);
 
   if (writeFlag) {
     const payload = {
       generatedAt: new Date().toISOString(),
+      includeExperimental,
       malformedCount,
+      experimentalSkipped: report.experimentalSkipped,
       duplicatesDropped: report.duplicatesDropped,
       summaries: report.summaries,
       pending: report.pending,
