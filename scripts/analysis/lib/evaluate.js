@@ -162,6 +162,20 @@ export function runPipeline(draws, examples, trainEnd, cfg, label, gameCfg, rand
   const stage1 = predictExamples.length
     ? evaluate(net1, predictExamples, draws, gameCfg, trainEnd)
     : { matches: [], counts: new Array(mainCount + 1).fill(0), average: 0, size: 0 };
+
+  if (cfg.noStage3) {
+    return {
+      net1,
+      net2: cloneNetwork(net1),
+      predictExamples,
+      stage1,
+      stage3: null,
+      selected: [],
+      trainExamples,
+      startIndex,
+    };
+  }
+
   const selected = predictExamples.filter((_, i) => stage1.matches[i] >= cfg.minMatch);
 
   let net2;
@@ -244,6 +258,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     seed: readIntOption("seed", DEFAULT_HYPERPARAMS.seed, 0),
     runs: readIntOption("runs", DEFAULT_HYPERPARAMS.runs, 1),
     fresh: readBooleanFlag("fresh"),
+    noStage3: readBooleanFlag("no-stage3"),
   };
   const dataArgument = readStringOption("data", gameCfg.defaultData);
   const dataFile = path.resolve(process.cwd(), dataArgument);
@@ -325,8 +340,10 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     `Kien truc: input ${cfg.window}x${gameCfg.mainMax}=${cfg.window * gameCfg.mainMax} -> hidden ${cfg.hidden} (sigmoid) -> output ${gameCfg.mainMax} (tuyen tinh); du doan ky ke tiep, lay top ${gameCfg.mainCount} so.`,
   );
   console.log(
-    `Quy trinh: GD1 train ${cfg.epochs} epoch tren TOAN BO ${draws.length - cfg.window} vi du -> GD2 du doan tu ky thu ${startIndex + 1}` +
-      ` -> GD3 chon ky trung >= ${cfg.minMatch} so, train lai ${cfg.epochs2} epoch.`,
+    cfg.noStage3
+      ? `Quy trinh: GD1 train ${cfg.epochs} epoch tren TOAN BO ${draws.length - cfg.window} vi du -> GD2 du doan tu ky thu ${startIndex + 1} (bo qua GD3 do --no-stage3).`
+      : `Quy trinh: GD1 train ${cfg.epochs} epoch tren TOAN BO ${draws.length - cfg.window} vi du -> GD2 du doan tu ky thu ${startIndex + 1}` +
+          ` -> GD3 chon ky trung >= ${cfg.minMatch} so, train lai ${cfg.epochs2} epoch.`,
   );
 
   if (gameCfg.hasSpecial && cfg.window > cfg.start - 1) {
@@ -353,16 +370,18 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
       const testExamples = examples.filter((e) => e.t >= trainEnd);
       const check = runPipeline(draws, examples, trainEnd, holdoutCfg, "ngoai mau", gameCfg, createRng(cfg.seed));
       const outGd1 = evaluate(check.net1, testExamples, draws, gameCfg, trainEnd);
-      const outGd3 = evaluate(check.net2, testExamples, draws, gameCfg, trainEnd);
+      const outGd3 = cfg.noStage3 ? null : evaluate(check.net2, testExamples, draws, gameCfg, trainEnd);
 
       printDistribution("NGOAI MAU - mang GD1 (chua train lai)", outGd1, gameCfg);
-      printDistribution(
-        "NGOAI MAU - mang GD3 (da train lai tren cac ky trung >= " + cfg.minMatch + ")",
-        outGd3,
-        gameCfg,
-      );
+      if (outGd3) {
+        printDistribution(
+          "NGOAI MAU - mang GD3 (da train lai tren cac ky trung >= " + cfg.minMatch + ")",
+          outGd3,
+          gameCfg,
+        );
+      }
 
-      holdoutReport = { size: testExamples.length, gd1Avg: outGd1.average, gd3Avg: outGd3.average };
+      holdoutReport = { size: testExamples.length, gd1Avg: outGd1.average, gd3Avg: outGd3 ? outGd3.average : null };
 
       const theo = theoreticalRandomStats(gameCfg);
       const freqSummary = evaluateFrequencyBaseline(draws, testExamples, gameCfg);
@@ -373,72 +392,76 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
         avgText: `${outGd1.average.toFixed(3)}/${gameCfg.mainCount}`,
         atLeast2Text: `${(summaryAtLeast2(outGd1) * 100).toFixed(2)}%`,
       };
-      let gd3Row = {
-        label: "NN-GD3",
-        avgText: `${outGd3.average.toFixed(3)}/${gameCfg.mainCount}`,
-        atLeast2Text: `${(summaryAtLeast2(outGd3) * 100).toFixed(2)}%`,
-      };
+      let gd3Row = outGd3
+        ? {
+            label: "NN-GD3",
+            avgText: `${outGd3.average.toFixed(3)}/${gameCfg.mainCount}`,
+            atLeast2Text: `${(summaryAtLeast2(outGd3) * 100).toFixed(2)}%`,
+          }
+        : null;
 
       if (cfg.runs > 1) {
         const gd1Runs = [outGd1];
-        const gd3Runs = [outGd3];
+        const gd3Runs = outGd3 ? [outGd3] : [];
         for (let r = 1; r < cfg.runs; r += 1) {
           const runSeed = cfg.seed + r;
           const runCheck = runPipeline(draws, examples, trainEnd, holdoutCfg, "ngoai mau", gameCfg, createRng(runSeed), true);
           gd1Runs.push(evaluate(runCheck.net1, testExamples, draws, gameCfg, trainEnd));
-          gd3Runs.push(evaluate(runCheck.net2, testExamples, draws, gameCfg, trainEnd));
+          if (!cfg.noStage3) gd3Runs.push(evaluate(runCheck.net2, testExamples, draws, gameCfg, trainEnd));
         }
         console.log(`\nTONG HOP NGOAI MAU QUA ${cfg.runs} RUNS (seed ${cfg.seed}..${cfg.seed + cfg.runs - 1}):`);
         for (let r = 0; r < cfg.runs; r += 1) {
+          const gd3Text = cfg.noStage3
+            ? ""
+            : ` | GD3 avg=${gd3Runs[r].average.toFixed(3)}, >=2=${(summaryAtLeast2(gd3Runs[r]) * 100).toFixed(2)}%`;
           console.log(
-            `  seed=${cfg.seed + r}: GD1 avg=${gd1Runs[r].average.toFixed(3)}, >=2=${(summaryAtLeast2(gd1Runs[r]) * 100).toFixed(2)}%` +
-              ` | GD3 avg=${gd3Runs[r].average.toFixed(3)}, >=2=${(summaryAtLeast2(gd3Runs[r]) * 100).toFixed(2)}%`,
+            `  seed=${cfg.seed + r}: GD1 avg=${gd1Runs[r].average.toFixed(3)}, >=2=${(summaryAtLeast2(gd1Runs[r]) * 100).toFixed(2)}%${gd3Text}`,
           );
         }
         const gd1Avg = meanAndStd(gd1Runs.map((s) => s.average));
         const gd1At2 = meanAndStd(gd1Runs.map((s) => summaryAtLeast2(s) * 100));
-        const gd3Avg = meanAndStd(gd3Runs.map((s) => s.average));
-        const gd3At2 = meanAndStd(gd3Runs.map((s) => summaryAtLeast2(s) * 100));
         console.log(
           `  NN-GD1: TB trung ${gd1Avg.mean.toFixed(3)} +/- ${gd1Avg.std.toFixed(3)}/${gameCfg.mainCount}` +
             ` | >=2: ${gd1At2.mean.toFixed(2)}% +/- ${gd1At2.std.toFixed(2)}%`,
         );
-        console.log(
-          `  NN-GD3: TB trung ${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}/${gameCfg.mainCount}` +
-            ` | >=2: ${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
-        );
-        holdoutReport = { size: testExamples.length, gd1Avg: gd1Avg.mean, gd3Avg: gd3Avg.mean };
         gd1Row = {
           label: "NN-GD1",
           avgText: `${gd1Avg.mean.toFixed(3)} +/- ${gd1Avg.std.toFixed(3)}`,
           atLeast2Text: `${gd1At2.mean.toFixed(2)}% +/- ${gd1At2.std.toFixed(2)}%`,
         };
-        gd3Row = {
-          label: "NN-GD3",
-          avgText: `${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}`,
-          atLeast2Text: `${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
-        };
+        let gd3Mean = null;
+        if (!cfg.noStage3) {
+          const gd3Avg = meanAndStd(gd3Runs.map((s) => s.average));
+          const gd3At2 = meanAndStd(gd3Runs.map((s) => summaryAtLeast2(s) * 100));
+          console.log(
+            `  NN-GD3: TB trung ${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}/${gameCfg.mainCount}` +
+              ` | >=2: ${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
+          );
+          gd3Mean = gd3Avg.mean;
+          gd3Row = {
+            label: "NN-GD3",
+            avgText: `${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}`,
+            atLeast2Text: `${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
+          };
+        }
+        holdoutReport = { size: testExamples.length, gd1Avg: gd1Avg.mean, gd3Avg: gd3Mean };
       }
 
-      printBaselineComparison(
-        [
-          {
-            label: "Ngau nhien",
-            avgText: `${theo.average.toFixed(3)}/${gameCfg.mainCount}`,
-            atLeast2Text: `${(theo.atLeast2 * 100).toFixed(2)}%`,
-          },
-          {
-            label: "Tan suat",
-            avgText: `${freqSummary.average.toFixed(3)}/${gameCfg.mainCount}`,
-            atLeast2Text: `${(summaryAtLeast2(freqSummary) * 100).toFixed(2)}%`,
-          },
-          gd1Row,
-          gd3Row,
-        ],
-        simRandomSummary,
-        cfg.seed,
-        gameCfg,
-      );
+      const comparisonRows = [
+        {
+          label: "Ngau nhien",
+          avgText: `${theo.average.toFixed(3)}/${gameCfg.mainCount}`,
+          atLeast2Text: `${(theo.atLeast2 * 100).toFixed(2)}%`,
+        },
+        {
+          label: "Tan suat",
+          avgText: `${freqSummary.average.toFixed(3)}/${gameCfg.mainCount}`,
+          atLeast2Text: `${(summaryAtLeast2(freqSummary) * 100).toFixed(2)}%`,
+        },
+        gd1Row,
+      ];
+      if (gd3Row) comparisonRows.push(gd3Row);
+      printBaselineComparison(comparisonRows, simRandomSummary, cfg.seed, gameCfg);
     }
   } else if (cfg.runs > 1) {
     console.log(`\n--holdout=0 nen khong co tong hop ngoai mau qua ${cfg.runs} runs.`);
@@ -466,17 +489,21 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     main1.stage1,
     gameCfg,
   );
-  console.log(`  => Co ${main1.selected.length} ky trung >= ${cfg.minMatch} so duoc chon de train lai.`);
-  printDistribution(
-    "Sau GD3 - cung tap ky tren, mang da train lai (chi tham khao (trong mau, bi thoi phong))",
-    main1.stage3,
-    gameCfg,
-  );
+  if (!cfg.noStage3) {
+    console.log(`  => Co ${main1.selected.length} ky trung >= ${cfg.minMatch} so duoc chon de train lai.`);
+    printDistribution(
+      "Sau GD3 - cung tap ky tren, mang da train lai (chi tham khao (trong mau, bi thoi phong))",
+      main1.stage3,
+      gameCfg,
+    );
+  }
 
   const nextWindow = encodeWindow(draws, draws.length, cfg.window, gameCfg.mainMax, gameCfg.mainCount);
   const historySet = new Set(draws.map((d) => d.main.join("-")));
   const next1 = bestCombination(forward(main1.net1, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
-  const next3 = bestCombination(forward(main1.net2, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
+  const next3 = cfg.noStage3
+    ? next1
+    : bestCombination(forward(main1.net2, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
   const nextSpecial = specialHooks ? specialHooks.predictNext(specialNet, nextWindow) : null;
   const sortedNumbers = (list) => [...list.numbers].sort((a, b) => a - b);
   const numbers = sortedNumbers(next3);
@@ -491,8 +518,12 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
 
   console.log(`\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
   console.log(`  Mang GD1 (truoc khi train lai): ${formatMain(sortedNumbers(next1))}`);
-  console.log(`  Mang GD3 (sau khi train lai)  : ${formatMain(sortedNumbers(next3))}`);
-  console.log(`Diem to hop GD3: z=${next3.z.toFixed(3)}, diem=${next3.finalScore.toFixed(6)}`);
+  if (!cfg.noStage3) {
+    console.log(`  Mang GD3 (sau khi train lai)  : ${formatMain(sortedNumbers(next3))}`);
+    console.log(`Diem to hop GD3: z=${next3.z.toFixed(3)}, diem=${next3.finalScore.toFixed(6)}`);
+  } else {
+    console.log(`Diem to hop GD1: z=${next1.z.toFixed(3)}, diem=${next1.finalScore.toFixed(6)}`);
+  }
   if (nextSpecial) {
     console.log(`  So dac biet: ${formatNumber(nextSpecial.number)} (${(nextSpecial.score * 100).toFixed(2)}%)`);
   }
@@ -501,13 +532,22 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     const formatZ = (z) =>
       Math.abs(z) < 2 ? "khong khac ngau nhien" : z > 0 ? "cao hon ngau nhien (|z| >= 2)" : "thap hon ngau nhien (|z| >= 2)";
     const z1 = hypergeometricZScore(holdoutReport.gd1Avg, holdoutReport.size, gameCfg.mainMax, gameCfg.mainCount);
-    const z3 = hypergeometricZScore(holdoutReport.gd3Avg, holdoutReport.size, gameCfg.mainMax, gameCfg.mainCount);
-    console.log(
-      `\nKiem dinh ngoai mau so voi ngau nhien (${holdoutReport.size} ky): ` +
-        `GD1 z=${z1.toFixed(2)} (${formatZ(z1)}), GD3 z=${z3.toFixed(2)} (${formatZ(z3)}).`,
-    );
-    if (Math.abs(z1) < 2 || Math.abs(z3) < 2) {
-      console.log("CANH BAO: Ket qua ngoai mau khong khac ngau nhien dang ke (|z| < 2).");
+    if (holdoutReport.gd3Avg !== null) {
+      const z3 = hypergeometricZScore(holdoutReport.gd3Avg, holdoutReport.size, gameCfg.mainMax, gameCfg.mainCount);
+      console.log(
+        `\nKiem dinh ngoai mau so voi ngau nhien (${holdoutReport.size} ky): ` +
+          `GD1 z=${z1.toFixed(2)} (${formatZ(z1)}), GD3 z=${z3.toFixed(2)} (${formatZ(z3)}).`,
+      );
+      if (Math.abs(z1) < 2 || Math.abs(z3) < 2) {
+        console.log("CANH BAO: Ket qua ngoai mau khong khac ngau nhien dang ke (|z| < 2).");
+      }
+    } else {
+      console.log(
+        `\nKiem dinh ngoai mau so voi ngau nhien (${holdoutReport.size} ky): GD1 z=${z1.toFixed(2)} (${formatZ(z1)}).`,
+      );
+      if (Math.abs(z1) < 2) {
+        console.log("CANH BAO: Ket qua ngoai mau khong khac ngau nhien dang ke (|z| < 2).");
+      }
     }
   }
   if (gameCfg.printFooterOdds) {
