@@ -4,6 +4,7 @@ import { logPrediction } from "../predictionLog.js";
 import { DEFAULT_HYPERPARAMS } from "./gameConfig.js";
 import { createNetwork, cloneNetwork, restoreNetwork, forward, trainNetwork } from "./nn.js";
 import { readIntOption, readFloatOption, readStringOption, readBooleanFlag } from "./options.js";
+import { createRng, meanAndStd } from "./rng.js";
 
 export function formatNumber(number) {
   return String(number).padStart(2, "0");
@@ -158,13 +159,13 @@ export function printDistribution(title, summary, gameCfg) {
 /**
  * Run the 3-stage training and selection pipeline on `draws[0, trainEnd)`.
  */
-export function runPipeline(draws, examples, trainEnd, cfg, label, gameCfg, randFn = Math.random) {
+export function runPipeline(draws, examples, trainEnd, cfg, label, gameCfg, randFn = createRng(1), quiet = false) {
   const { mainMax, mainCount } = gameCfg;
   const trainExamples = examples.filter((e) => e.t < trainEnd);
   const startIndex = Math.max(cfg.start - 1, cfg.window);
 
   const net1 = createNetwork(cfg.window * mainMax, cfg.hidden, mainMax, mainMax, 0.1, randFn);
-  trainNetwork(net1, trainExamples, cfg.epochs, cfg.lr, `${label} | GD1: train toan bo`, randFn);
+  trainNetwork(net1, trainExamples, cfg.epochs, cfg.lr, `${label} | GD1: train toan bo`, randFn, quiet);
 
   const predictExamples = trainExamples.filter((e) => e.t >= startIndex);
   const stage1 = predictExamples.length
@@ -174,7 +175,7 @@ export function runPipeline(draws, examples, trainEnd, cfg, label, gameCfg, rand
 
   let net2;
   if (selected.length === 0) {
-    console.log(`\n[${label}] Khong co ky nao trung >= ${cfg.minMatch} so -> bo qua giai doan train lai.`);
+    if (!quiet) console.log(`\n[${label}] Khong co ky nao trung >= ${cfg.minMatch} so -> bo qua giai doan train lai.`);
     net2 = cloneNetwork(net1);
   } else {
     net2 = cfg.fresh
@@ -187,6 +188,7 @@ export function runPipeline(draws, examples, trainEnd, cfg, label, gameCfg, rand
       cfg.lr,
       `${label} | GD3: train lai tren ${selected.length} ky trung >= ${cfg.minMatch}${cfg.fresh ? " (khoi tao moi)" : " (tiep tuc tu mang GD1)"}`,
       randFn,
+      quiet,
     );
   }
   const stage3 = predictExamples.length
@@ -220,6 +222,10 @@ function normalizeDraw(rawDraw, index, gameCfg) {
   return draw;
 }
 
+export function summaryAtLeast2(summary) {
+  return summary.counts.slice(2).reduce((a, b) => a + b, 0) / Math.max(summary.size, 1);
+}
+
 /**
  * Execute the CLI retrain/predict flow for a given game config and optional special-number hooks.
  */
@@ -233,6 +239,8 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     start: readIntOption("start", DEFAULT_HYPERPARAMS.start, 1),
     minMatch: readIntOption("minmatch", DEFAULT_HYPERPARAMS.minMatch, 1),
     holdout: readIntOption("holdout", gameCfg.defaultHoldout, 0),
+    seed: readIntOption("seed", DEFAULT_HYPERPARAMS.seed, 0),
+    runs: readIntOption("runs", DEFAULT_HYPERPARAMS.runs, 1),
     fresh: readBooleanFlag("fresh"),
   };
   const dataArgument = readStringOption("data", gameCfg.defaultData);
@@ -310,6 +318,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
   console.log(`PHAN TICH & DU DOAN ${gameCfg.gameName}`);
   console.log(`Nguon: ${dataArgument}`);
   console.log(`Du lieu: ${draws.length} ky, den ky ${draws.at(-1).term} ngay ${draws.at(-1).date}`);
+  console.log(`Seed: ${cfg.seed}${cfg.runs > 1 ? ` (runs=${cfg.runs}: ${cfg.seed}..${cfg.seed + cfg.runs - 1})` : ""}`);
   console.log(
     `Kien truc: input ${cfg.window}x${gameCfg.mainMax}=${cfg.window * gameCfg.mainMax} -> hidden ${cfg.hidden} (sigmoid) -> output ${gameCfg.mainMax} (tuyen tinh); du doan ky ke tiep, lay top ${gameCfg.mainCount} so.`,
   );
@@ -326,11 +335,11 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
   }
 
   const examples = buildExamples(draws, cfg.window, gameCfg.mainMax, gameCfg.mainCount);
-  const specialNet = specialHooks ? specialHooks.train(draws, cfg) : undefined;
+  const specialNet = specialHooks ? specialHooks.train(draws, cfg, createRng(cfg.seed)) : undefined;
 
   // ===== CHAY CHINH: dung toan bo du lieu =====
   console.log("\n================ CHAY CHINH (toan bo du lieu) ================");
-  const main1 = runPipeline(draws, examples, draws.length, cfg, "chinh", gameCfg);
+  const main1 = runPipeline(draws, examples, draws.length, cfg, "chinh", gameCfg, createRng(cfg.seed));
   fs.mkdirSync(path.dirname(modelFile), { recursive: true });
   const payload = {
     game: gameCfg.gameName,
@@ -390,23 +399,51 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
         `\n================ KIEM TRA NGOAI MAU: giu lai ${cfg.holdout} ky cuoi (ky ${draws[trainEnd].term}..${draws.at(-1).term}) ================`,
       );
       console.log("Lap lai TOAN BO quy trinh 3 giai doan chi voi du lieu truoc doan giu lai, roi kiem tra tren doan do.");
-      const check = runPipeline(
-        draws,
-        examples,
-        trainEnd,
-        { ...cfg, window: Math.min(cfg.window, trainEnd - 20) },
-        "ngoai mau",
-        gameCfg,
-      );
+      const holdoutCfg = { ...cfg, window: Math.min(cfg.window, trainEnd - 20) };
       const testExamples = examples.filter((e) => e.t >= trainEnd);
+      const check = runPipeline(draws, examples, trainEnd, holdoutCfg, "ngoai mau", gameCfg, createRng(cfg.seed));
+      const outGd1 = evaluate(check.net1, testExamples, draws, gameCfg, trainEnd);
+      const outGd3 = evaluate(check.net2, testExamples, draws, gameCfg, trainEnd);
 
-      printDistribution("NGOAI MAU - mang GD1 (chua train lai)", evaluate(check.net1, testExamples, draws, gameCfg, trainEnd), gameCfg);
+      printDistribution("NGOAI MAU - mang GD1 (chua train lai)", outGd1, gameCfg);
       printDistribution(
         "NGOAI MAU - mang GD3 (da train lai tren cac ky trung >= " + cfg.minMatch + ")",
-        evaluate(check.net2, testExamples, draws, gameCfg, trainEnd),
+        outGd3,
         gameCfg,
       );
+
+      if (cfg.runs > 1) {
+        const gd1Runs = [outGd1];
+        const gd3Runs = [outGd3];
+        for (let r = 1; r < cfg.runs; r += 1) {
+          const runSeed = cfg.seed + r;
+          const runCheck = runPipeline(draws, examples, trainEnd, holdoutCfg, "ngoai mau", gameCfg, createRng(runSeed), true);
+          gd1Runs.push(evaluate(runCheck.net1, testExamples, draws, gameCfg, trainEnd));
+          gd3Runs.push(evaluate(runCheck.net2, testExamples, draws, gameCfg, trainEnd));
+        }
+        console.log(`\nTONG HOP NGOAI MAU QUA ${cfg.runs} RUNS (seed ${cfg.seed}..${cfg.seed + cfg.runs - 1}):`);
+        for (let r = 0; r < cfg.runs; r += 1) {
+          console.log(
+            `  seed=${cfg.seed + r}: GD1 avg=${gd1Runs[r].average.toFixed(3)}, >=2=${(summaryAtLeast2(gd1Runs[r]) * 100).toFixed(2)}%` +
+              ` | GD3 avg=${gd3Runs[r].average.toFixed(3)}, >=2=${(summaryAtLeast2(gd3Runs[r]) * 100).toFixed(2)}%`,
+          );
+        }
+        const gd1Avg = meanAndStd(gd1Runs.map((s) => s.average));
+        const gd1At2 = meanAndStd(gd1Runs.map((s) => summaryAtLeast2(s) * 100));
+        const gd3Avg = meanAndStd(gd3Runs.map((s) => s.average));
+        const gd3At2 = meanAndStd(gd3Runs.map((s) => summaryAtLeast2(s) * 100));
+        console.log(
+          `  NN-GD1: TB trung ${gd1Avg.mean.toFixed(3)} +/- ${gd1Avg.std.toFixed(3)}/${gameCfg.mainCount}` +
+            ` | >=2: ${gd1At2.mean.toFixed(2)}% +/- ${gd1At2.std.toFixed(2)}%`,
+        );
+        console.log(
+          `  NN-GD3: TB trung ${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}/${gameCfg.mainCount}` +
+            ` | >=2: ${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
+        );
+      }
     }
+  } else if (cfg.runs > 1) {
+    console.log(`\n--holdout=0 nen khong co tong hop ngoai mau qua ${cfg.runs} runs.`);
   }
   if (gameCfg.printFooterOdds) {
     console.log(

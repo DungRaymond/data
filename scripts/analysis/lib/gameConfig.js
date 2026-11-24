@@ -9,6 +9,8 @@ export const DEFAULT_HYPERPARAMS = {
   lr: 0.02,
   start: 100,
   minMatch: 2,
+  seed: 1,
+  runs: 1,
 };
 
 export const GAME_CONFIGS = {

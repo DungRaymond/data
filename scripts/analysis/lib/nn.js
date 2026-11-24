@@ -1,3 +1,5 @@
+import { createRng } from "./rng.js";
+
 // Cua so tham chieu de chuan hoa theo fan-in: voi window <= 18 hanh vi giu nguyen;
 // window lon hon thi khoi tao trong so va buoc hoc lop dau duoc giam tuong ung.
 export const REFERENCE_WINDOW = 18;
@@ -5,7 +7,7 @@ export const REFERENCE_WINDOW = 18;
 /**
  * Create a 1-hidden-layer MLP with sparse multi-hot input and linear output.
  */
-export function createNetwork(inputSize, hiddenSize, outputSize, mainMax, scale = 0.1, randFn = Math.random) {
+export function createNetwork(inputSize, hiddenSize, outputSize, mainMax, scale = 0.1, randFn = createRng(1)) {
   const window = inputSize / mainMax;
   const fanInFactor = Math.min(1, REFERENCE_WINDOW / window);
   const initScale = scale * Math.sqrt(fanInFactor);
@@ -135,7 +137,7 @@ export function trainStep(net, active, y, lr) {
 /**
  * Fisher-Yates shuffle in place using the supplied PRNG function.
  */
-export function shuffleInPlace(array, randFn = Math.random) {
+export function shuffleInPlace(array, randFn = createRng(1)) {
   for (let i = array.length - 1; i > 0; i -= 1) {
     const j = Math.floor(randFn() * (i + 1));
     [array[i], array[j]] = [array[j], array[i]];
@@ -145,15 +147,15 @@ export function shuffleInPlace(array, randFn = Math.random) {
 /**
  * Train the network for `epochs` passes over `examples` and log checkpoint MSE.
  */
-export function trainNetwork(net, examples, epochs, lr, label, randFn = Math.random) {
-  console.log(`\n[${label}] Huan luyen tren ${examples.length} vi du, ${epochs} epoch...`);
+export function trainNetwork(net, examples, epochs, lr, label, randFn = createRng(1), quiet = false) {
+  if (!quiet) console.log(`\n[${label}] Huan luyen tren ${examples.length} vi du, ${epochs} epoch...`);
   const order = examples.map((_, i) => i);
   const checkpoint = Math.max(1, Math.floor(epochs / 4));
   for (let epoch = 0; epoch < epochs; epoch += 1) {
     shuffleInPlace(order, randFn);
     let epochLoss = 0;
     for (const idx of order) epochLoss += trainStep(net, examples[idx].active, examples[idx].y, lr);
-    if (epoch === 0 || (epoch + 1) % checkpoint === 0 || epoch === epochs - 1) {
+    if (!quiet && (epoch === 0 || (epoch + 1) % checkpoint === 0 || epoch === epochs - 1)) {
       console.log(`  [${label}] epoch ${epoch + 1}/${epochs} - MSE: ${(epochLoss / Math.max(order.length, 1)).toFixed(6)}`);
     }
   }

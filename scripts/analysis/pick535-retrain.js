@@ -1,5 +1,6 @@
 import { getGameConfig } from "./lib/gameConfig.js";
 import { createNetwork, shuffleInPlace } from "./lib/nn.js";
+import { createRng } from "./lib/rng.js";
 import { encodeWindow, topNumbers, runRetrainCli } from "./lib/evaluate.js";
 
 const gameCfg = getGameConfig("535");
@@ -37,7 +38,7 @@ function restoreSpecialWeights(net, hiddenSize) {
   return { hiddenSize, inputWeights, hiddenBias, weights, bias };
 }
 
-function createSpecialNetwork(inputSize, hiddenSize, randFn = Math.random) {
+function createSpecialNetwork(inputSize, hiddenSize, randFn = createRng(1)) {
   const base = createNetwork(inputSize, hiddenSize, SPECIAL_MAX, gameCfg.mainMax, 0.1, randFn);
   return { hiddenSize, inputWeights: base.W1T, hiddenBias: base.b1, weights: base.W2, bias: base.b2 };
 }
@@ -56,7 +57,7 @@ function specialForward(net, active) {
   return { hidden, output: Float64Array.from(exp, (value) => value / total) };
 }
 
-function trainSpecial(net, examples, epochs, lr, randFn = Math.random) {
+function trainSpecial(net, examples, epochs, lr, randFn = createRng(1)) {
   const order = examples.map((_, i) => i);
   for (let epoch = 0; epoch < epochs; epoch += 1) {
     shuffleInPlace(order, randFn);
@@ -90,7 +91,7 @@ function buildSpecialExamples(draws, window) {
 }
 
 const specialHooks = {
-  train(draws, cfg, randFn = Math.random) {
+  train(draws, cfg, randFn = createRng(1)) {
     const specialNet = createSpecialNetwork(cfg.window * gameCfg.mainMax, cfg.hidden, randFn);
     trainSpecial(specialNet, buildSpecialExamples(draws, cfg.window), cfg.epochs, cfg.lr, randFn);
     return specialNet;
