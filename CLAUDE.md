@@ -210,9 +210,10 @@ npm run retrain:535         # train + đánh giá ngoài mẫu (200 kỳ trướ
 npm run retrain:645         # train + đánh giá ngoài mẫu (300 kỳ trước test khóa) + lưu model
 npm run retrain:655         # train + đánh giá ngoài mẫu (300 kỳ trước test khóa) + lưu model
 npm run train:all           # chạy retrain lần lượt cho 535, 645, 655
+npm run weekly              # cập nhật raw -> train:all -> score (chạy 1 lần sau mỗi kỳ quay)
 npm run predict:535         # dự đoán từ model đã lưu (tương tự predict:645, predict:655)
 npm run nn:535              # chạy poolnn (tương tự nn:645, nn:655)
-npm run score               # chấm điểm dự đoán đã log trong json/predictions.jsonl
+npm run score               # chấm điểm dự đoán chính thức & theo dõi mốc 200 (--write, --include-experimental)
 npm run compare             # chạy walk-forward trên vùng phát triển
 npm run wf:535              # walk-forward 5 seed cho 535 (tương tự wf:645, wf:655)
 npm run final-test:535      # chạy test khóa có xác nhận y/N (tương tự final-test:645, final-test:655)
@@ -226,7 +227,8 @@ Tham số quan trọng:
 - `--holdout=N`: số kỳ ngoài mẫu ngay trước `lockedTestFrom` (mặc định `200` cho `535`, `300` cho `645`/`655`; `--holdout=0` để tắt).
 - `--no-stage3`: bỏ giai đoạn train lại GD3.
 - `--no-log`: không ghi vào `json/predictions.jsonl` (bắt buộc dùng khi thử nghiệm cùng `--model=models/_tmp.json`).
-- `--final-test`: chỉ dùng một lần khi chốt quyết định để đánh giá trên tập test khóa (`docs/locked_test_runs.md`).
+- `--quiet-notice`: ẩn dòng lưu ý cuối output `retrain`/`predict`.
+- `--final-test`: chỉ dùng một lần khi chốt quyết định để đánh giá trên tập test khóa (`docs/locked_test_runs.md`); hỏi xác nhận `y/N` (chặn khi không có TTY trừ khi thêm `--yes`).
 
 Cách đọc báo cáo: khối **KIEM TRA NGOAI MAU (KET LUAN CHINH)** và bảng **SO SANH NGOAI MAU** (Ngẫu nhiên / Tần suất / NN-GD1 / NN-GD3) cùng kiểm định `z`-score là số liệu chính. Các bảng GD2/GD3 trong phần `CHAY CHINH` có nhãn *"chỉ tham khảo (trong mẫu, bị thổi phồng)"* không dùng để đánh giá hiệu quả.
 
