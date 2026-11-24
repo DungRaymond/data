@@ -191,6 +191,43 @@ Các báo cáo Markdown có sẵn nhưng có thể cũ hơn JSON:
 
 `algo-535.md` mô tả thuật toán chấm điểm/duyệt bộ Lotto 5/35, không phải mô hình dự đoán.
 
+## Train và dự đoán
+
+Các script train/dự đoán nằm trong `scripts/analysis/` và dùng chung các module trong `scripts/analysis/lib/`:
+
+- `lib/options.js`: đọc tham số CLI (`--seed`, `--runs`, `--holdout`, ...).
+- `lib/gameConfig.js`: cấu hình 3 game (`535`, `645`, `655`), file dữ liệu/model mặc định và mốc tập test khóa `lockedTestFrom` (`00878`, `01393`, `01228`).
+- `lib/rng.js`: PRNG Mulberry32 có seed (`createRng`, `meanAndStd`).
+- `lib/nn.js`: mạng MLP 1 lớp ẩn dùng chung cho cả `retrain` và `poolnn`.
+- `lib/baselines.js`: baseline Ngẫu nhiên (lý thuyết siêu bội + mô phỏng) và Tần suất nhân quả.
+- `lib/evaluate.js`: quy trình train/đánh giá `retrain` & `--predict`.
+- `lib/poolnn.js`: module dùng chung cho `pick{535,645,655}-poolnn.js`.
+
+Lệnh chính:
+
+```bash
+npm run retrain:535         # train + đánh giá ngoài mẫu (200 kỳ trước test khóa) + lưu model
+npm run retrain:645         # train + đánh giá ngoài mẫu (300 kỳ trước test khóa) + lưu model
+npm run retrain:655         # train + đánh giá ngoài mẫu (300 kỳ trước test khóa) + lưu model
+npm run train:all           # chạy retrain lần lượt cho 535, 645, 655
+npm run predict:535         # dự đoán từ model đã lưu (tương tự predict:645, predict:655)
+npm run nn:535              # chạy poolnn (tương tự nn:645, nn:655)
+npm run score               # chấm điểm dự đoán đã log trong json/predictions.jsonl
+npm run compare             # chạy walk-forward trên vùng phát triển
+npm test                    # chạy bộ unit test + hồi quy node:test
+```
+
+Tham số quan trọng:
+
+- `--seed=N` (mặc định `1`): cố định PRNG để lặp lại kết quả.
+- `--runs=K` (mặc định `1`): chạy `K` seed liên tiếp (`seed..seed+K-1`), báo cáo trung bình ± độ lệch chuẩn.
+- `--holdout=N`: số kỳ ngoài mẫu ngay trước `lockedTestFrom` (mặc định `200` cho `535`, `300` cho `645`/`655`; `--holdout=0` để tắt).
+- `--no-stage3`: bỏ giai đoạn train lại GD3.
+- `--no-log`: không ghi vào `json/predictions.jsonl` (bắt buộc dùng khi thử nghiệm cùng `--model=models/_tmp.json`).
+- `--final-test`: chỉ dùng một lần khi chốt quyết định để đánh giá trên tập test khóa (`docs/locked_test_runs.md`).
+
+Cách đọc báo cáo: khối **KIEM TRA NGOAI MAU (KET LUAN CHINH)** và bảng **SO SANH NGOAI MAU** (Ngẫu nhiên / Tần suất / NN-GD1 / NN-GD3) cùng kiểm định `z`-score là số liệu chính. Các bảng GD2/GD3 trong phần `CHAY CHINH` có nhãn *"chỉ tham khảo (trong mẫu, bị thổi phồng)"* không dùng để đánh giá hiệu quả.
+
 ## Quy tắc khi sửa code
 
 - Đọc route/component hiện tại trước khi sửa; repo có luồng Primary mới và Legacy cũ song song.

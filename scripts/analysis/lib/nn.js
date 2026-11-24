@@ -47,11 +47,11 @@ export function cloneNetwork(net) {
 export function restoreNetwork(net, inputSize, hiddenSize, outputSize) {
   const vector = (value, size) => {
     if (!value || Object.keys(value).length !== size) throw new Error("Model co trong so khong hop le; hay train lai model.");
-    const restored = Float64Array.from(
-      Array.isArray(value) || ArrayBuffer.isView(value) ? value : Array.from({ length: size }, (_, i) => value[i]),
-    );
-    if (restored.some((weight) => !Number.isFinite(weight))) throw new Error("Model co trong so khong hop le; hay train lai model.");
-    return restored;
+    const raw = Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value) : Array.from({ length: size }, (_, i) => value[i]);
+    if (raw.length !== size || raw.some((weight) => typeof weight !== "number" || !Number.isFinite(weight))) {
+      throw new Error("Model co trong so khong hop le; hay train lai model.");
+    }
+    return Float64Array.from(raw);
   };
   if (
     net?.inputSize !== inputSize ||
