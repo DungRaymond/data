@@ -8,7 +8,15 @@
 >
 > **Các kỳ xổ số độc lập, mô hình không tăng cơ hội trúng** (tất cả đều có `|z| < 2`, ngang ngẫu nhiên và không thắng Tần suất). Hệ thống chỉ đóng vai trò công cụ minh họa và theo dõi dài hạn.
 
-## 1. Quy trình hằng ngày
+## 1. Quy trình hằng ngày / định kỳ (`weekly`)
+
+Cách nhanh nhất sau mỗi kỳ quay (chỉ chạy 1 lần mỗi kỳ để tránh trùng lặp không cần thiết; dự đoán được log **trước** kỳ quay nên là bằng chứng sạch):
+
+```bash
+npm run weekly              # = npm run reverb && npm run train:all && npm run score
+```
+
+Hoặc chạy từng bước riêng:
 
 1. **Cập nhật kết quả mới nhất** (chỉ chạy khi cần kéo dữ liệu mới từ Vietlott):
    ```bash
@@ -26,8 +34,10 @@
 3. **Chấm điểm các dự đoán đã log**:
    ```bash
    npm run score
-   # thêm --write để xuất ra json/predictions.scored.json
+   # thêm --write để xuất ra json/predictions.scored.json (kèm mục theo dõi mốc 200)
    ```
+   > [!NOTE]
+   > **Không đọc kết luận trước mốc 200** dự đoán chính thức đã chấm cho mỗi game. Khi một game đạt `>= 200`, `npm run score` mới hiển thị trạng thái `DU MAU: co the danh gia` cùng `z`-score so với ngưỡng `z > 2`.
 4. **Chạy kiểm thử tự động & walk-forward**:
    ```bash
    npm test

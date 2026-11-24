@@ -257,7 +257,63 @@ export function scorePredictionsData(records, drawsByCode, options = {}) {
     scored,
     pending,
     summaries,
+    tracking: buildTrackingStats(scored, drawsByCode),
   };
+}
+
+const TARGET_PREDICTIONS_PER_GAME = 200;
+
+function parseDrawDateMs(dateStr) {
+  const m = String(dateStr ?? "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  const ms = Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function estimateCadenceDays(draws) {
+  const valid = [];
+  const start = Math.max(0, draws.length - 100);
+  for (let i = start; i < draws.length; i += 1) {
+    const ms = parseDrawDateMs(draws[i].date);
+    if (ms !== null) valid.push({ idx: i, ms });
+  }
+  if (valid.length < 2) return { avgDaysPerDraw: 1, latestMs: valid.at(-1)?.ms ?? Date.now() };
+  const first = valid[0];
+  const last = valid.at(-1);
+  const spanDraws = last.idx - first.idx;
+  const spanDays = (last.ms - first.ms) / 86_400_000;
+  const avgDaysPerDraw = spanDraws > 0 && spanDays > 0 ? spanDays / spanDraws : 1;
+  return { avgDaysPerDraw, latestMs: last.ms };
+}
+
+export function buildTrackingStats(scored, drawsByCode) {
+  const tracking = [];
+  for (const code of ["535", "645", "655"]) {
+    const gameCfg = getGameConfig(code);
+    const items = scored.filter((item) => item.code === code);
+    const scoredCount = items.length;
+    const avg = scoredCount > 0 ? items.reduce((sum, it) => sum + it.matches, 0) / scoredCount : 0;
+    const zScore = hypergeometricZScore(avg, scoredCount, gameCfg.mainMax, gameCfg.mainCount);
+    const { avgDaysPerDraw, latestMs } = estimateCadenceDays(drawsByCode[code] ?? []);
+    const remaining = Math.max(0, TARGET_PREDICTIONS_PER_GAME - scoredCount);
+    const estimatedDaysRemaining = remaining > 0 ? Math.ceil(remaining * avgDaysPerDraw) : 0;
+    const estimatedDate = new Date(latestMs + estimatedDaysRemaining * 86_400_000).toISOString().slice(0, 10);
+
+    tracking.push({
+      code,
+      scoredCount,
+      target: TARGET_PREDICTIONS_PER_GAME,
+      remaining,
+      average: avg,
+      zScore,
+      readyForReview: scoredCount >= TARGET_PREDICTIONS_PER_GAME,
+      beatsThreshold: scoredCount >= TARGET_PREDICTIONS_PER_GAME && zScore > 2,
+      avgDaysPerDraw,
+      estimatedDaysRemaining,
+      estimatedDate,
+    });
+  }
+  return tracking;
 }
 
 function loadDrawsMap(baseDir) {
@@ -318,7 +374,20 @@ function printScoreReport(report, malformedCount, includeExperimental = false) {
     }
   }
 
-  console.log("\nLuu y: mau con nho, chua the ket luan duoc gi; chi theo doi dai han.");
+  console.log(`\nTHEO DOI (moc ${TARGET_PREDICTIONS_PER_GAME} du doan chinh thuc / game):`);
+  for (const t of report.tracking) {
+    if (t.readyForReview) {
+      console.log(
+        `  - [${t.code}] ${t.scoredCount}/${t.target} | DU MAU: co the danh gia | z=${t.zScore.toFixed(2)} (nguong z > 2: ${t.beatsThreshold ? "VUOT NGUONG" : "KHONG VUOT"})`,
+      );
+    } else {
+      console.log(
+        `  - [${t.code}] ${t.scoredCount}/${t.target} | chua du mau (<200), khong ket luan | du kien dat 200 vao ${t.estimatedDate} (~${t.estimatedDaysRemaining} ngay nua, ~${t.avgDaysPerDraw.toFixed(2)} ngay/ky)`,
+      );
+    }
+  }
+
+  console.log("\nLuu y: khong doc ket luan truoc moc 200 du doan chinh thuc moi game.");
 }
 
 function main() {
@@ -344,6 +413,7 @@ function main() {
       malformedCount,
       experimentalSkipped: report.experimentalSkipped,
       duplicatesDropped: report.duplicatesDropped,
+      tracking: report.tracking,
       summaries: report.summaries,
       pending: report.pending,
       scored: report.scored,

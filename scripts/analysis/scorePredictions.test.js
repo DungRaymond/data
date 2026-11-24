@@ -113,3 +113,31 @@ test("scorePredictions: skips _tmp.json and test.json by default, includes them 
   assert.equal(all.pending.length, 1);
   assert.equal(all.pending[0].reason, "source_not_found");
 });
+
+test("scorePredictions: tracking shows estimated date under 200 and DU MAU at >= 200", () => {
+  const draws645 = Array.from({ length: 205 }, (_, i) => {
+    const day = 1 + (i * 2);
+    const d = new Date(Date.UTC(2025, 0, day));
+    const date = `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+    return { term: String(i + 1).padStart(4, "0"), date, jackpot: ["01", "02", "03", "04", "05", "06"] };
+  });
+  const records = Array.from({ length: 200 }, (_, i) => ({
+    game: "45",
+    sourceTerm: String(i + 1).padStart(4, "0"),
+    numbers: [1, 2, 3, 4, 5, 6],
+    model: "models/pick45-retrain.json",
+    mode: "retrain",
+  }));
+
+  const report = scorePredictionsData(records, { 535: [], 645: draws645, 655: [] });
+  const t645 = report.tracking.find((t) => t.code === "645");
+  const t535 = report.tracking.find((t) => t.code === "535");
+  assert.equal(t645.scoredCount, 200);
+  assert.equal(t645.readyForReview, true);
+  assert.equal(t645.beatsThreshold, true);
+  assert.ok(t645.zScore > 2);
+  assert.equal(t535.scoredCount, 0);
+  assert.equal(t535.readyForReview, false);
+  assert.equal(t535.remaining, 200);
+  assert.match(t535.estimatedDate, /^\d{4}-\d{2}-\d{2}$/);
+});

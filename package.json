@@ -52,6 +52,7 @@
     "final-test:655": "node scripts/analysis/pick655-retrain.js --data=json/reverb.55.json --final-test --no-log --model=models/_tmp.json",
     "test": "node --test \"scripts/analysis/*.test.js\" \"scripts/analysis/test-*.js\"",
     "train:all": "npm run retrain:535 && npm run retrain:645 && npm run retrain:655",
+    "weekly": "npm run reverb && npm run train:all && npm run score",
     "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
   },
   "dependencies": {
