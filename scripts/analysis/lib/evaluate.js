@@ -290,6 +290,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     fresh: readBooleanFlag("fresh"),
     noStage3: readBooleanFlag("no-stage3"),
     finalTest: readBooleanFlag("final-test"),
+    noLog: readBooleanFlag("no-log"),
   };
   const dataArgument = readStringOption("data", gameCfg.defaultData);
   const dataFile = path.resolve(process.cwd(), dataArgument);
@@ -346,14 +347,18 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     );
     const numbers = prediction.numbers.sort((a, b) => a - b);
     const special = specialHooks ? specialHooks.predict(saved.specialNet, cfg.hidden, windowVec) : null;
-    logPrediction({
-      game: gameCfg.logGame,
-      sourceTerm: draws.at(-1).term,
-      numbers,
-      special: special ? special.number : null,
-      model: path.relative(process.cwd(), modelFile),
-      mode: "predict",
-    });
+    if (!cfg.noLog) {
+      logPrediction({
+        version: 2,
+        game: gameCfg.logGame,
+        sourceTerm: draws.at(-1).term,
+        numbers,
+        special: special ? special.number : null,
+        model: path.relative(process.cwd(), modelFile),
+        mode: "predict",
+        commit: getShortCommit(),
+      });
+    }
     if (special) {
       console.log(`${gameCfg.gameName}\\nDu lieu moi nhat: ky ${draws.at(-1).term}\\nDu doan: ${formatMain(numbers)} | DB ${formatNumber(special.number)}`);
     } else {
@@ -575,14 +580,27 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
   const nextSpecial = specialHooks ? specialHooks.predictNext(specialNet, nextWindow) : null;
   const sortedNumbers = (list) => [...list.numbers].sort((a, b) => a - b);
   const numbers = sortedNumbers(next3);
-  logPrediction({
-    game: gameCfg.logGame,
-    sourceTerm: draws.at(-1).term,
-    numbers,
-    special: nextSpecial ? nextSpecial.number : null,
-    model: path.relative(process.cwd(), modelFile),
-    mode: "retrain",
-  });
+  if (!cfg.noLog) {
+    const holdoutMetric = holdoutReport
+      ? {
+          holdout: holdoutReport.size,
+          gd1Avg: Number(holdoutReport.gd1Avg.toFixed(4)),
+          ...(holdoutReport.gd3Avg !== null ? { gd3Avg: Number(holdoutReport.gd3Avg.toFixed(4)) } : {}),
+        }
+      : null;
+    logPrediction({
+      version: 2,
+      game: gameCfg.logGame,
+      sourceTerm: draws.at(-1).term,
+      numbers,
+      special: nextSpecial ? nextSpecial.number : null,
+      model: path.relative(process.cwd(), modelFile),
+      mode: "retrain",
+      seed: cfg.seed,
+      holdoutMetric,
+      commit: getShortCommit(),
+    });
+  }
 
   console.log(`\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
   console.log(`  Mang GD1 (truoc khi train lai): ${formatMain(sortedNumbers(next1))}`);
