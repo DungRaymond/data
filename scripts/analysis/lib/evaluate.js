@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execSync } from "node:child_process";
 import { logPrediction } from "../predictionLog.js";
 import {
   randomMatchDistribution,
@@ -242,6 +243,35 @@ export function hypergeometricZScore(average, size, mainMax, mainCount) {
   return se > 0 ? (average - mean) / se : 0;
 }
 
+function getShortCommit() {
+  try {
+    return execSync("git rev-parse --short HEAD", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+function appendLockedTestLog(gameCfg, cfg, termRange, size, gd1Stats, gd3Stats) {
+  const logPath = path.resolve(process.cwd(), "docs/locked_test_runs.md");
+  fs.mkdirSync(path.dirname(logPath), { recursive: true });
+  if (!fs.existsSync(logPath)) {
+    fs.writeFileSync(
+      logPath,
+      "# Locked Test Runs\n\n| Ngay | Game | Commit | Seed | Ky test | Ket qua |\n|---|---|---|---|---|---|\n",
+    );
+  }
+  const z1 = hypergeometricZScore(gd1Stats.avg, size, gameCfg.mainMax, gameCfg.mainCount);
+  let result = `GD1: ${gd1Stats.avg.toFixed(3)}/${gameCfg.mainCount} (${gd1Stats.at2.toFixed(2)}%, z=${z1.toFixed(2)})`;
+  if (gd3Stats) {
+    const z3 = hypergeometricZScore(gd3Stats.avg, size, gameCfg.mainMax, gameCfg.mainCount);
+    result += `; GD3: ${gd3Stats.avg.toFixed(3)}/${gameCfg.mainCount} (${gd3Stats.at2.toFixed(2)}%, z=${z3.toFixed(2)})`;
+  }
+  const seedLabel = cfg.runs > 1 ? `${cfg.seed} (runs=${cfg.runs})` : String(cfg.seed);
+  const row = `| ${new Date().toISOString()} | ${gameCfg.code} | ${getShortCommit()} | ${seedLabel} | ${termRange} (${size}) | ${result} |\n`;
+  fs.appendFileSync(logPath, row);
+  console.log(`Da ghi ket qua test khoa vao: ${logPath}`);
+}
+
 /**
  * Execute the CLI retrain/predict flow for a given game config and optional special-number hooks.
  */
@@ -259,6 +289,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
     runs: readIntOption("runs", DEFAULT_HYPERPARAMS.runs, 1),
     fresh: readBooleanFlag("fresh"),
     noStage3: readBooleanFlag("no-stage3"),
+    finalTest: readBooleanFlag("final-test"),
   };
   const dataArgument = readStringOption("data", gameCfg.defaultData);
   const dataFile = path.resolve(process.cwd(), dataArgument);
@@ -356,18 +387,40 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
   const examples = buildExamples(draws, cfg.window, gameCfg.mainMax, gameCfg.mainCount);
   let holdoutReport = null;
 
+  const lockedIndex = gameCfg.lockedTestFrom ? draws.findIndex((d) => d.term === gameCfg.lockedTestFrom) : -1;
+  if (cfg.finalTest && lockedIndex === -1) {
+    throw new Error(`Khong tim thay ky lockedTestFrom=${gameCfg.lockedTestFrom} trong du lieu.`);
+  }
+
   // ===== KIEM TRA NGOAI MAU (KET LUAN CHINH) =====
-  if (cfg.holdout > 0) {
-    const trainEnd = draws.length - cfg.holdout;
+  if (cfg.finalTest || cfg.holdout > 0) {
+    const holdoutEnd = cfg.finalTest
+      ? gameCfg.lockedTestCount
+        ? Math.min(draws.length, lockedIndex + gameCfg.lockedTestCount)
+        : draws.length
+      : lockedIndex !== -1
+        ? lockedIndex
+        : draws.length;
+    const trainEnd = cfg.finalTest ? lockedIndex : holdoutEnd - cfg.holdout;
     if (trainEnd < startIndex + 20) {
+      if (cfg.finalTest) {
+        throw new Error(`Khong du du lieu truoc test khoa (trainEnd=${trainEnd} < ${startIndex + 20}).`);
+      }
       console.log(`\n--holdout=${cfg.holdout} qua lon so voi du lieu, bo qua kiem tra ngoai mau.`);
     } else {
-      console.log(
-        `\n================ KIEM TRA NGOAI MAU (KET LUAN CHINH): giu lai ${cfg.holdout} ky cuoi (ky ${draws[trainEnd].term}..${draws.at(-1).term}) ================`,
-      );
+      if (cfg.finalTest) {
+        console.log("\nCANH BAO: --final-test chi dung khi chot quyet dinh! Khong chinh model theo ket qua roi chay lai.");
+        console.log(
+          `\n================ KIEM TRA TEST KHOA (--final-test): ky ${draws[trainEnd].term}..${draws[holdoutEnd - 1].term} (${holdoutEnd - trainEnd} ky) ================`,
+        );
+      } else {
+        console.log(
+          `\n================ KIEM TRA NGOAI MAU (KET LUAN CHINH): giu lai ${cfg.holdout} ky ${lockedIndex !== -1 ? "truoc test khoa " : "cuoi "}(ky ${draws[trainEnd].term}..${draws[holdoutEnd - 1].term}) ================`,
+        );
+      }
       console.log("Lap lai TOAN BO quy trinh 3 giai doan chi voi du lieu truoc doan giu lai, roi kiem tra tren doan do.");
       const holdoutCfg = { ...cfg, window: Math.min(cfg.window, trainEnd - 20) };
-      const testExamples = examples.filter((e) => e.t >= trainEnd);
+      const testExamples = examples.filter((e) => e.t >= trainEnd && e.t < holdoutEnd);
       const check = runPipeline(draws, examples, trainEnd, holdoutCfg, "ngoai mau", gameCfg, createRng(cfg.seed));
       const outGd1 = evaluate(check.net1, testExamples, draws, gameCfg, trainEnd);
       const outGd3 = cfg.noStage3 ? null : evaluate(check.net2, testExamples, draws, gameCfg, trainEnd);
@@ -382,6 +435,8 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
       }
 
       holdoutReport = { size: testExamples.length, gd1Avg: outGd1.average, gd3Avg: outGd3 ? outGd3.average : null };
+      let finalGd1Stats = { avg: outGd1.average, at2: summaryAtLeast2(outGd1) * 100 };
+      let finalGd3Stats = outGd3 ? { avg: outGd3.average, at2: summaryAtLeast2(outGd3) * 100 } : null;
 
       const theo = theoreticalRandomStats(gameCfg);
       const freqSummary = evaluateFrequencyBaseline(draws, testExamples, gameCfg);
@@ -429,6 +484,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
           avgText: `${gd1Avg.mean.toFixed(3)} +/- ${gd1Avg.std.toFixed(3)}`,
           atLeast2Text: `${gd1At2.mean.toFixed(2)}% +/- ${gd1At2.std.toFixed(2)}%`,
         };
+        finalGd1Stats = { avg: gd1Avg.mean, at2: gd1At2.mean };
         let gd3Mean = null;
         if (!cfg.noStage3) {
           const gd3Avg = meanAndStd(gd3Runs.map((s) => s.average));
@@ -443,6 +499,7 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
             avgText: `${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}`,
             atLeast2Text: `${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
           };
+          finalGd3Stats = { avg: gd3Avg.mean, at2: gd3At2.mean };
         }
         holdoutReport = { size: testExamples.length, gd1Avg: gd1Avg.mean, gd3Avg: gd3Mean };
       }
@@ -462,6 +519,17 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
       ];
       if (gd3Row) comparisonRows.push(gd3Row);
       printBaselineComparison(comparisonRows, simRandomSummary, cfg.seed, gameCfg);
+
+      if (cfg.finalTest) {
+        appendLockedTestLog(
+          gameCfg,
+          cfg,
+          `${draws[trainEnd].term}..${draws[holdoutEnd - 1].term}`,
+          testExamples.length,
+          finalGd1Stats,
+          finalGd3Stats,
+        );
+      }
     }
   } else if (cfg.runs > 1) {
     console.log(`\n--holdout=0 nen khong co tong hop ngoai mau qua ${cfg.runs} runs.`);
