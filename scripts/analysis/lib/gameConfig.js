@@ -35,6 +35,7 @@ export const GAME_CONFIGS = {
     defaultHoldout: 200,
     lockedTestFrom: "00878",
     lockedTestCount: 150,
+    walkForwardStart: 400,
     printFooterOdds: false,
   },
   645: {
@@ -55,6 +56,7 @@ export const GAME_CONFIGS = {
     defaultHoldout: 300,
     lockedTestFrom: "01393",
     lockedTestCount: 200,
+    walkForwardStart: 500,
     printFooterOdds: false,
   },
   655: {
@@ -75,6 +77,7 @@ export const GAME_CONFIGS = {
     defaultHoldout: 300,
     lockedTestFrom: "01228",
     lockedTestCount: 200,
+    walkForwardStart: 500,
     printFooterOdds: true,
   },
 };

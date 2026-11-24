@@ -43,6 +43,7 @@
     "predict:655": "node scripts/analysis/pick655-retrain.js --data=json/reverb.55.json --predict",
     "predict:535": "node scripts/analysis/pick535-retrain.js --data=json/reverb.35.json --predict",
     "score": "node scripts/analysis/scorePredictions.js",
+    "compare": "node scripts/analysis/compareModels.js",
     "backprop:535": "npm run horizon:535 -- --pool-main=15 --pool-special=5 --tickets=10"
   },
   "dependencies": {
