@@ -227,6 +227,17 @@ export function summaryAtLeast2(summary) {
 }
 
 /**
+ * Compute z-score of observed mean matches vs hypergeometric random expectation.
+ */
+export function hypergeometricZScore(average, size, mainMax, mainCount) {
+  if (size <= 0) return 0;
+  const mean = (mainCount * mainCount) / mainMax;
+  const variance = mean * (1 - mainCount / mainMax) * ((mainMax - mainCount) / (mainMax - 1));
+  const se = Math.sqrt(variance / size);
+  return se > 0 ? (average - mean) / se : 0;
+}
+
+/**
  * Execute the CLI retrain/predict flow for a given game config and optional special-number hooks.
  */
 export function runRetrainCli(gameCfg, specialHooks = null) {
@@ -335,68 +346,16 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
   }
 
   const examples = buildExamples(draws, cfg.window, gameCfg.mainMax, gameCfg.mainCount);
-  const specialNet = specialHooks ? specialHooks.train(draws, cfg, createRng(cfg.seed)) : undefined;
+  let holdoutReport = null;
 
-  // ===== CHAY CHINH: dung toan bo du lieu =====
-  console.log("\n================ CHAY CHINH (toan bo du lieu) ================");
-  const main1 = runPipeline(draws, examples, draws.length, cfg, "chinh", gameCfg, createRng(cfg.seed));
-  fs.mkdirSync(path.dirname(modelFile), { recursive: true });
-  const payload = {
-    game: gameCfg.gameName,
-    mainMax: gameCfg.mainMax,
-    mainCount: gameCfg.mainCount,
-    window: cfg.window,
-    hidden: cfg.hidden,
-    net: main1.net2,
-  };
-  if (specialNet !== undefined) payload.specialNet = specialNet;
-  fs.writeFileSync(modelFile, JSON.stringify(payload));
-  console.log(`Model da luu: ${modelFile}`);
-
-  printDistribution(
-    `GD2 - Du doan tu ky ${main1.startIndex + 1} (mang GD1, TRONG MAU: da train tren chinh cac ky nay)`,
-    main1.stage1,
-    gameCfg,
-  );
-  console.log(`  => Co ${main1.selected.length} ky trung >= ${cfg.minMatch} so duoc chon de train lai.`);
-  printDistribution("Sau GD3 - cung tap ky tren, mang da train lai (van TRONG MAU)", main1.stage3, gameCfg);
-
-  const nextWindow = encodeWindow(draws, draws.length, cfg.window, gameCfg.mainMax, gameCfg.mainCount);
-  const historySet = new Set(draws.map((d) => d.main.join("-")));
-  const next1 = bestCombination(forward(main1.net1, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
-  const next3 = bestCombination(forward(main1.net2, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
-  const nextSpecial = specialHooks ? specialHooks.predictNext(specialNet, nextWindow) : null;
-  const sortedNumbers = (list) => [...list.numbers].sort((a, b) => a - b);
-  const numbers = sortedNumbers(next3);
-  logPrediction({
-    game: gameCfg.logGame,
-    sourceTerm: draws.at(-1).term,
-    numbers,
-    special: nextSpecial ? nextSpecial.number : null,
-    model: path.relative(process.cwd(), modelFile),
-    mode: "retrain",
-  });
-
-  if (gameCfg.hasSpecial) {
-    console.log(`\\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
-  } else {
-    console.log(`\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
-  }
-  console.log(`  Mang GD1 (truoc khi train lai): ${formatMain(sortedNumbers(next1))}`);
-  console.log(`  Mang GD3 (sau khi train lai)  : ${formatMain(sortedNumbers(next3))}`);
-  console.log(`Diem to hop GD3: z=${next3.z.toFixed(3)}, diem=${next3.finalScore.toFixed(6)}`);
-  if (nextSpecial) {
-    console.log(`  So dac biet: ${formatNumber(nextSpecial.number)} (${(nextSpecial.score * 100).toFixed(2)}%)`);
-  }
-
-  // ===== KIEM TRA NGOAI MAU (tuy chon) =====
+  // ===== KIEM TRA NGOAI MAU (KET LUAN CHINH) =====
   if (cfg.holdout > 0) {
     const trainEnd = draws.length - cfg.holdout;
     if (trainEnd < startIndex + 20) {
       console.log(`\n--holdout=${cfg.holdout} qua lon so voi du lieu, bo qua kiem tra ngoai mau.`);
     } else {
       console.log(
-        `\n================ KIEM TRA NGOAI MAU: giu lai ${cfg.holdout} ky cuoi (ky ${draws[trainEnd].term}..${draws.at(-1).term}) ================`,
+        `\n================ KIEM TRA NGOAI MAU (KET LUAN CHINH): giu lai ${cfg.holdout} ky cuoi (ky ${draws[trainEnd].term}..${draws.at(-1).term}) ================`,
       );
       console.log("Lap lai TOAN BO quy trinh 3 giai doan chi voi du lieu truoc doan giu lai, roi kiem tra tren doan do.");
       const holdoutCfg = { ...cfg, window: Math.min(cfg.window, trainEnd - 20) };
@@ -411,6 +370,8 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
         outGd3,
         gameCfg,
       );
+
+      holdoutReport = { size: testExamples.length, gd1Avg: outGd1.average, gd3Avg: outGd3.average };
 
       if (cfg.runs > 1) {
         const gd1Runs = [outGd1];
@@ -440,10 +401,78 @@ export function runRetrainCli(gameCfg, specialHooks = null) {
           `  NN-GD3: TB trung ${gd3Avg.mean.toFixed(3)} +/- ${gd3Avg.std.toFixed(3)}/${gameCfg.mainCount}` +
             ` | >=2: ${gd3At2.mean.toFixed(2)}% +/- ${gd3At2.std.toFixed(2)}%`,
         );
+        holdoutReport = { size: testExamples.length, gd1Avg: gd1Avg.mean, gd3Avg: gd3Avg.mean };
       }
     }
   } else if (cfg.runs > 1) {
     console.log(`\n--holdout=0 nen khong co tong hop ngoai mau qua ${cfg.runs} runs.`);
+  }
+
+  // ===== CHAY CHINH: dung toan bo du lieu =====
+  const specialNet = specialHooks ? specialHooks.train(draws, cfg, createRng(cfg.seed)) : undefined;
+  console.log("\n================ CHAY CHINH (toan bo du lieu - luu model & du doan) ================");
+  const main1 = runPipeline(draws, examples, draws.length, cfg, "chinh", gameCfg, createRng(cfg.seed));
+  fs.mkdirSync(path.dirname(modelFile), { recursive: true });
+  const payload = {
+    game: gameCfg.gameName,
+    mainMax: gameCfg.mainMax,
+    mainCount: gameCfg.mainCount,
+    window: cfg.window,
+    hidden: cfg.hidden,
+    net: main1.net2,
+  };
+  if (specialNet !== undefined) payload.specialNet = specialNet;
+  fs.writeFileSync(modelFile, JSON.stringify(payload));
+  console.log(`Model da luu: ${modelFile}`);
+
+  printDistribution(
+    `GD2 - Du doan tu ky ${main1.startIndex + 1} (mang GD1, chi tham khao (trong mau, bi thoi phong))`,
+    main1.stage1,
+    gameCfg,
+  );
+  console.log(`  => Co ${main1.selected.length} ky trung >= ${cfg.minMatch} so duoc chon de train lai.`);
+  printDistribution(
+    "Sau GD3 - cung tap ky tren, mang da train lai (chi tham khao (trong mau, bi thoi phong))",
+    main1.stage3,
+    gameCfg,
+  );
+
+  const nextWindow = encodeWindow(draws, draws.length, cfg.window, gameCfg.mainMax, gameCfg.mainCount);
+  const historySet = new Set(draws.map((d) => d.main.join("-")));
+  const next1 = bestCombination(forward(main1.net1, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
+  const next3 = bestCombination(forward(main1.net2, nextWindow).out, historySet, gameCfg.mainMax, gameCfg.mainCount);
+  const nextSpecial = specialHooks ? specialHooks.predictNext(specialNet, nextWindow) : null;
+  const sortedNumbers = (list) => [...list.numbers].sort((a, b) => a - b);
+  const numbers = sortedNumbers(next3);
+  logPrediction({
+    game: gameCfg.logGame,
+    sourceTerm: draws.at(-1).term,
+    numbers,
+    special: nextSpecial ? nextSpecial.number : null,
+    model: path.relative(process.cwd(), modelFile),
+    mode: "retrain",
+  });
+
+  console.log(`\n>>> DU DOAN KY TIEP THEO (sau ky ${draws.at(-1).term}):`);
+  console.log(`  Mang GD1 (truoc khi train lai): ${formatMain(sortedNumbers(next1))}`);
+  console.log(`  Mang GD3 (sau khi train lai)  : ${formatMain(sortedNumbers(next3))}`);
+  console.log(`Diem to hop GD3: z=${next3.z.toFixed(3)}, diem=${next3.finalScore.toFixed(6)}`);
+  if (nextSpecial) {
+    console.log(`  So dac biet: ${formatNumber(nextSpecial.number)} (${(nextSpecial.score * 100).toFixed(2)}%)`);
+  }
+
+  if (holdoutReport) {
+    const formatZ = (z) =>
+      Math.abs(z) < 2 ? "khong khac ngau nhien" : z > 0 ? "cao hon ngau nhien (|z| >= 2)" : "thap hon ngau nhien (|z| >= 2)";
+    const z1 = hypergeometricZScore(holdoutReport.gd1Avg, holdoutReport.size, gameCfg.mainMax, gameCfg.mainCount);
+    const z3 = hypergeometricZScore(holdoutReport.gd3Avg, holdoutReport.size, gameCfg.mainMax, gameCfg.mainCount);
+    console.log(
+      `\nKiem dinh ngoai mau so voi ngau nhien (${holdoutReport.size} ky): ` +
+        `GD1 z=${z1.toFixed(2)} (${formatZ(z1)}), GD3 z=${z3.toFixed(2)} (${formatZ(z3)}).`,
+    );
+    if (Math.abs(z1) < 2 || Math.abs(z3) < 2) {
+      console.log("CANH BAO: Ket qua ngoai mau khong khac ngau nhien dang ke (|z| < 2).");
+    }
   }
   if (gameCfg.printFooterOdds) {
     console.log(

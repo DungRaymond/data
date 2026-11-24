@@ -32,7 +32,7 @@ export const GAME_CONFIGS = {
     theoreticalOdds: 3_895_584,
     defaultData: "json/reverb.35.json",
     defaultModel: "models/pick535-retrain.json",
-    defaultHoldout: 0,
+    defaultHoldout: 200,
     printFooterOdds: false,
   },
   645: {
@@ -50,7 +50,7 @@ export const GAME_CONFIGS = {
     theoreticalOdds: 8_145_060,
     defaultData: "json/reverb.45.json",
     defaultModel: "models/pick45-retrain.json",
-    defaultHoldout: 0,
+    defaultHoldout: 300,
     printFooterOdds: false,
   },
   655: {
@@ -68,7 +68,7 @@ export const GAME_CONFIGS = {
     theoreticalOdds: 28_989_675,
     defaultData: "json/reverb.55.json",
     defaultModel: "models/pick55-retrain.json",
-    defaultHoldout: 0,
+    defaultHoldout: 300,
     printFooterOdds: true,
   },
 };
