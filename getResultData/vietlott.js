@@ -1,10 +1,12 @@
-import { readFile, writeFile } from "fs/promises";
+import { readFile, rename, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const JSON_DIR = path.join(ROOT_DIR, "json");
 const BASE_URL = "https://vietlott.vn";
+const FETCH_TIMEOUT_MS = 20000;
+const FETCH_RETRIES = 2;
 
 export const GAMES = {
   lotto: {
@@ -14,7 +16,10 @@ export const GAMES = {
     webPart: "Game535ResultDetailWebPart",
     reverbFile: "reverb.35.json",
     jackpotSize: 5,
+    maxNumber: 35,
     extraField: "special",
+    extraMax: 12,
+    extraMustBeDistinct: false,
   },
   mega: {
     name: "mega",
@@ -23,6 +28,7 @@ export const GAMES = {
     webPart: "Game645ResultDetailWebPart",
     reverbFile: "reverb.45.json",
     jackpotSize: 6,
+    maxNumber: 45,
   },
   power: {
     name: "power",
@@ -31,7 +37,10 @@ export const GAMES = {
     webPart: "Game655ResultDetailWebPart",
     reverbFile: "reverb.55.json",
     jackpotSize: 6,
+    maxNumber: 55,
     extraField: "magicnum",
+    extraMax: 55,
+    extraMustBeDistinct: true,
   },
 };
 
@@ -51,12 +60,37 @@ const padTerm = (term) => String(term).padStart(5, "0");
 const normalizeNumber = (value) => String(Number(value)).padStart(2, "0");
 const stripTags = (html) => html.replace(/<[^>]+>/g, "").trim();
 
-async function fetchText(url, options) {
-  const response = await fetch(url, options);
-  if (!response.ok) {
-    throw new Error(`Request failed ${response.status}: ${url}`);
+async function fetchText(url, options = {}) {
+  for (let attempt = 0; attempt <= FETCH_RETRIES; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(url, { ...options, signal: controller.signal });
+      if (!response.ok) {
+        const err = new Error(`Request failed ${response.status}: ${url}`);
+        err.statusCode = response.status;
+        throw err;
+      }
+      return await response.text();
+    } catch (error) {
+      const retryable =
+        error.name === "AbortError" ||
+        !error.statusCode ||
+        error.statusCode === 429 ||
+        error.statusCode >= 500;
+      if (!retryable || attempt === FETCH_RETRIES) {
+        if (error.name === "AbortError") {
+          throw new Error(`Request timed out after ${FETCH_TIMEOUT_MS}ms: ${url}`);
+        }
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+    } finally {
+      clearTimeout(timer);
+    }
   }
-  return response.text();
+  throw new Error(`Request failed: ${url}`);
 }
 
 async function readJson(fileName) {
@@ -65,34 +99,64 @@ async function readJson(fileName) {
 }
 
 async function writeJson(fileName, data) {
+  const targetPath = path.join(JSON_DIR, fileName);
+  const tmpPath = `${targetPath}.tmp`;
   const lines = data.map((draw) => JSON.stringify(draw));
-  await writeFile(path.join(JSON_DIR, fileName), `[\n${lines.join(",\n")}\n]\n`);
+  await writeFile(tmpPath, `[\n${lines.join(",\n")}\n]\n`, "utf8");
+  await rename(tmpPath, targetPath);
 }
 
-function parseDrawHtml(html, config) {
+export function parseDrawHtml(html, config) {
   const termMatch = html.match(/Kỳ quay thưởng\s*<b>#?(\d+)<\/b>\s*ngày\s*<b>([^<]+)<\/b>/i);
   if (!termMatch) {
     throw new Error(`Cannot parse draw term/date for ${config.name}`);
   }
 
-  const balls = [...html.matchAll(/<span\s+class="[^"]*\bbong_tron\b[^"]*"[^>]*>(\d+)<\/span>/gi)]
-    .map((match) => normalizeNumber(stripTags(match[1])));
+  const drawDate = termMatch[2].trim();
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(drawDate)) {
+    throw new Error(`Invalid draw date "${drawDate}" for ${config.name} term ${termMatch[1]}`);
+  }
+
+  const rawBalls = [...html.matchAll(/<span\s+class="[^"]*\bbong_tron\b[^"]*"[^>]*>(\d+)<\/span>/gi)]
+    .map((match) => Number(stripTags(match[1])));
 
   const expectedCount = config.extraField ? config.jackpotSize + 1 : config.jackpotSize;
-  if (balls.length < expectedCount) {
+  if (rawBalls.length < expectedCount) {
     throw new Error(
-      `Cannot parse enough balls for ${config.name} term ${termMatch[1]}: found ${balls.length}`,
+      `Cannot parse enough balls for ${config.name} term ${termMatch[1]}: found ${rawBalls.length}`,
     );
   }
 
-  const jackpot = balls.slice(0, config.jackpotSize);
+  const mainNums = rawBalls.slice(0, config.jackpotSize);
+  if (
+    mainNums.some((n) => !Number.isInteger(n) || n < 1 || n > config.maxNumber) ||
+    new Set(mainNums).size !== config.jackpotSize
+  ) {
+    throw new Error(
+      `Invalid main numbers [${mainNums.join(",")}] for ${config.name} term ${termMatch[1]}`,
+    );
+  }
+
+  const sortedMain = [...mainNums].sort((a, b) => a - b);
+  const jackpot = sortedMain.map(normalizeNumber);
   const drawInfo = {
-    date: termMatch[2].trim(),
+    date: drawDate,
     term: padTerm(termMatch[1]),
   };
 
   if (config.extraField) {
-    const extra = balls[config.jackpotSize];
+    const extraNum = rawBalls[config.jackpotSize];
+    if (
+      !Number.isInteger(extraNum) ||
+      extraNum < 1 ||
+      extraNum > config.extraMax ||
+      (config.extraMustBeDistinct && sortedMain.includes(extraNum))
+    ) {
+      throw new Error(
+        `Invalid ${config.extraField} "${extraNum}" for ${config.name} term ${termMatch[1]}`,
+      );
+    }
+    const extra = normalizeNumber(extraNum);
     return {
       ...drawInfo,
       ketqua: [...jackpot, extra],
@@ -136,7 +200,7 @@ async function fetchDrawByTerm(config, term) {
   return parseDrawHtml(payload.value?.RetExtraParam1 || "", config);
 }
 
-function sortAndDedupeDraws(draws) {
+export function sortAndDedupeDraws(draws) {
   const byTerm = new Map();
   draws.forEach((draw) => byTerm.set(draw.term, draw));
   return [...byTerm.values()].sort((a, b) => Number(a.term) - Number(b.term));

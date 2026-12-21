@@ -109,18 +109,23 @@ function mapDraw(source, draw, index) {
   };
 }
 
-async function migrateSource(source) {
+async function migrateSource(source, migrateAll = false) {
   const filePath = path.join(ROOT_DIR, 'json', source.file);
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   const rows = raw.map((draw, index) => mapDraw(source, draw, index));
-  const terms = new Set(rows.map(({ term }) => term));
+  if (!rows.length) {
+    return { game: source.code, rows: 0 };
+  }
 
+  const terms = new Set(rows.map(({ term }) => term));
   if (terms.size !== rows.length) {
     throw new Error(`${source.file}: duplicate terms found`);
   }
 
   const latestTerm = Math.max(...rows.map(({ term }) => term));
-  const recentRows = rows.filter((row) => row.term > latestTerm - RECENT_TERM_COUNT);
+  const recentRows = migrateAll
+    ? rows
+    : rows.filter((row) => row.term > latestTerm - RECENT_TERM_COUNT);
 
   for (let offset = 0; offset < recentRows.length; offset += BATCH_SIZE) {
     await upsertLotteryRows(recentRows.slice(offset, offset + BATCH_SIZE));
@@ -130,9 +135,11 @@ async function migrateSource(source) {
   const storedByTerm = new Map(storedRows.map((row) => [Number(row.term), row]));
   const missingOrChanged = recentRows.filter((row) => {
     const stored = storedByTerm.get(row.term);
+    const storedExtra = stored?.extra_number == null ? null : Number(stored.extra_number);
+    const rowExtra = row.extra_number == null ? null : Number(row.extra_number);
     return !stored
       || stored.draw_date !== row.draw_date
-      || Number(stored.extra_number) !== Number(row.extra_number)
+      || storedExtra !== rowExtra
       || JSON.stringify(stored.main_numbers.map(Number)) !== JSON.stringify(row.main_numbers);
   });
 
@@ -146,9 +153,10 @@ async function migrateSource(source) {
 loadEnvFile('.env.local');
 loadEnvFile('.env');
 
+const migrateAll = process.argv.includes('--all');
 const results = [];
 for (const source of SOURCES) {
-  results.push(await migrateSource(source));
+  results.push(await migrateSource(source, migrateAll));
 }
 
 console.log(JSON.stringify({ migrated: results }, null, 2));
