@@ -17,6 +17,7 @@ const formatValue = (value) =>
   Number(value).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 
 function normalizeRange(start, end, total) {
+  if (total <= 0) return { start: 1, end: 1 };
   const safeStart = clamp(start, 1, total);
   const safeEnd = clamp(end, 1, total);
   return safeStart <= safeEnd
@@ -24,7 +25,14 @@ function normalizeRange(start, end, total) {
     : { start: safeEnd, end: safeStart };
 }
 
-function ChartistLineChart({ id, points, threshold, labels, className = "" }) {
+function ChartistLineChart({
+  id,
+  points,
+  secondaryPoints,
+  threshold,
+  labels,
+  className = "",
+}) {
   const chartRef = useRef(null);
 
   useEffect(() => {
@@ -36,11 +44,16 @@ function ChartistLineChart({ id, points, threshold, labels, className = "" }) {
 
       const width = Math.max(760, points.length * 7);
       chartRef.current.style.minWidth = `${width}px`;
+      const series = secondaryPoints
+        ? [points, secondaryPoints]
+        : threshold === undefined
+          ? [points]
+          : [points, points.map(() => threshold)];
       chart = new LineChart(
         chartRef.current,
         {
           labels,
-          series: threshold === undefined ? [points] : [points, points.map(() => threshold)],
+          series,
         },
         {
           fullWidth: true,
@@ -74,7 +87,7 @@ function ChartistLineChart({ id, points, threshold, labels, className = "" }) {
       active = false;
       chart?.detach();
     };
-  }, [labels, points, threshold]);
+  }, [labels, points, secondaryPoints, threshold]);
 
   return (
     <div className="kmean-chart-scroll">
@@ -95,6 +108,7 @@ function RangeControls({ total, range, draft, setDraft, onApply, onLatest }) {
             min="1"
             max={total}
             onChange={(event) => change("start", event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && onApply()}
             type="number"
             value={draft.start}
           />
@@ -105,6 +119,7 @@ function RangeControls({ total, range, draft, setDraft, onApply, onLatest }) {
             min="1"
             max={total}
             onChange={(event) => change("end", event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && onApply()}
             type="number"
             value={draft.end}
           />
@@ -129,7 +144,10 @@ function RangeControls({ total, range, draft, setDraft, onApply, onLatest }) {
 function DistributionChart({ values, config }) {
   const { labels, actual, expected, stats } = useMemo(() => {
     const count = values.length;
-    const mean = count ? values.reduce((total, value) => total + value, 0) / count : 0;
+    if (!count) {
+      return { labels: [], actual: [], expected: [], stats: { mean: 0, stdDev: 0, count: 0 } };
+    }
+    const mean = values.reduce((total, value) => total + value, 0) / count;
     const variance = count
       ? values.reduce((total, value) => total + (value - mean) ** 2, 0) / count
       : 0;
@@ -178,19 +196,17 @@ function DistributionChart({ values, config }) {
           <span>Độ lệch<strong>{formatValue(stats.stdDev)}</strong></span>
         </div>
       </div>
-      <ChartistLineChart
-        className="kmean-distribution-chart"
-        id="kmean-distribution"
-        labels={labels}
-        points={actual}
-        threshold={undefined}
-      />
-      <ChartistLineChart
-        className="kmean-gaussian-chart"
-        id="kmean-gaussian"
-        labels={labels}
-        points={expected}
-      />
+      {stats.count > 0 ? (
+        <ChartistLineChart
+          className="kmean-distribution-chart"
+          id="kmean-distribution"
+          labels={labels}
+          points={actual}
+          secondaryPoints={expected}
+        />
+      ) : (
+        <p className="kmean-helper">Chưa có dữ liệu để vẽ phân bố Gaussian.</p>
+      )}
     </section>
   );
 }

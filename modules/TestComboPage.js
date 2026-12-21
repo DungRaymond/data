@@ -153,7 +153,7 @@ export function TestComboPage({ draws, config }) {
           .filter(({ set }) => triple.every((number) => set.has(number)))
           .map(({ draw }) => draw)
           .reverse();
-        return { triple, key: triple.join("-"), matches };
+        return { triple, key: triple.map(pad).join("-"), matches };
       })
       .sort((a, b) => b.matches.length - a.matches.length || a.key.localeCompare(b.key));
   }, [candidate, normalizedDraws]);
@@ -177,7 +177,7 @@ export function TestComboPage({ draws, config }) {
     const parsed = parseInputs(comboInputs, config.maxNumber, 3);
     setComboError(parsed.error);
     if (!parsed.valid) return;
-    setCandidate(parsed.numbers);
+    setCandidate([...parsed.numbers].sort((a, b) => a - b));
     setSelectedTriple("");
     setTripleVisible(36);
   };
@@ -264,6 +264,18 @@ export function TestComboPage({ draws, config }) {
             />
             <button className={styles.primaryButton} type="button" onClick={runCoverage}>
               Phân tích
+            </button>
+            <button
+              className={styles.ghostButton}
+              type="button"
+              onClick={() => {
+                setComboInputs(emptyInputs(config.comboCount));
+                setCandidate([]);
+                setSelectedTriple("");
+                setComboError("");
+              }}
+            >
+              Xóa
             </button>
           </div>
           {comboError && <p className={styles.error}>{comboError}</p>}

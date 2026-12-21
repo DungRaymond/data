@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TestToolHeader } from "./TestToolHeader";
 
 const clamp = (value, min, max) =>
   Math.min(Math.max(Number(value) || min, min), max);
@@ -12,6 +13,7 @@ const numbersFromDraw = (draw, field) =>
     .filter(Number.isFinite);
 
 function normalizeRange(start, end, total) {
+  if (total <= 0) return { start: 1, end: 1 };
   const safeStart = clamp(start, 1, total);
   const safeEnd = clamp(end, 1, total);
   return safeStart <= safeEnd
@@ -21,6 +23,8 @@ function normalizeRange(start, end, total) {
 
 function ChartistFrequencyChart({ items, selectedNumber, onSelect }) {
   const chartRef = useRef(null);
+  const selectedNumberRef = useRef(selectedNumber);
+  selectedNumberRef.current = selectedNumber;
 
   useEffect(() => {
     let chart;
@@ -51,7 +55,7 @@ function ChartistFrequencyChart({ items, selectedNumber, onSelect }) {
         const item = items[data.index];
         const node = data.element?._node;
         data.element.attr({
-          class: `ct-bar ${item.number === selectedNumber ? "ct-bar-selected" : ""}`,
+          class: `ct-bar ${item.number === selectedNumberRef.current ? "ct-bar-selected" : ""}`,
           "data-number": String(item.number),
           role: "button",
           tabindex: "0",
@@ -79,7 +83,16 @@ function ChartistFrequencyChart({ items, selectedNumber, onSelect }) {
       active = false;
       chart?.detach();
     };
-  }, [items, onSelect, selectedNumber]);
+  }, [items, onSelect]);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    const bars = chartRef.current.querySelectorAll("[data-number]");
+    bars.forEach((bar) => {
+      const num = Number(bar.getAttribute("data-number"));
+      bar.classList.toggle("ct-bar-selected", num === selectedNumber);
+    });
+  }, [selectedNumber]);
 
   return (
     <div className="chart-scroll">
@@ -94,11 +107,12 @@ function ChartistFrequencyChart({ items, selectedNumber, onSelect }) {
 
 export function TestStatsPage({ draws, config }) {
   const total = draws.length;
-  const defaultStart = Math.max(1, total - config.lastWindow + 1);
-  const [range, setRange] = useState({ start: defaultStart, end: total });
+  const defaultStart = total > 0 ? Math.max(1, total - config.lastWindow + 1) : 1;
+  const defaultEnd = total > 0 ? total : 1;
+  const [range, setRange] = useState({ start: defaultStart, end: defaultEnd });
   const [draftRange, setDraftRange] = useState({
     start: defaultStart,
-    end: total,
+    end: defaultEnd,
   });
   const [selectedNumber, setSelectedNumber] = useState(1);
   const [chartOrder, setChartOrder] = useState("number");
@@ -194,18 +208,11 @@ export function TestStatsPage({ draws, config }) {
       </Head>
 
       <main className="test-stats-page">
-        <header className="page-header">
-          <a className="back-link" href={config.homePath}>
-            {config.homeLabel || "← Test"}
-          </a>
-          <div>
-            <p className="eyebrow">Supabase statistics</p>
-            <h1>{config.title}</h1>
-            <p className="subline">
-              {total.toLocaleString("vi-VN")} kỳ · đang xem {selectedDraws.length.toLocaleString("vi-VN")} kỳ
-            </p>
-          </div>
-        </header>
+        <TestToolHeader
+          active="stats"
+          config={config}
+          totalLabel={`${total.toLocaleString("vi-VN")} kỳ · đang xem ${selectedDraws.length.toLocaleString("vi-VN")} kỳ`}
+        />
 
         <section className="panel range-panel">
           <div className="panel-heading">
@@ -429,7 +436,7 @@ export function TestStatsPage({ draws, config }) {
           font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
             "Segoe UI", sans-serif;
         }
-        .page-header,
+        .test-stats-page :global(.toolHeader),
         .panel,
         .analysis-grid {
           width: min(1440px, 100%);

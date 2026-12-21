@@ -157,7 +157,8 @@ const FrequencyRows = ({ rows, totalSets, duplicatesOnly }) => (
 
 const DuplicateNumberAnalyzer = ({ sbd }) => {
   const [activeTab, setActiveTab] = useState("duplicates");
-  const data = sbd?.length ? sbd : EMPTY_DATA;
+  const hasData = Array.isArray(sbd) && sbd.length > 0;
+  const data = useMemo(() => (hasData ? sbd : []), [hasData, sbd]);
 
   const analysis = useMemo(() => {
     const allNumbers = countNumbers(data);
@@ -174,9 +175,28 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
     };
   }, [data]);
 
+  if (!hasData) {
+    return (
+      <div style={styles.shell}>
+        <div style={styles.panel}>
+          <p style={{ margin: 0, color: "#6b7280", fontSize: "16px" }}>
+            No draw sets found for this sum.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const duplicateCount = Object.keys(analysis.duplicates).length;
   const duplicateRate = analysis.uniqueNumbers
     ? ((duplicateCount / analysis.uniqueNumbers) * 100).toFixed(1)
+    : "0.0";
+  const totalAppearances = analysis.sortedAllNumbers.reduce(
+    (sum, [, count]) => sum + count,
+    0,
+  );
+  const avgAppearances = analysis.uniqueNumbers
+    ? (totalAppearances / analysis.uniqueNumbers).toFixed(1)
     : "0.0";
   const activeRows =
     activeTab === "duplicates"
@@ -269,7 +289,7 @@ const DuplicateNumberAnalyzer = ({ sbd }) => {
           only once)
         </div>
         <div style={{ fontSize: "16px", color: "#6b7280" }}>
-          <strong>Analysis Date:</strong> {new Date().toLocaleDateString()}
+          <strong>Avg Appearances:</strong> {avgAppearances}x
         </div>
       </div>
     </div>

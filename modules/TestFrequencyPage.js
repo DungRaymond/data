@@ -5,11 +5,13 @@ import styles from "../styles/TestTools.module.css";
 
 const pad = (value) => String(value).padStart(2, "0");
 
-const nearestSum = (sums, target) =>
-  sums.reduce(
+const nearestSum = (sums, target) => {
+  if (!sums.length) return undefined;
+  return sums.reduce(
     (best, sum) => (Math.abs(sum - target) < Math.abs(best - target) ? sum : best),
     sums[0],
   );
+};
 
 function analyzeSets(sets) {
   const counts = new Map();
@@ -38,9 +40,9 @@ export function TestFrequencyPage({ sumBreakdown, config }) {
     () => Object.keys(sumBreakdown).map(Number).filter(Number.isFinite).sort((a, b) => a - b),
     [sumBreakdown],
   );
-  const defaultSum = nearestSum(availableSums, Number(config.defaultSum));
+  const defaultSum = nearestSum(availableSums, Number(config.defaultSum)) ?? 0;
   const [activeSum, setActiveSum] = useState(defaultSum);
-  const [draftSum, setDraftSum] = useState(String(defaultSum));
+  const [draftSum, setDraftSum] = useState(availableSums.length ? String(defaultSum) : "");
   const [mode, setMode] = useState("repeated");
   const [visibleSets, setVisibleSets] = useState(48);
   const [notice, setNotice] = useState("");
@@ -73,9 +75,14 @@ export function TestFrequencyPage({ sumBreakdown, config }) {
   };
 
   const applyDraft = () => {
-    const requested = Number(draftSum);
-    if (!Number.isFinite(requested)) {
+    const trimmed = String(draftSum).trim();
+    const requested = Number(trimmed);
+    if (!trimmed || !Number.isFinite(requested)) {
       setNotice("Hãy nhập một tổng hợp lệ.");
+      return;
+    }
+    if (!availableSums.length) {
+      setNotice("Chưa có dữ liệu tổng để phân tích.");
       return;
     }
     const selected = nearestSum(availableSums, requested);
@@ -94,7 +101,11 @@ export function TestFrequencyPage({ sumBreakdown, config }) {
         <TestToolHeader
           active="frequency"
           config={config}
-          totalLabel={`${availableSums.length} mức tổng · ${availableSums[0]}–${availableSums.at(-1)}`}
+          totalLabel={
+            availableSums.length
+              ? `${availableSums.length} mức tổng · ${availableSums[0]}–${availableSums.at(-1)}`
+              : "Chưa có dữ liệu tổng"
+          }
         />
 
         <section className={styles.panel}>
@@ -137,18 +148,24 @@ export function TestFrequencyPage({ sumBreakdown, config }) {
             >
               →
             </button>
-            <button className={styles.ghostButton} onClick={() => selectSum(peakSum)} type="button">
-              Tổng phổ biến nhất: {peakSum}
+            <button
+              className={styles.ghostButton}
+              disabled={!availableSums.length}
+              onClick={() => selectSum(peakSum)}
+              type="button"
+            >
+              Tổng phổ biến nhất: {peakSum ?? "—"}
             </button>
           </div>
           <input
             aria-label="Dải tổng"
             className={styles.sumRange}
-            max={availableSums.length - 1}
+            disabled={!availableSums.length}
+            max={Math.max(0, availableSums.length - 1)}
             min="0"
             onChange={(event) => selectSum(availableSums[Number(event.target.value)])}
             type="range"
-            value={activeIndex}
+            value={Math.max(0, activeIndex)}
           />
           <div className={styles.nearbySums} aria-label="Các tổng lân cận">
             {nearbySums.map((sum) => (

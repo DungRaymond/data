@@ -195,6 +195,7 @@ export function TestFilterPage({ draws, config }) {
                 inputMode="numeric"
                 min="1"
                 onChange={(event) => setSumInput(event.target.value.replace(/\D/g, "").slice(0, 3))}
+                onKeyDown={(event) => event.key === "Enter" && runFilter()}
                 placeholder="Ví dụ: 137"
                 type="text"
                 value={sumInput}
@@ -285,6 +286,11 @@ export function TestFilterPage({ draws, config }) {
                   )}
                 </div>
                 <div className={`${styles.tripletFilterList} filterTripletList`}>
+                  {!triplets.length && (
+                    <p className={styles.empty}>
+                      Nhập từ 3 đến {config.inputCount} số ở trên để kiểm tra các bộ ba trong cùng tổng.
+                    </p>
+                  )}
                   {triplets.map((triplet, index) => (
                     <button
                       aria-pressed={activeTriplet === triplet.key}
@@ -423,7 +429,7 @@ export function TestFilterPage({ draws, config }) {
           .filterPage .filterWorkspace { display: grid; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.28fr); gap: 16px; }
           .filterPage .filterWorkspace .filterPanel { width: 100%; margin-bottom: 0; }
           .filterPage .filterTripletList, .filterPage .filterResultList { display: grid; max-height: 670px; gap: 7px; overflow-y: auto; padding-right: 5px; }
-          .filterPage .filterTriplet, .filterPage .filterTripletActive { display: grid; grid-template-columns: 26px minmax(118px, 1fr) 30px 24px; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 8px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+          .filterPage .filterTriplet, .filterPage .filterTripletActive { display: grid; grid-template-columns: 26px minmax(118px, 1fr) 30px auto; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 8px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
           .filterPage .filterTriplet:hover, .filterPage .filterTripletActive { border-color: #83b7b0; background: #e7f2f0; }
           .filterPage .filterTriplet > span { color: #8ba09d; font-size: 11px; font-weight: 800; text-align: center; }
           .filterPage .filterTriplet strong { text-align: right; }

@@ -9,7 +9,7 @@ export function TestToolHeader({ config, active, totalLabel }) {
     ["kmean", "Kmean"],
   ];
 
-  if (config.inputCount) routes.push(["filter", "Filter"]);
+  if (config.hasFilter || config.inputCount) routes.push(["filter", "Filter"]);
 
   return (
     <header className={`${styles.header} toolHeader`}>

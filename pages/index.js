@@ -1,170 +1,676 @@
 import Head from "next/head";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { getRecommendationsData } from "../lib/recommendationsData";
 
-const groups = [
-  {
-    id: "mega",
-    title: "Mega",
-    links: [
-      ["Stats", "megaParam"],
-      ["Combo", "megaCombo"],
-      ["Frequency", "megaFrequency"],
-      ["Kmean", "megaKmeans"],
-      ["Filter", "megaSCheck"],
-    ],
-  },
-  {
-    id: "super",
-    title: "Super",
-    links: [
-      ["Stats", "superParam"],
-      ["Combo", "superCombo"],
-      ["Frequency", "superFrequency"],
-      ["Kmean", "superKmeans"],
-    ],
-  },
-  {
-    id: "power",
-    title: "Power",
-    links: [
-      ["Stats", "powerParam"],
-      ["Combo", "powerCombo"],
-      ["Frequency", "powerFrequency"],
-      ["Kmean", "powerKmeans"],
-      ["Filter", "powerSCheck"],
-    ],
-  },
-  {
-    id: "lotto",
-    title: "Lotto",
-    links: [
-      ["Stats", "lottoParam"],
-      ["Combo", "lottoCombo"],
-      ["Frequency", "lottoFrequency"],
-      ["Kmean", "lottoKmeans"],
-      ["Filter", "lottoSCheck"],
-    ],
-  },
-];
+function formatCopyText(game) {
+  const main = game.numbers.map((b) => b.label).join(" - ");
+  return game.special ? `${main} | ĐB ${game.special.label}` : main;
+}
 
-export function HomePage({ gameName }) {
+export function RecommendationsHomePage({ games, error }) {
+  const [copiedCode, setCopiedCode] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async (game) => {
+    try {
+      await navigator?.clipboard?.writeText(formatCopyText(game));
+      setCopiedCode(game.code);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedCode(null), 1800);
+    } catch {
+      // Ignore if clipboard API is unavailable
+    }
+  };
   return (
     <>
       <Head>
-        <title>Lottery Tools</title>
+        <title>Bộ số đề xuất · Vietlott 5/35 · 6/45 · 6/55</title>
+        <meta
+          name="description"
+          content="Các bộ số đề xuất chưa từng xuất hiện trong lịch sử theo mô hình Stage 1 + Block 200."
+        />
       </Head>
 
-      <main className="home-page">
-        <header className="home-header">
-          <h1>Lottery Tools</h1>
-          <div className="home-actions">
-            <Link href="/legacy">
-              <a className="legacy-route-button">Legacy Backup</a>
+      <main className="page">
+        <header className="hero">
+          <div className="hero-copy">
+            <p className="eyebrow">Stage 1 + Block 200 · Chưa từng xuất hiện</p>
+            <h1>Bộ số đề xuất</h1>
+            <p className="subtitle">
+              Nuôi bền vững bộ số tối ưu theo trọng số toàn lịch sử kết hợp khối 200 kỳ gần nhất; chỉ đánh giá lại các số vừa trúng. Riêng số đặc biệt 5/35 dự đoán mới mỗi kỳ bằng NN.
+            </p>
+          </div>
+          <div className="hero-actions">
+            <Link href="/graph">
+              <a className="graph-button">Biểu đồ &amp; Thống kê →</a>
             </Link>
           </div>
         </header>
 
-        <section className="game-grid">
-          {groups.map((group) => (
-            <article className="game-card" id={group.id} key={group.id}>
-              <h2>{group.title}</h2>
-              <nav>
-                {group.links.map(([label, key]) => (
-                  <a href={gameName[key] || "#"} key={key}>
-                    {label}
-                  </a>
-                ))}
-              </nav>
-            </article>
-          ))}
+        <section className="legend" aria-label="Chú thích vai trò số">
+          <span className="legend-item">
+            <i className="dot dot-dom" />
+            <strong>DOM</strong> tần suất nổi trội khối gần nhất
+          </span>
+          <span className="legend-item">
+            <i className="dot dot-cov" />
+            <strong>COV</strong> bù phủ thiếu trong khối
+          </span>
+          <span className="legend-item">
+            <i className="dot dot-sp" />
+            <strong>ĐB</strong> số đặc biệt 5/35 (NN dự đoán mới)
+          </span>
         </section>
+
+        {error ? (
+          <section className="error-box" role="alert">
+            <h2>Không thể tải bộ số đề xuất</h2>
+            <p>{error}</p>
+            <Link href="/graph">
+              <a className="graph-button">Mở Biểu đồ &amp; Thống kê →</a>
+            </Link>
+          </section>
+        ) : (
+          <section className="cards-grid">
+            {games.map((game) => (
+              <article className="card" key={game.code}>
+                <div className="card-head">
+                  <div>
+                    <div className="title-row">
+                      <h2>{game.title}</h2>
+                      <span className="schedule-pill">{game.schedule}</span>
+                    </div>
+                    <p className="card-sub">{game.subtitle}</p>
+                  </div>
+                  <div className="draw-meta">
+                    <span className="draw-term">Kỳ #{game.latestDraw.term}</span>
+                    <span className="draw-date">
+                      {game.latestDraw.date} · {game.totalDraws.toLocaleString("vi-VN")} kỳ
+                    </span>
+                  </div>
+                </div>
+
+                <div className="primary-set">
+                  <div className="set-label-row">
+                    <span className="set-kicker">Bộ số chính đề xuất</span>
+                    <div className="set-actions">
+                      <span className="score-badge">
+                        Điểm {game.comboScore.toFixed(4)} · {game.scheme} B{game.blockSizes.join("+")}
+                      </span>
+                      <button
+                        type="button"
+                        className="copy-button"
+                        onClick={() => handleCopy(game)}
+                        aria-label={`Sao chép bộ số ${game.title}`}
+                      >
+                        {copiedCode === game.code ? "Đã chép ✓" : "Sao chép"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="balls-row">
+                    {game.numbers.map((ball) => (
+                      <div className="ball-wrap" key={ball.label}>
+                        <span
+                          className={`ball ${
+                            ball.role === "DOM" ? "ball-dom" : "ball-cov"
+                          }`}
+                        >
+                          {ball.label}
+                        </span>
+                        <span
+                          className={`role-tag ${
+                            ball.role === "DOM" ? "role-dom" : "role-cov"
+                          }`}
+                        >
+                          {ball.role}
+                        </span>
+                      </div>
+                    ))}
+
+                    {game.special && (
+                      <>
+                        <span className="plus-divider" aria-hidden="true">
+                          +
+                        </span>
+                        <div className="ball-wrap">
+                          <span className="ball ball-sp">{game.special.label}</span>
+                          <span className="role-tag role-sp">
+                            ĐB
+                            {game.special.prob != null
+                              ? ` ${(game.special.prob * 100).toFixed(1)}%`
+                              : ""}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="metrics-strip">
+                  <div className="metric">
+                    <span className="metric-label">Đang nuôi</span>
+                    <strong>{game.stats.drawsHeld} kỳ</strong>
+                  </div>
+                  <div className="metric">
+                    <span className="metric-label">Khởi tạo kỳ</span>
+                    <strong>#{game.stats.createdAtTerm}</strong>
+                  </div>
+                  <div className="metric">
+                    <span className="metric-label">Lượt trúng số</span>
+                    <strong>{game.stats.totalMainHits}</strong>
+                  </div>
+                  <div className="metric">
+                    <span className="metric-label">Đã thay số</span>
+                    <strong>{game.stats.replacementsCount}</strong>
+                  </div>
+                </div>
+
+                {game.lastEvent && (
+                  <div className="event-bar">
+                    <span className="event-label">
+                      Đánh giá gần nhất (#{game.lastEvent.term} · {game.lastEvent.date}):
+                    </span>{" "}
+                    <span>
+                      Trúng <strong>{game.lastEvent.hits.join(", ")}</strong>
+                      {game.lastEvent.spHit ? " · Trúng ĐB" : ""}
+                      {game.lastEvent.replaced.length > 0
+                        ? ` → Thay ${game.lastEvent.replaced.join(", ")}`
+                        : " → Giữ nguyên bộ số"}
+                    </span>
+                  </div>
+                )}
+
+                {game.alternatives.length > 0 && (
+                  <div className="alts">
+                    <p className="alts-title">Phương án phụ (chưa xuất hiện)</p>
+                    <div className="alts-list">
+                      {game.alternatives.map((alt, idx) => (
+                        <div className="alt-row" key={idx}>
+                          <span className="alt-rank">#{idx + 2}</span>
+                          <div className="alt-balls">
+                            {alt.numbers.map((b) => (
+                              <span
+                                className={`mini-ball ${
+                                  b.role === "DOM" ? "mini-dom" : "mini-cov"
+                                }`}
+                                key={b.label}
+                              >
+                                {b.label}
+                              </span>
+                            ))}
+                            {game.special && (
+                              <span className="mini-ball mini-sp">
+                                +{game.special.label}
+                              </span>
+                            )}
+                          </div>
+                          <span className="alt-score">{alt.score.toFixed(4)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="card-foot">
+                  <span className="latest-result">
+                    Kỳ gần nhất: {game.latestDraw.main.join(" - ")}
+                    {game.latestDraw.special ? ` | ĐB ${game.latestDraw.special}` : ""}
+                  </span>
+                  <Link href={game.graphHref}>
+                    <a className="card-link">Xem biểu đồ →</a>
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+
+        <footer className="disclaimer">
+          <strong>Lưu ý thống kê:</strong> Các bộ số trên được chọn từ tổ hợp chưa từng xuất hiện trong lịch sử theo mô hình trọng số Stage 1 + khối 200 kỳ (riêng số đặc biệt Lotto 5/35 dự đoán mới mỗi kỳ bằng NN). Mỗi kỳ quay xổ số là độc lập và ngẫu nhiên đều — hệ thống chỉ mang tính minh họa thống kê, không làm tăng xác suất trúng thưởng hay kỳ vọng lợi nhuận lý thuyết.
+        </footer>
       </main>
 
       <style jsx>{`
-        .home-page {
+        .page {
           box-sizing: border-box;
           min-height: 100vh;
-          padding: clamp(14px, 4vw, 36px);
-          background: #f8fafc;
+          padding: clamp(18px, 4vw, 40px) clamp(14px, 3vw, 28px);
+          background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
           color: #0f172a;
-          font-family: Arial, sans-serif;
+          font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+            Roboto, Arial, sans-serif;
         }
-        .home-header {
+        .hero,
+        .legend,
+        .cards-grid,
+        .error-box,
+        .disclaimer {
+          width: min(1160px, 100%);
+          margin-right: auto;
+          margin-left: auto;
+        }
+        .hero {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 18px;
+          margin-bottom: 18px;
+        }
+        .hero-copy {
+          max-width: 720px;
+        }
+        .eyebrow {
+          margin: 0 0 6px;
+          color: #0f766e;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        h1 {
+          margin: 0 0 8px;
+          font-size: clamp(28px, 5vw, 44px);
+          letter-spacing: -0.03em;
+          line-height: 1.06;
+        }
+        .subtitle {
+          margin: 0;
+          color: #475569;
+          font-size: 14px;
+          line-height: 1.55;
+        }
+        .hero-actions {
+          flex-shrink: 0;
+          padding-top: 4px;
+        }
+        .graph-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 44px;
+          padding: 0 18px;
+          border-radius: 10px;
+          background: #183d3d;
+          color: #ffffff;
+          font-size: 14px;
+          font-weight: 700;
+          text-decoration: none;
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+          transition: background 0.15s ease;
+        }
+        .graph-button:hover {
+          background: #255c5c;
+        }
+        .legend {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px 20px;
+          margin-bottom: 20px;
+          padding: 10px 14px;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.78);
+          font-size: 13px;
+          color: #334155;
+        }
+        .legend-item {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .dot {
+          display: inline-block;
+          width: 10px;
+          height: 10px;
+          border-radius: 999px;
+        }
+        .dot-dom {
+          background: #0f766e;
+        }
+        .dot-cov {
+          background: #4338ca;
+        }
+        .dot-sp {
+          background: #d97706;
+        }
+        .cards-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+          gap: 18px;
+        }
+        .card {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          padding: 20px;
+          border: 1px solid #dbe3ec;
+          border-radius: 16px;
+          background: #ffffff;
+          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+        .card-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 12px;
+        }
+        .title-row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+        }
+        h2 {
+          margin: 0;
+          font-size: 21px;
+          letter-spacing: -0.02em;
+        }
+        .schedule-pill {
+          padding: 3px 8px;
+          border-radius: 999px;
+          background: #f1f5f9;
+          color: #475569;
+          font-size: 11px;
+          font-weight: 700;
+        }
+        .card-sub {
+          margin: 4px 0 0;
+          font-size: 12px;
+          color: #64748b;
+        }
+        .draw-meta {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          text-align: right;
+          flex-shrink: 0;
+        }
+        .draw-term {
+          font-size: 12px;
+          font-weight: 800;
+          color: #0f172a;
+        }
+        .draw-date {
+          font-size: 11px;
+          color: #64748b;
+        }
+        .primary-set {
+          padding: 16px 14px;
+          border-radius: 12px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+        }
+        .set-label-row {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 14px;
+        }
+        .set-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 6px;
+        }
+        .copy-button {
+          border: 1px solid #cbd5e1;
+          border-radius: 999px;
+          padding: 3px 10px;
+          background: #ffffff;
+          color: #0f172a;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .copy-button:hover {
+          background: #f1f5f9;
+          border-color: #94a3b8;
+        }
+        .set-kicker {
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: #475569;
+        }
+        .score-badge {
+          font-size: 11px;
+          font-weight: 700;
+          color: #0f766e;
+          background: #ccfbf1;
+          padding: 3px 8px;
+          border-radius: 999px;
+        }
+        .balls-row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          gap: 10px 8px;
+        }
+        .ball-wrap {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 5px;
+        }
+        .ball {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 46px;
+          height: 46px;
+          border-radius: 999px;
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: #ffffff;
+          box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+        }
+        .ball-dom {
+          background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+        }
+        .ball-cov {
+          background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        }
+        .ball-sp {
+          background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+        }
+        .role-tag {
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 0.04em;
+        }
+        .role-dom {
+          color: #0f766e;
+        }
+        .role-cov {
+          color: #4338ca;
+        }
+        .role-sp {
+          color: #b45309;
+        }
+        .plus-divider {
+          font-size: 18px;
+          font-weight: 800;
+          color: #94a3b8;
+          margin: 0 2px 16px;
+        }
+        .metrics-strip {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .metric {
+          padding: 8px 10px;
+          border-radius: 9px;
+          background: #f8fafc;
+          border: 1px solid #edf2f7;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .metric-label {
+          font-size: 11px;
+          color: #64748b;
+        }
+        .metric strong {
+          font-size: 14px;
+          color: #0f172a;
+        }
+        .event-bar {
+          padding: 9px 12px;
+          border-radius: 9px;
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          font-size: 12px;
+          color: #14532d;
+          line-height: 1.45;
+        }
+        .event-label {
+          font-weight: 700;
+        }
+        .alts {
+          padding-top: 2px;
+        }
+        .alts-title {
+          margin: 0 0 8px;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          color: #64748b;
+        }
+        .alts-list {
+          display: grid;
+          gap: 7px;
+        }
+        .alt-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
-          max-width: 1180px;
-          margin: 0 auto 18px;
-        }
-        h1 {
-          margin: 0;
-          font-size: clamp(28px, 7vw, 52px);
-          line-height: 1;
-        }
-        .game-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-          gap: 14px;
-          max-width: 1180px;
-          margin: 0 auto;
-        }
-        .game-card {
+          gap: 8px;
+          padding: 7px 10px;
+          border-radius: 9px;
+          background: #f8fafc;
           border: 1px solid #e2e8f0;
-          border-radius: 8px;
-          background: #ffffff;
-          padding: 16px;
-          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
         }
-        h2 {
-          margin: 0 0 12px;
-          font-size: 22px;
+        .alt-rank {
+          font-size: 11px;
+          font-weight: 800;
+          color: #64748b;
+          min-width: 22px;
         }
-        nav {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 10px;
-        }
-        a {
+        .alt-balls {
           display: flex;
-          min-height: 42px;
+          flex-wrap: wrap;
+          gap: 5px;
+          flex: 1;
+        }
+        .mini-ball {
+          display: inline-flex;
           align-items: center;
           justify-content: center;
+          min-width: 26px;
+          height: 24px;
+          padding: 0 5px;
           border-radius: 6px;
-          background: #183d3d;
-          color: #ffffff;
+          font-size: 12px;
+          font-weight: 800;
+        }
+        .mini-dom {
+          background: #ccfbf1;
+          color: #115e59;
+        }
+        .mini-cov {
+          background: #e0e7ff;
+          color: #3730a3;
+        }
+        .mini-sp {
+          background: #fef3c7;
+          color: #92400e;
+        }
+        .alt-score {
+          font-size: 11px;
+          font-weight: 700;
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+        .card-foot {
+          margin-top: auto;
+          padding-top: 10px;
+          border-top: 1px solid #f1f5f9;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          font-size: 12px;
+        }
+        .latest-result {
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+        .card-link {
+          color: #0f766e;
           font-weight: 700;
           text-decoration: none;
+          white-space: nowrap;
         }
-        a:hover {
-          background: #255c5c;
+        .card-link:hover {
+          text-decoration: underline;
         }
-        .home-actions {
-          display: flex;
-          gap: 8px;
+        .error-box {
+          padding: 24px;
+          border-radius: 14px;
+          background: #fef2f2;
+          border: 1px solid #fecaca;
+          color: #991b1b;
         }
-        .legacy-route-button {
-          width: auto;
-          min-width: 130px;
-          padding: 0 16px;
-          background: #64748b;
+        .disclaimer {
+          margin-top: 24px;
+          padding: 14px 16px;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid #e2e8f0;
+          font-size: 12px;
+          line-height: 1.6;
+          color: #475569;
         }
-        .legacy-route-button:hover {
-          background: #475569;
-        }
-        @media (max-width: 560px) {
-          .home-header {
+        @media (max-width: 640px) {
+          .hero {
+            flex-direction: column;
             align-items: stretch;
+          }
+          .graph-button {
+            width: 100%;
+          }
+          .cards-grid {
+            grid-template-columns: 1fr;
+          }
+          .card-head {
             flex-direction: column;
           }
-          .home-actions {
-            display: block;
+          .draw-meta {
+            align-items: flex-start;
+            text-align: left;
           }
-          .game-grid {
-            grid-template-columns: 1fr;
+          .metrics-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
-          nav {
-            grid-template-columns: 1fr;
+          .card-foot {
+            flex-direction: column;
+            align-items: flex-start;
           }
         }
       `}</style>
@@ -172,32 +678,29 @@ export function HomePage({ gameName }) {
   );
 }
 
-export async function getServerSideProps() {
-  const gameName = {
-    megaParam: "/mega/stats",
-    powerParam: "/power/stats",
-    superParam: "/super/stats",
-    lottoParam: "/lotto/stats",
-    megaCombo: "/mega/combo",
-    powerCombo: "/power/combo",
-    superCombo: "/super/combo",
-    lottoCombo: "/lotto/combo",
-    megaFrequency: "/mega/frequency",
-    powerFrequency: "/power/frequency",
-    superFrequency: "/super/frequency",
-    lottoFrequency: "/lotto/frequency",
-    megaKmeans: "/mega/kmean",
-    powerKmeans: "/power/kmean",
-    superKmeans: "/super/kmean",
-    lottoKmeans: "/lotto/kmean",
-    powerSCheck: "/power/filter",
-    megaSCheck: "/mega/filter",
-    lottoSCheck: "/lotto/filter",
-  };
-
-  return {
-    props: { gameName },
-  };
+export async function getServerSideProps({ res }) {
+  try {
+    const data = getRecommendationsData();
+    res?.setHeader(
+      "Cache-Control",
+      "public, s-maxage=60, stale-while-revalidate=300",
+    );
+    return {
+      props: {
+        games: data.games,
+        generatedAt: data.generatedAt,
+      },
+    };
+  } catch (err) {
+    console.error("Failed to build recommendations:", err);
+    res?.setHeader("Cache-Control", "private, no-store");
+    return {
+      props: {
+        games: [],
+        error: "Không thể tính toán bộ số đề xuất từ dữ liệu hiện tại.",
+      },
+    };
+  }
 }
 
-export default HomePage;
+export default RecommendationsHomePage;

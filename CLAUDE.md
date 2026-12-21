@@ -4,10 +4,11 @@
 
 Đây là ứng dụng Next.js 12 dùng Pages Router, React 18, JavaScript ESM (`package.json` đặt `"type": "module"`) để xem và phân tích dữ liệu xổ số Vietlott. UI dùng Material UI 5, Chart.js và `react-chartjs-2`.
 
-Repo hiện có hai luồng dữ liệu:
+Repo hiện có ba nhóm route/luồng dữ liệu:
 
-- Luồng chính ở `/lotto`, `/mega`, `/power`, `/super` đọc dữ liệu từ Supabase qua REST ở server-side, dùng `lib/supabaseRest.js` và `lib/lotteryData.js`.
-- Luồng Legacy ở `/legacy` và các route động cũ đọc các file JSON trong `json/` qua các helper trong `modules/` và các API route `pages/api/`. Đây là fallback/đối chiếu, không phải luồng chính.
+- Trang chính `/` chỉ hiển thị các bộ số đề xuất (`5/35`, `6/45`, `6/55` — mô hình Stage 1 + Block 200 chưa từng xuất hiện, riêng số đặc biệt `5/35` dự đoán mới bằng NN) qua `lib/recommendationsData.js`, kèm link sang `/graph`.
+- Luồng biểu đồ & thống kê chính ở `/graph` và `/graph/{lotto,mega,power,super}/*` đọc dữ liệu từ Supabase qua REST ở server-side, dùng `lib/supabaseRest.js` và `lib/lotteryData.js`.
+- Luồng Legacy ở `/graph/legacy` và các route động cũ `/graph/{lotto,mega,power,super}/[pairs]` đọc các file JSON trong `json/` qua các helper trong `modules/` và các API route `pages/api/`. Đây là fallback/đối chiếu, không phải luồng chính. Các URL cũ (`/lotto/*`, `/mega*`, `/power*`, `/super/*`, `/legacy*`) được redirect tạm thời sang `/graph/...` trong `next.config.cjs`.
 
 Không có ORM hay client Supabase riêng; kết nối database được thực hiện bằng `fetch` tới Supabase REST. Secret key chỉ được dùng server-side.
 
@@ -16,7 +17,8 @@ Không có ORM hay client Supabase riêng; kết nối database được thực 
 - `pages/`: route frontend và SSR của Next.js.
 - `pages/api/`: API cũ đọc JSON local.
 - `modules/`: component và helper dùng chung cho UI chính và Legacy.
-- `lib/primaryLotteryRoutes.js`: cấu hình game, route chính, cache và fallback Legacy.
+- `lib/recommendationsData.js`: đọc `json/reverb.{35,45,55}.json` và `json/persistent-tickets.json` (read-only, cache theo `mtimeMs`) để tính bộ số đề xuất cho trang chính `/`.
+- `lib/primaryLotteryRoutes.js`: cấu hình game, route chính dưới `/graph`, cache và fallback Legacy dưới `/graph/legacy`.
 - `lib/lotteryData.js`: chuyển các row Supabase thành payload/draw dùng cho UI.
 - `lib/supabaseRest.js`: REST client, retry, timeout, phân trang và upsert Supabase.
 - `json/`: raw log, dữ liệu đã tổng hợp và các collection trung gian; vẫn cần cho Legacy, pipeline và kiểm tra.
@@ -61,12 +63,14 @@ Database Supabase được định nghĩa trong `supabase/migrations/001_lottery
 
 ## Route frontend
 
-Trang chính `/` liên kết đến:
+Trang chính `/` chỉ hiển thị các bộ số đề xuất (`5/35`, `6/45`, `6/55`) và liên kết sang `/graph`.
 
-- `/lotto/{stats,combo,frequency,kmean,filter}`
-- `/mega/{stats,combo,frequency,kmean,filter}`
-- `/power/{stats,combo,frequency,kmean,filter}`
-- `/super/{stats,combo,frequency,kmean}`; hiện không có route `super/filter` trên trang chính.
+Trung tâm biểu đồ `/graph` liên kết đến:
+
+- `/graph/lotto/{stats,combo,frequency,kmean,filter}`
+- `/graph/mega/{stats,combo,frequency,kmean,filter}`
+- `/graph/power/{stats,combo,frequency,kmean,filter}`
+- `/graph/super/{stats,combo,frequency,kmean}`; hiện không có route `super/filter`.
 
 Các page chính dùng các component mới:
 
@@ -76,17 +80,17 @@ Các page chính dùng các component mới:
 - `TestKmeanPage`
 - `TestFilterPage`
 
-`getPrimaryServerSideProps()` tải dữ liệu từ Supabase, cache row trong 4 phút, giới hạn mỗi trang 1.000 row và tối đa 20 trang. Khi Supabase lỗi, page trả về `PrimaryDataError` để người dùng mở route Legacy.
+`getPrimaryServerSideProps()` tải dữ liệu từ Supabase, cache row trong 4 phút, giới hạn mỗi trang 1.000 row và tối đa 20 trang. Khi Supabase lỗi, page trả về `PrimaryDataError` để người dùng mở route Legacy dưới `/graph/legacy/...`.
 
-Các route cũ vẫn tồn tại:
+Các route cũ đều đã được chuyển dưới `/graph` (và `next.config.cjs` redirect các URL cũ về `/graph/...`):
 
-- `/legacy`: menu Legacy Backup.
-- `/legacy/{game}/{pairs}`: thống kê theo khoảng kỳ.
-- `/legacy/{game}/combo`, `/frequency`, `/kmean` và `filter` cho lotto/mega/power.
-- `/mega/{pairs}`, `/power/{pairs}`, `/lotto/{pairs}`, `/super/{pairs}`: route động implementation cũ đọc API/JSON local.
-- `/mega` và `/power` redirect vào route động cũ; không nhầm với `/mega/stats` và `/power/stats` của luồng chính.
+- `/graph/legacy`: menu Legacy Backup.
+- `/graph/legacy/{game}/{pairs}`: thống kê theo khoảng kỳ.
+- `/graph/legacy/{game}/combo`, `/frequency`, `/kmean` và `filter` cho lotto/mega/power.
+- `/graph/mega/{pairs}`, `/graph/power/{pairs}`, `/graph/lotto/{pairs}`, `/graph/super/{pairs}`: route động implementation cũ đọc API/JSON local.
+- `/graph/mega` và `/graph/power` redirect vào route động cũ `/graph/{mega|power}/0-...`; không nhầm với `/graph/mega/stats` và `/graph/power/stats` của luồng chính.
 
-Các module Legacy chính gồm `PairsStatsPage`, `GameComboPage`, `GameFrequencyPage` và `GameKmeanPage`. `pages/super/[pairs].js` là implementation cũ riêng, có nhiều logic lặp và nên sửa từng bước.
+Các module Legacy chính gồm `PairsStatsPage`, `GameComboPage`, `GameFrequencyPage` và `GameKmeanPage`. `pages/graph/super/[pairs].js` là implementation cũ riêng.
 
 ## API local và mapping file
 
@@ -260,7 +264,8 @@ npm run verify:supabase
 
 Nếu thay đổi UI, chạy `npm run dev` và kiểm tra các route đại diện:
 
-- `/`
-- `/lotto/stats`, `/lotto/combo`, `/lotto/frequency`, `/lotto/kmean`, `/lotto/filter`
-- `/mega/stats`, `/power/frequency`, `/super/combo`
-- `/legacy`, `/legacy/lotto/combo`, `/legacy/super/stats`
+- `/` (bộ số đề xuất)
+- `/graph`
+- `/graph/lotto/stats`, `/graph/lotto/combo`, `/graph/lotto/frequency`, `/graph/lotto/kmean`, `/graph/lotto/filter`
+- `/graph/mega/stats`, `/graph/power/frequency`, `/graph/super/combo`
+- `/graph/legacy`, `/graph/legacy/lotto/combo`, `/graph/legacy/super/0-...`

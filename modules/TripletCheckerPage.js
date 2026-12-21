@@ -59,7 +59,9 @@ export function TripletCheckerPage({ config }) {
   const [jsonData, setJsonData] = useState(
     JSON.stringify(config.sampleData, null, 2),
   );
-  const [numbers, setNumbers] = useState(Array(6).fill(""));
+  const [numbers, setNumbers] = useState(
+    Array(config.inputCount || 6).fill(""),
+  );
   const [result, setResult] = useState(null);
 
   const inputNumbers = useMemo(
@@ -97,6 +99,11 @@ export function TripletCheckerPage({ config }) {
       </Head>
 
       <main className="container">
+        <div className="top-nav">
+          <a className="back-link" href={config.homePath || "/graph/legacy"}>
+            {config.homeLabel || "← Legacy"}
+          </a>
+        </div>
         <h1>{config.title}</h1>
 
         <label htmlFor="jsonData">JSON Data</label>
@@ -164,6 +171,21 @@ export function TripletCheckerPage({ config }) {
           padding: clamp(12px, 3vw, 28px);
           font-family: Arial, sans-serif;
           min-height: 100vh;
+        }
+        .top-nav {
+          margin-bottom: 14px;
+        }
+        .back-link {
+          display: inline-block;
+          border-radius: 6px;
+          padding: 8px 14px;
+          background: #475569;
+          color: #ffffff;
+          font-weight: 700;
+          text-decoration: none;
+        }
+        .back-link:hover {
+          background: #334155;
         }
         h1 {
           margin: 0 0 18px;

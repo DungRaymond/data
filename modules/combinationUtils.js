@@ -15,13 +15,44 @@ export function generateTripleIndexCombinations(count) {
 export const SIX_NUMBER_TRIPLES = generateTripleIndexCombinations(6);
 export const SEVEN_NUMBER_TRIPLES = generateTripleIndexCombinations(7);
 
+const TRIPLE_CACHE = new Map([
+  [6, SIX_NUMBER_TRIPLES],
+  [7, SEVEN_NUMBER_TRIPLES],
+]);
+
+function getTripleCombinationsForLength(length) {
+  if (!TRIPLE_CACHE.has(length)) {
+    TRIPLE_CACHE.set(length, generateTripleIndexCombinations(length));
+  }
+  return TRIPLE_CACHE.get(length);
+}
+
 export function filterJackpotsByCombinations(
   jackpotResults = [],
   jackpotResult = [],
-  combinations = SIX_NUMBER_TRIPLES,
+  combinations = null,
   resultField = "jackpot",
 ) {
-  return combinations.map((combination) => {
+  if (!Array.isArray(jackpotResult) || jackpotResult.length < 3) {
+    return [];
+  }
+
+  const len = jackpotResult.length;
+  const expectedCount = (len * (len - 1) * (len - 2)) / 6;
+  const useProvided =
+    Array.isArray(combinations) &&
+    combinations.length === expectedCount &&
+    combinations.every(
+      (combo) =>
+        Array.isArray(combo) &&
+        combo.length === 3 &&
+        combo.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < len),
+    );
+  const activeCombinations = useProvided
+    ? combinations
+    : getTripleCombinationsForLength(len);
+
+  return activeCombinations.map((combination) => {
     const selectedNumbers = combination.map((index) => jackpotResult[index]);
     const filtered = jackpotResults.filter((item) =>
       selectedNumbers.every((number) => item?.[resultField]?.includes(number)),
