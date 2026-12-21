@@ -1,18 +1,54 @@
 import Head from "next/head";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { getRecommendationsData } from "../lib/recommendationsData";
 
 function formatCopyText(game) {
   const main = game.numbers.map((b) => b.label).join(" - ");
   return game.special ? `${main} | ĐB ${game.special.label}` : main;
 }
 
-export function RecommendationsHomePage({ games, error }) {
+function formatUpdatedAt(isoString) {
+  if (!isoString) return "";
+  try {
+    return new Date(isoString).toLocaleString("vi-VN", {
+      timeZone: "Asia/Bangkok",
+      hour12: false,
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return isoString;
+  }
+}
+
+export default function PredictionLandingPage() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [copiedCode, setCopiedCode] = useState(null);
   const copyTimerRef = useRef(null);
 
+  const loadPredictions = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/predictions");
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const payload = await response.json();
+      setData(payload);
+    } catch {
+      setError("Không thể tải dữ liệu dự đoán từ máy chủ.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
+    loadPredictions();
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
@@ -28,6 +64,10 @@ export function RecommendationsHomePage({ games, error }) {
       // Ignore if clipboard API is unavailable
     }
   };
+
+  const games = data?.games || [];
+  const updatedLabel = formatUpdatedAt(data?.generatedAt);
+
   return (
     <>
       <Head>
@@ -47,11 +87,12 @@ export function RecommendationsHomePage({ games, error }) {
               Nuôi bền vững bộ số tối ưu theo trọng số toàn lịch sử kết hợp khối 200 kỳ gần nhất; chỉ đánh giá lại các số vừa trúng. Riêng số đặc biệt 5/35 dự đoán mới mỗi kỳ bằng NN.
             </p>
           </div>
-          <div className="hero-actions">
-            <Link href="/graph">
-              <a className="graph-button">Biểu đồ &amp; Thống kê →</a>
-            </Link>
-          </div>
+          {updatedLabel && (
+            <div className="updated-pill" aria-label="Thời gian cập nhật">
+              <span>Cập nhật</span>
+              <strong>{updatedLabel}</strong>
+            </div>
+          )}
         </header>
 
         <section className="legend" aria-label="Chú thích vai trò số">
@@ -69,13 +110,23 @@ export function RecommendationsHomePage({ games, error }) {
           </span>
         </section>
 
-        {error ? (
+        {loading ? (
+          <section className="cards-grid" aria-busy="true">
+            {[0, 1, 2].map((idx) => (
+              <div className="card skeleton-card" key={idx}>
+                <div className="skeleton-line wide" />
+                <div className="skeleton-box" />
+                <div className="skeleton-line" />
+              </div>
+            ))}
+          </section>
+        ) : error ? (
           <section className="error-box" role="alert">
             <h2>Không thể tải bộ số đề xuất</h2>
             <p>{error}</p>
-            <Link href="/graph">
-              <a className="graph-button">Mở Biểu đồ &amp; Thống kê →</a>
-            </Link>
+            <button type="button" className="retry-button" onClick={loadPredictions}>
+              Thử lại
+            </button>
           </section>
         ) : (
           <section className="cards-grid">
@@ -224,9 +275,6 @@ export function RecommendationsHomePage({ games, error }) {
                     Kỳ gần nhất: {game.latestDraw.main.join(" - ")}
                     {game.latestDraw.special ? ` | ĐB ${game.latestDraw.special}` : ""}
                   </span>
-                  <Link href={game.graphHref}>
-                    <a className="card-link">Xem biểu đồ →</a>
-                  </Link>
                 </div>
               </article>
             ))}
@@ -240,9 +288,8 @@ export function RecommendationsHomePage({ games, error }) {
 
       <style jsx>{`
         .page {
-          box-sizing: border-box;
           min-height: 100vh;
-          padding: clamp(18px, 4vw, 40px) clamp(14px, 3vw, 28px);
+          padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px);
           background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
           color: #0f172a;
           font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -287,27 +334,29 @@ export function RecommendationsHomePage({ games, error }) {
           font-size: 14px;
           line-height: 1.55;
         }
-        .hero-actions {
+        .updated-pill {
           flex-shrink: 0;
-          padding-top: 4px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2px;
+          padding: 10px 14px;
+          border: 1px solid #dbe3ec;
+          border-radius: 12px;
+          background: #ffffff;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
-        .graph-button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-height: 44px;
-          padding: 0 18px;
-          border-radius: 10px;
-          background: #183d3d;
-          color: #ffffff;
-          font-size: 14px;
+        .updated-pill span {
+          font-size: 11px;
           font-weight: 700;
-          text-decoration: none;
-          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-          transition: background 0.15s ease;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #64748b;
         }
-        .graph-button:hover {
-          background: #255c5c;
+        .updated-pill strong {
+          font-size: 13px;
+          color: #0f172a;
+          font-variant-numeric: tabular-nums;
         }
         .legend {
           display: flex;
@@ -355,6 +404,24 @@ export function RecommendationsHomePage({ games, error }) {
           border-radius: 16px;
           background: #ffffff;
           box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+        .skeleton-card {
+          min-height: 360px;
+        }
+        .skeleton-line {
+          height: 18px;
+          border-radius: 8px;
+          background: #e2e8f0;
+          width: 70%;
+        }
+        .skeleton-line.wide {
+          width: 90%;
+          height: 28px;
+        }
+        .skeleton-box {
+          height: 110px;
+          border-radius: 12px;
+          background: #f1f5f9;
         }
         .card-head {
           display: flex;
@@ -416,11 +483,26 @@ export function RecommendationsHomePage({ games, error }) {
           gap: 8px;
           margin-bottom: 14px;
         }
+        .set-kicker {
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: #475569;
+        }
         .set-actions {
           display: flex;
           flex-wrap: wrap;
           align-items: center;
           gap: 6px;
+        }
+        .score-badge {
+          font-size: 11px;
+          font-weight: 700;
+          color: #0f766e;
+          background: #ccfbf1;
+          padding: 3px 8px;
+          border-radius: 999px;
         }
         .copy-button {
           border: 1px solid #cbd5e1;
@@ -436,21 +518,6 @@ export function RecommendationsHomePage({ games, error }) {
         .copy-button:hover {
           background: #f1f5f9;
           border-color: #94a3b8;
-        }
-        .set-kicker {
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: #475569;
-        }
-        .score-badge {
-          font-size: 11px;
-          font-weight: 700;
-          color: #0f766e;
-          background: #ccfbf1;
-          padding: 3px 8px;
-          border-radius: 999px;
         }
         .balls-row {
           display: flex;
@@ -611,24 +678,11 @@ export function RecommendationsHomePage({ games, error }) {
           margin-top: auto;
           padding-top: 10px;
           border-top: 1px solid #f1f5f9;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
           font-size: 12px;
         }
         .latest-result {
           color: #64748b;
           font-variant-numeric: tabular-nums;
-        }
-        .card-link {
-          color: #0f766e;
-          font-weight: 700;
-          text-decoration: none;
-          white-space: nowrap;
-        }
-        .card-link:hover {
-          text-decoration: underline;
         }
         .error-box {
           padding: 24px;
@@ -636,6 +690,16 @@ export function RecommendationsHomePage({ games, error }) {
           background: #fef2f2;
           border: 1px solid #fecaca;
           color: #991b1b;
+        }
+        .retry-button {
+          margin-top: 12px;
+          border: 0;
+          border-radius: 8px;
+          padding: 9px 16px;
+          background: #991b1b;
+          color: #ffffff;
+          font-weight: 700;
+          cursor: pointer;
         }
         .disclaimer {
           margin-top: 24px;
@@ -652,8 +716,8 @@ export function RecommendationsHomePage({ games, error }) {
             flex-direction: column;
             align-items: stretch;
           }
-          .graph-button {
-            width: 100%;
+          .updated-pill {
+            align-items: flex-start;
           }
           .cards-grid {
             grid-template-columns: 1fr;
@@ -668,39 +732,8 @@ export function RecommendationsHomePage({ games, error }) {
           .metrics-strip {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
-          .card-foot {
-            flex-direction: column;
-            align-items: flex-start;
-          }
         }
       `}</style>
     </>
   );
 }
-
-export async function getServerSideProps({ res }) {
-  try {
-    const data = getRecommendationsData();
-    res?.setHeader(
-      "Cache-Control",
-      "public, s-maxage=60, stale-while-revalidate=300",
-    );
-    return {
-      props: {
-        games: data.games,
-        generatedAt: data.generatedAt,
-      },
-    };
-  } catch (err) {
-    console.error("Failed to build recommendations:", err);
-    res?.setHeader("Cache-Control", "private, no-store");
-    return {
-      props: {
-        games: [],
-        error: "Không thể tính toán bộ số đề xuất từ dữ liệu hiện tại.",
-      },
-    };
-  }
-}
-
-export default RecommendationsHomePage;

@@ -1,0 +1,251 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { GAMES, parseDrawHtml } from "../../getResultData/vietlott.js";
+import { getGameConfig } from "./lib/gameConfig.js";
+import { createRng } from "./lib/rng.js";
+import { parseDrawDate } from "./lib/csvExport.js";
+import {
+  buildBlockWeightModel,
+  createStage1Accumulator,
+  addDrawToStage1,
+} from "./lib/blockWeight.js";
+import { predictLegacySpecial535 } from "./lib/special535.js";
+import {
+  reevaluateHitNumbers,
+  initOrUpdateGameTicket,
+  parseBlocksOption,
+  buildPredictionsPayload,
+} from "./persistentTicket.js";
+import predictionsApiHandler from "../../pages/api/predictions.js";
+
+function makeSyntheticDraws(gameCode, count, seed = 42) {
+  const cfg = getGameConfig(gameCode);
+  const rng = createRng(seed);
+  const draws = [];
+  for (let i = 0; i < count; i += 1) {
+    const dt = new Date(Date.UTC(2026, 0, 1 + i));
+    const date = `${String(dt.getUTCDate()).padStart(2, "0")}/${String(dt.getUTCMonth() + 1).padStart(2, "0")}/${dt.getUTCFullYear()}`;
+    const pool = Array.from({ length: cfg.mainMax }, (_, k) => k + 1);
+    for (let j = 0; j < cfg.mainCount; j += 1) {
+      const idx = j + Math.floor(rng() * (pool.length - j));
+      [pool[j], pool[idx]] = [pool[idx], pool[j]];
+    }
+    draws.push({
+      term: String(i + 1).padStart(5, "0"),
+      date,
+      ...parseDrawDate(date),
+      main: pool.slice(0, cfg.mainCount).sort((a, b) => a - b),
+      ...(cfg.hasSpecial ? { special: 1 + Math.floor(rng() * cfg.specialMax) } : {}),
+    });
+  }
+  return draws;
+}
+
+test("vietlott.parseDrawHtml: parses valid draws, sorts jackpot, and rejects invalid balls", () => {
+  const lottoHtml = `
+    <div>Kỳ quay thưởng <b>#01081</b> ngày <b>21/12/2026</b></div>
+    <span class="bong_tron">22</span>
+    <span class="bong_tron">03</span>
+    <span class="bong_tron">15</span>
+    <span class="bong_tron">10</span>
+    <span class="bong_tron">34</span>
+    <span class="bong_tron">07</span>
+  `;
+  const parsedLotto = parseDrawHtml(lottoHtml, GAMES.lotto);
+  assert.equal(parsedLotto.term, "01081");
+  assert.equal(parsedLotto.date, "21/12/2026");
+  assert.deepEqual(parsedLotto.jackpot, ["03", "10", "15", "22", "34"]);
+  assert.equal(parsedLotto.special, "07");
+  assert.deepEqual(parsedLotto.ketqua, ["03", "10", "15", "22", "34", "07"]);
+
+  const badRangeHtml = `
+    <div>Kỳ quay thưởng <b>#01081</b> ngày <b>21/12/2026</b></div>
+    <span class="bong_tron">01</span>
+    <span class="bong_tron">02</span>
+    <span class="bong_tron">03</span>
+    <span class="bong_tron">04</span>
+    <span class="bong_tron">36</span>
+    <span class="bong_tron">07</span>
+  `;
+  assert.throws(() => parseDrawHtml(badRangeHtml, GAMES.lotto), /Invalid main numbers/);
+
+  const dupPowerHtml = `
+    <div>Kỳ quay thưởng <b>#01440</b> ngày <b>22/12/2026</b></div>
+    <span class="bong_tron">01</span>
+    <span class="bong_tron">02</span>
+    <span class="bong_tron">03</span>
+    <span class="bong_tron">04</span>
+    <span class="bong_tron">05</span>
+    <span class="bong_tron">06</span>
+    <span class="bong_tron">06</span>
+  `;
+  assert.throws(() => parseDrawHtml(dupPowerHtml, GAMES.power), /Invalid magicnum/);
+});
+
+test("blockWeight: causality, partition role classification, and incremental Stage 1 parity", () => {
+  const cfg645 = getGameConfig("645");
+  const draws = makeSyntheticDraws("645", 80, 909);
+
+  const acc = createStage1Accumulator(cfg645.mainMax);
+  const base = cfg645.mainMax + 1;
+  for (let t = 0; t < 75; t += 1) addDrawToStage1(acc, draws[t].main, base);
+
+  for (const scheme of ["stage1", "recent", "partition"]) {
+    const standalone = buildBlockWeightModel(draws, cfg645, {
+      endExclusive: 75,
+      scheme,
+      blockSizes: [25, 50],
+      skipSpecial: true,
+    });
+    const incremental = buildBlockWeightModel(draws, cfg645, {
+      endExclusive: 75,
+      scheme,
+      blockSizes: [25, 50],
+      skipSpecial: true,
+      precomputedStage1: acc,
+    });
+    assert.deepEqual(incremental.numberScores, standalone.numberScores);
+    assert.deepEqual(Array.from(incremental.isHotRole), Array.from(standalone.isHotRole));
+    assert.deepEqual(incremental.selectOptimalCombos(3), standalone.selectOptimalCombos(3));
+  }
+
+  const seen = new Set(draws.slice(0, 75).map((d) => d.main.join("-")));
+  const best = buildBlockWeightModel(draws, cfg645, {
+    endExclusive: 75,
+    scheme: "partition",
+    blockSizes: [50],
+    skipSpecial: true,
+  }).selectOptimalCombos(1)[0];
+  assert.equal(best.numbers.length, 6);
+  assert.equal(seen.has(best.numbers.join("-")), false);
+  assert.ok(best.hotNumbers.length >= 1 && best.covNumbers.length >= 1);
+});
+
+test("special535: predictLegacySpecial535 returns deterministic special ball in 1..12", () => {
+  const cfg535 = getGameConfig("535");
+  const draws = makeSyntheticDraws("535", 70, 55);
+  const p1 = predictLegacySpecial535(draws, cfg535, { seed: 1 });
+  const p2 = predictLegacySpecial535(draws, cfg535, { seed: 1 });
+  assert.deepEqual(p1, p2);
+  assert.ok(Number.isInteger(p1.number) && p1.number >= 1 && p1.number <= 12);
+  assert.ok(p1.score > 0 && p1.score <= 1);
+});
+
+test("ticketEngine: reevaluateHitNumbers, multi-draw 535 special catch-up, and parseBlocksOption", () => {
+  const scores = Array.from({ length: 35 }, (_, i) => ({
+    number: i + 1,
+    score: (35 - i) / 35,
+  }));
+  const res = reevaluateHitNumbers([1, 10, 20, 30, 35], [35], scores, new Set(), {
+    keepMargin: 0.002,
+  });
+  assert.equal(res.changed, true);
+  assert.deepEqual(res.nextNumbers, [1, 2, 10, 20, 30]);
+
+  const cfg535 = getGameConfig("535");
+  const draws = makeSyntheticDraws("535", 65, 777);
+  const state = {};
+  const initDraws = draws.slice(0, 60);
+  const res1 = initOrUpdateGameTicket("535", state, { draws: initDraws });
+  const missPool = Array.from({ length: 35 }, (_, k) => k + 1).filter(
+    (n) => !res1.ticket.numbers.includes(n),
+  );
+
+  const draw61 = {
+    ...draws[60],
+    main: missPool.slice(0, 5).sort((a, b) => a - b),
+    special: (res1.ticket.special % 12) + 1,
+  };
+  const prefix61 = [...initDraws, draw61];
+  const expectedSpFor62 = predictLegacySpecial535(prefix61, cfg535).number;
+  const draw62 = {
+    ...draws[61],
+    main: missPool.slice(5, 10).sort((a, b) => a - b),
+    special: expectedSpFor62,
+  };
+
+  const res2 = initOrUpdateGameTicket("535", state, { draws: [...prefix61, draw62] });
+  assert.equal(res2.replayedDraws, 2);
+  assert.equal(res2.ticket.totalSpecialHits, 1);
+  assert.equal(res2.ticket.specialMode, "legacy-nn-fresh");
+  assert.equal(res2.ticket.special, predictLegacySpecial535([...prefix61, draw62], cfg535).number);
+
+  assert.equal(parseBlocksOption(""), undefined);
+  assert.deepEqual(parseBlocksOption("100,200"), [100, 200]);
+  assert.throws(() => parseBlocksOption("abc"), /--blocks/);
+  assert.throws(() => parseBlocksOption("100,-5"), /--blocks/);
+});
+
+test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cached API response", async () => {
+  const ticketPath = path.resolve(process.cwd(), "json", "persistent-tickets.json");
+  const state = JSON.parse(fs.readFileSync(ticketPath, "utf8"));
+  const payload = buildPredictionsPayload(state);
+
+  assert.equal(payload.games.length, 3);
+  assert.deepEqual(
+    payload.games.map((g) => g.code),
+    ["535", "645", "655"],
+  );
+
+  for (const game of payload.games) {
+    const cfg = getGameConfig(game.code);
+    assert.equal(game.numbers.length, cfg.mainCount);
+    assert.ok(game.alternatives.length >= 1);
+    if (cfg.hasSpecial) {
+      assert.ok(game.special && game.special.value >= 1 && game.special.value <= 12);
+    } else {
+      assert.equal(game.special, null);
+    }
+    const rawDraws = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), cfg.defaultData), "utf8"),
+    );
+    const hist = new Set(
+      rawDraws.map((d) => d.jackpot.map(Number).sort((a, b) => a - b).join("-")),
+    );
+    const mainKey = game.numbers.map((b) => b.value).sort((a, b) => a - b).join("-");
+    assert.equal(hist.has(mainKey), false);
+    for (const alt of game.alternatives) {
+      const altKey = alt.numbers.map((b) => b.value).sort((a, b) => a - b).join("-");
+      assert.equal(hist.has(altKey), false);
+      assert.notEqual(altKey, mainKey);
+    }
+  }
+
+  function createMockRes() {
+    return {
+      statusCode: 200,
+      headers: {},
+      body: null,
+      setHeader(name, value) {
+        this.headers[name] = value;
+      },
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(data) {
+        this.body = data;
+        return this;
+      },
+    };
+  }
+
+  const resPost = createMockRes();
+  await predictionsApiHandler({ method: "POST" }, resPost);
+  assert.equal(resPost.statusCode, 405);
+  assert.equal(resPost.headers.Allow, "GET");
+
+  if (fs.existsSync(path.resolve(process.cwd(), "json", "predictions.json"))) {
+    const resGet1 = createMockRes();
+    await predictionsApiHandler({ method: "GET" }, resGet1);
+    assert.equal(resGet1.statusCode, 200);
+    assert.equal(resGet1.body.games.length, 3);
+
+    const resGet2 = createMockRes();
+    await predictionsApiHandler({ method: "GET" }, resGet2);
+    assert.equal(resGet2.statusCode, 200);
+    assert.equal(resGet2.body, resGet1.body);
+  }
+});

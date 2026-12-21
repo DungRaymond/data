@@ -15,8 +15,7 @@ import {
   reevaluateSpecial,
   updateTicketStateInMemory,
 } from "./lib/ticketEngine.js";
-import { theoreticalRandomStats } from "./lib/baselines.js";
-import { hypergeometricZScore } from "./lib/evaluate.js";
+import { theoreticalRandomStats, hypergeometricZScore } from "./lib/baselines.js";
 import { binomTest } from "./lib/statsTests.js";
 import {
   readIntOption,
@@ -163,6 +162,158 @@ function saveState(statePath, state) {
   fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
 }
 
+const PREDICTION_GAME_META = [
+  {
+    code: "535",
+    title: "Lotto 5/35",
+    subtitle: "5 số chính (1–35) + 1 số đặc biệt (1–12)",
+    schedule: "2 kỳ/ngày · 13:00 & 21:00",
+  },
+  {
+    code: "645",
+    title: "Mega 6/45",
+    subtitle: "6 số chính (1–45)",
+    schedule: "T4 · T6 · CN",
+  },
+  {
+    code: "655",
+    title: "Power 6/55",
+    subtitle: "6 số chính (1–55)",
+    schedule: "T3 · T5 · T7",
+  },
+];
+
+function formatLastEvent(event) {
+  if (!event) return null;
+  const decisions = Array.isArray(event.decisions) ? event.decisions : [];
+  const replaced = decisions
+    .filter((d) => d.action === "REPLACE")
+    .map((d) => `${fmtNum(d.num)} → ${fmtNum(d.replacement)}`);
+  const kept = decisions
+    .filter((d) => d.action === "KEEP")
+    .map((d) => fmtNum(d.num));
+
+  return {
+    term: event.term,
+    date: event.date,
+    hits: Array.isArray(event.hits) ? event.hits.map(fmtNum) : [],
+    spHit: Boolean(event.spHit),
+    mainChanged: Boolean(event.mainChanged),
+    replaced,
+    kept,
+  };
+}
+
+/**
+ * Build the public `json/predictions.json` payload for all 3 games from `state` and local `reverb.*.json`.
+ */
+export function buildPredictionsPayload(state, options = {}) {
+  const workingState = JSON.parse(JSON.stringify(state || {}));
+  const drawsByGame = options.drawsByGame || {};
+
+  const games = PREDICTION_GAME_META.map((meta) => {
+    const gameCfg = getGameConfig(meta.code);
+    const draws = drawsByGame[meta.code] ?? loadNormalizedGameDraws(gameCfg);
+    const rec = RECOMMENDED_BLOCK_CONFIG[meta.code] ?? {
+      scheme: "partition",
+      blockSizes: [200],
+    };
+
+    let ticket = workingState[meta.code];
+    if (!ticket || ticket.engine !== "stage1-block") {
+      ticket = updateTicketStateInMemory(meta.code, workingState, draws).ticket;
+    }
+
+    const scheme = ticket.scheme ?? rec.scheme;
+    const blockSizes = ticket.blockSizes ?? rec.blockSizes;
+    const model = buildBlockWeightModel(draws, gameCfg, {
+      scheme,
+      blockSizes,
+      skipSpecial: true,
+    });
+
+    const primaryKey = ticket.numbers.join("-");
+    const numbers = ticket.numbers.map((n) => ({
+      value: n,
+      label: fmtNum(n),
+      role: model.isHotRole[n] ? "DOM" : "COV",
+    }));
+
+    const alternatives = model
+      .selectOptimalCombos(4)
+      .filter((c) => c.numbers.join("-") !== primaryKey)
+      .slice(0, 2)
+      .map((c) => ({
+        numbers: c.numbers.map((n) => ({
+          value: n,
+          label: fmtNum(n),
+          role: model.isHotRole[n] ? "DOM" : "COV",
+        })),
+        score: Number(c.score.toFixed(4)),
+      }));
+
+    const latestDraw = draws[draws.length - 1];
+    const lastEvent =
+      Array.isArray(ticket.events) && ticket.events.length > 0
+        ? formatLastEvent(ticket.events[ticket.events.length - 1])
+        : null;
+
+    return {
+      code: meta.code,
+      title: meta.title,
+      subtitle: meta.subtitle,
+      schedule: meta.schedule,
+      totalDraws: draws.length,
+      latestDraw: {
+        term: latestDraw.term,
+        date: latestDraw.date,
+        main: latestDraw.main.map(fmtNum),
+        special: latestDraw.special !== undefined ? fmtNum(latestDraw.special) : null,
+      },
+      scheme,
+      blockSizes,
+      numbers,
+      comboScore: Number(model.scoreCombo(ticket.numbers).toFixed(4)),
+      special:
+        gameCfg.hasSpecial && ticket.special != null
+          ? {
+              value: ticket.special,
+              label: fmtNum(ticket.special),
+              prob: ticket.specialProb ?? null,
+              mode: ticket.specialMode || "legacy-nn-fresh",
+            }
+          : null,
+      stats: {
+        createdAtTerm: ticket.createdAtTerm,
+        lastEvaluatedTerm: ticket.lastEvaluatedTerm,
+        drawsHeld: ticket.drawsHeld ?? 0,
+        totalMainHits: ticket.totalMainHits ?? 0,
+        totalSpecialHits: ticket.totalSpecialHits ?? 0,
+        replacementsCount: ticket.replacementsCount ?? 0,
+      },
+      lastEvent,
+      alternatives,
+    };
+  });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    games,
+  };
+}
+
+/**
+ * Atomically write `json/predictions.json` (via `.tmp` + `renameSync`).
+ */
+export function writePredictionsJson(state, outPath, options = {}) {
+  const payload = buildPredictionsPayload(state, options);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const tmpPath = `${outPath}.tmp`;
+  fs.writeFileSync(tmpPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  fs.renameSync(tmpPath, outPath);
+  return payload;
+}
+
 function printTicketReport(res) {
   const t = res.ticket;
   const probStr = t.specialProb != null ? ` (${(t.specialProb * 100).toFixed(2)}%)` : "";
@@ -230,6 +381,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.cwd(),
     readStringOption("state", "json/persistent-tickets.json"),
   );
+  const predictionsPath = path.resolve(
+    process.cwd(),
+    readStringOption("out", "json/predictions.json"),
+  );
   const reset = readBooleanFlag("reset");
   const backtest = readBooleanFlag("backtest");
 
@@ -284,7 +439,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       printTicketReport(res);
     }
     saveState(statePath, state);
+    writePredictionsJson(state, predictionsPath);
     console.log(`\nDa luu trang thai ve co dinh tai: ${statePath}`);
+    console.log(`Da xuat du doan JSON tai: ${predictionsPath}`);
     console.log(
       "Luu y: Bo so duoc giu co dinh qua cac ky chua trung; chi danh gia lai cac so vua trung de thay hoac giu, luon dam bao chua tung xuat hien trong lich su.",
     );

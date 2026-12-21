@@ -113,3 +113,14 @@ export function printBaselineComparison(rows, simRandomSummary, seed, gameCfg) {
     `  (Tham chieu mo phong ngau nhien 1 lan, seed=${seed}: ${simRandomSummary.average.toFixed(3)}/${gameCfg.mainCount}, >=2: ${simAt2.toFixed(2)}%)`,
   );
 }
+
+/**
+ * Normal-approximation z-score for hypergeometric match count against theoretical mean.
+ */
+export function hypergeometricZScore(average, size, mainMax, mainCount) {
+  if (size <= 0) return 0;
+  const mean = (mainCount * mainCount) / mainMax;
+  const variance = mean * (1 - mainCount / mainMax) * ((mainMax - mainCount) / (mainMax - 1));
+  const se = Math.sqrt(variance / size);
+  return se > 0 ? (average - mean) / se : 0;
+}
