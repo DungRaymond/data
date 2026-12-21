@@ -81,10 +81,10 @@ export default function PredictionLandingPage() {
       <main className="page">
         <header className="hero">
           <div className="hero-copy">
-            <p className="eyebrow">Stage 1 + Block 200 · Chưa từng xuất hiện</p>
+            <p className="eyebrow">Stage 1 + Chu kỳ ngắn (50–75 kỳ) · Cặp &amp; Bộ ba nổi trội</p>
             <h1>Bộ số đề xuất</h1>
             <p className="subtitle">
-              Nuôi bền vững bộ số tối ưu theo trọng số toàn lịch sử kết hợp khối 200 kỳ gần nhất; chỉ đánh giá lại các số vừa trúng. Riêng số đặc biệt 5/35 dự đoán mới mỗi kỳ bằng NN.
+              Nuôi bền vững bộ số chưa từng xuất hiện theo trọng số toàn lịch sử kết hợp chu kỳ 50–75 kỳ gần nhất và cặp/bộ ba nổi trội; chỉ đánh giá lại các số vừa trúng. Riêng số đặc biệt 5/35 dự đoán mới mỗi kỳ bằng NN.
             </p>
           </div>
           {updatedLabel && (
@@ -239,6 +239,26 @@ export default function PredictionLandingPage() {
                   </div>
                 )}
 
+                {game.periodHighlights && (
+                  <div className="period-box">
+                    <p className="alts-title">
+                      Nổi trội trong {game.periodHighlights.windowSize} kỳ gần nhất
+                    </p>
+                    <div className="period-chips">
+                      {game.periodHighlights.topPairs.slice(0, 3).map((p) => (
+                        <span className="chip chip-pair" key={`p-${p.label}`}>
+                          Cặp {p.label} <b>({p.count}x)</b>
+                        </span>
+                      ))}
+                      {game.periodHighlights.topTriplets.slice(0, 2).map((t) => (
+                        <span className="chip chip-trip" key={`t-${t.label}`}>
+                          Bộ ba {t.label} <b>({t.count}x)</b>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {game.alternatives.length > 0 && (
                   <div className="alts">
                     <p className="alts-title">Phương án phụ (chưa xuất hiện)</p>
@@ -282,7 +302,7 @@ export default function PredictionLandingPage() {
         )}
 
         <footer className="disclaimer">
-          <strong>Lưu ý thống kê:</strong> Các bộ số trên được chọn từ tổ hợp chưa từng xuất hiện trong lịch sử theo mô hình trọng số Stage 1 + khối 200 kỳ (riêng số đặc biệt Lotto 5/35 dự đoán mới mỗi kỳ bằng NN). Mỗi kỳ quay xổ số là độc lập và ngẫu nhiên đều — hệ thống chỉ mang tính minh họa thống kê, không làm tăng xác suất trúng thưởng hay kỳ vọng lợi nhuận lý thuyết.
+          <strong>Lưu ý thống kê:</strong> Các bộ số trên được chọn từ tổ hợp chưa từng xuất hiện trong lịch sử theo mô hình trọng số Stage 1 + chu kỳ ngắn 50–75 kỳ và cặp/bộ ba nổi trội (riêng số đặc biệt Lotto 5/35 dự đoán mới mỗi kỳ bằng NN). Mỗi kỳ quay xổ số là độc lập và ngẫu nhiên đều — hệ thống chỉ mang tính minh họa thống kê, không làm tăng xác suất trúng thưởng hay kỳ vọng lợi nhuận lý thuyết.
         </footer>
       </main>
 
@@ -610,6 +630,35 @@ export default function PredictionLandingPage() {
         }
         .alts {
           padding-top: 2px;
+        }
+        .period-box {
+          padding: 10px 12px;
+          border-radius: 10px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+        }
+        .period-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 8px;
+          border-radius: 7px;
+          font-size: 11px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+        }
+        .chip-pair {
+          background: #e0f2fe;
+          color: #0369a1;
+        }
+        .chip-trip {
+          background: #fef3c7;
+          color: #92400e;
         }
         .alts-title {
           margin: 0 0 8px;

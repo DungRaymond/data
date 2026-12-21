@@ -157,10 +157,14 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
   const seed = options.seed ?? 1;
   const rec = RECOMMENDED_BLOCK_CONFIG[gameCode] ?? {
     scheme: "partition",
-    blockSizes: [200],
+    blockSizes: [75],
+    tripletWindow: 75,
+    tripletWeight: 0.12,
   };
   const scheme = options.scheme ?? rec.scheme;
   const blockSizes = options.blockSizes ?? rec.blockSizes;
+  const tripletWindow = options.tripletWindow ?? rec.tripletWindow ?? blockSizes[0] ?? 50;
+  const tripletWeight = options.tripletWeight ?? rec.tripletWeight ?? 0.12;
 
   const existing =
     !options.reset && state[gameCode]?.engine === "stage1-block" ? state[gameCode] : null;
@@ -168,6 +172,8 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
     const model = buildBlockWeightModel(draws, gameCfg, {
       scheme,
       blockSizes,
+      tripletWindow,
+      tripletWeight,
       skipSpecial: true,
     });
     const best = model.selectOptimalCombos(1)[0];
@@ -178,6 +184,8 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
       gameCode,
       scheme,
       blockSizes,
+      tripletWindow,
+      tripletWeight,
       createdAt: new Date().toISOString(),
       createdAtTerm: last.term,
       lastEvaluatedTerm: last.term,
@@ -233,6 +241,8 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
         endExclusive: t + 1,
         scheme: existing.scheme ?? scheme,
         blockSizes: existing.blockSizes ?? blockSizes,
+        tripletWindow: existing.tripletWindow ?? tripletWindow,
+        tripletWeight: existing.tripletWeight ?? tripletWeight,
         skipSpecial: true,
       });
 
@@ -273,6 +283,8 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
     const model = buildBlockWeightModel(draws, gameCfg, {
       scheme: existing.scheme ?? scheme,
       blockSizes: existing.blockSizes ?? blockSizes,
+      tripletWindow: existing.tripletWindow ?? tripletWindow,
+      tripletWeight: existing.tripletWeight ?? tripletWeight,
       skipSpecial: true,
     });
     const best = model.selectOptimalCombos(1)[0];

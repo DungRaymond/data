@@ -68,10 +68,14 @@ export function backtestPersistentStrategy(gameCode, options = {}) {
   const keepMargin = options.keepMargin ?? 0.002;
   const rec = RECOMMENDED_BLOCK_CONFIG[gameCode] ?? {
     scheme: "partition",
-    blockSizes: [200],
+    blockSizes: [75],
+    tripletWindow: 75,
+    tripletWeight: 0.12,
   };
   const scheme = options.scheme ?? rec.scheme;
   const blockSizes = options.blockSizes ?? rec.blockSizes;
+  const tripletWindow = options.tripletWindow ?? rec.tripletWindow ?? blockSizes[0] ?? 50;
+  const tripletWeight = options.tripletWeight ?? rec.tripletWeight ?? 0.12;
 
   const T = draws.length;
   const N = gameCfg.mainMax;
@@ -93,6 +97,8 @@ export function backtestPersistentStrategy(gameCode, options = {}) {
     endExclusive: wfStart,
     scheme,
     blockSizes,
+    tripletWindow,
+    tripletWeight,
     precomputedStage1: stage1Acc,
     skipSpecial: true,
   });
@@ -120,6 +126,8 @@ export function backtestPersistentStrategy(gameCode, options = {}) {
         endExclusive: t + 1,
         scheme,
         blockSizes,
+        tripletWindow,
+        tripletWeight,
         precomputedStage1: stage1Acc,
         skipSpecial: true,
       });
@@ -216,7 +224,9 @@ export function buildPredictionsPayload(state, options = {}) {
     const draws = drawsByGame[meta.code] ?? loadNormalizedGameDraws(gameCfg);
     const rec = RECOMMENDED_BLOCK_CONFIG[meta.code] ?? {
       scheme: "partition",
-      blockSizes: [200],
+      blockSizes: [75],
+      tripletWindow: 75,
+      tripletWeight: 0.12,
     };
 
     let ticket = workingState[meta.code];
@@ -226,9 +236,13 @@ export function buildPredictionsPayload(state, options = {}) {
 
     const scheme = ticket.scheme ?? rec.scheme;
     const blockSizes = ticket.blockSizes ?? rec.blockSizes;
+    const tripletWindow = ticket.tripletWindow ?? rec.tripletWindow ?? blockSizes[0] ?? 50;
+    const tripletWeight = ticket.tripletWeight ?? rec.tripletWeight ?? 0.12;
     const model = buildBlockWeightModel(draws, gameCfg, {
       scheme,
       blockSizes,
+      tripletWindow,
+      tripletWeight,
       skipSpecial: true,
     });
 
@@ -272,6 +286,23 @@ export function buildPredictionsPayload(state, options = {}) {
       },
       scheme,
       blockSizes,
+      tripletWindow,
+      tripletWeight,
+      periodHighlights: model.periodHighlights
+        ? {
+            windowSize: model.periodHighlights.windowSize,
+            topPairs: model.periodHighlights.topPairs.map((p) => ({
+              label: p.numbers.map(fmtNum).join("-"),
+              count: p.count,
+              expected: p.expected,
+            })),
+            topTriplets: model.periodHighlights.topTriplets.map((t) => ({
+              label: t.numbers.map(fmtNum).join("-"),
+              count: t.count,
+              expected: t.expected,
+            })),
+          }
+        : null,
       numbers,
       comboScore: Number(model.scoreCombo(ticket.numbers).toFixed(4)),
       special:

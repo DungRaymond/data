@@ -4,356 +4,129 @@
     "gameCode": "535",
     "scheme": "partition",
     "blockSizes": [
-      200
+      75
     ],
-    "createdAt": "2026-12-14T12:54:35.593Z",
-    "createdAtTerm": "01067",
-    "lastEvaluatedTerm": "01080",
+    "tripletWindow": 75,
+    "tripletWeight": 0.12,
+    "createdAt": "2026-12-21T07:31:46.026Z",
+    "createdAtTerm": "01081",
+    "lastEvaluatedTerm": "01081",
     "numbers": [
       3,
       10,
-      15,
       22,
-      34
+      34,
+      35
     ],
     "roles": {
       "dom": [
         10,
-        22,
         34
       ],
       "cov": [
         3,
-        15
+        22,
+        35
       ]
     },
-    "comboScore": 0.654142,
+    "comboScore": 0.623776,
     "special": 11,
+    "specialProb": 0.2543,
+    "specialMode": "legacy-nn-fresh",
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 13,
-    "totalMainHits": 10,
-    "totalSpecialHits": 1,
-    "replacementsCount": 1,
-    "events": [
-      {
-        "term": "01068",
-        "date": "14/12/2026",
-        "hits": [
-          3
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "spChanged": false,
-        "decisions": [
-          {
-            "num": 3,
-            "action": "KEEP",
-            "replacement": 3,
-            "scoreOld": 0.6570503120135441,
-            "scoreNew": 0.6570503120135441
-          }
-        ]
-      },
-      {
-        "term": "01069",
-        "date": "15/12/2026",
-        "hits": [
-          10
-        ],
-        "spHit": true,
-        "mainChanged": false,
-        "spChanged": false,
-        "decisions": [
-          {
-            "num": 10,
-            "action": "KEEP",
-            "replacement": 10,
-            "scoreOld": 0.6565984988455031,
-            "scoreNew": 0.6565984988455031
-          }
-        ],
-        "spDecision": {
-          "num": 9,
-          "action": "KEEP",
-          "replacement": 9,
-          "scoreOld": 1,
-          "scoreNew": 1
-        }
-      },
-      {
-        "term": "01072",
-        "date": "16/12/2026",
-        "hits": [
-          10
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "spChanged": false,
-        "decisions": [
-          {
-            "num": 10,
-            "action": "KEEP",
-            "replacement": 10,
-            "scoreOld": 0.6572595308124782,
-            "scoreNew": 0.6572595308124782
-          }
-        ]
-      },
-      {
-        "term": "01073",
-        "date": "17/12/2026",
-        "hits": [
-          10,
-          22
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "spChanged": false,
-        "decisions": [
-          {
-            "num": 22,
-            "action": "KEEP",
-            "replacement": 22,
-            "scoreOld": 0.6544517028176036,
-            "scoreNew": 0.6544517028176036
-          },
-          {
-            "num": 10,
-            "action": "KEEP",
-            "replacement": 10,
-            "scoreOld": 0.6544517028176036,
-            "scoreNew": 0.6544517028176036
-          }
-        ]
-      },
-      {
-        "term": "01076",
-        "date": "18/12/2026",
-        "hits": [
-          3
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "decisions": [
-          {
-            "num": 3,
-            "action": "KEEP",
-            "replacement": 3,
-            "scoreOld": 0.6622702797972907,
-            "scoreNew": 0.6622702797972907
-          }
-        ]
-      },
-      {
-        "term": "01078",
-        "date": "19/12/2026",
-        "hits": [
-          10
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "decisions": [
-          {
-            "num": 10,
-            "action": "KEEP",
-            "replacement": 10,
-            "scoreOld": 0.6616363660853458,
-            "scoreNew": 0.6616363660853458
-          }
-        ]
-      },
-      {
-        "term": "01079",
-        "date": "20/12/2026",
-        "hits": [
-          10,
-          22
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "decisions": [
-          {
-            "num": 22,
-            "action": "KEEP",
-            "replacement": 22,
-            "scoreOld": 0.6258681210746821,
-            "scoreNew": 0.6258681210746821
-          },
-          {
-            "num": 10,
-            "action": "KEEP",
-            "replacement": 10,
-            "scoreOld": 0.6258681210746821,
-            "scoreNew": 0.6258681210746821
-          }
-        ]
-      },
-      {
-        "term": "01080",
-        "date": "20/12/2026",
-        "hits": [
-          23
-        ],
-        "spHit": false,
-        "mainChanged": true,
-        "decisions": [
-          {
-            "num": 23,
-            "action": "REPLACE",
-            "replacement": 34,
-            "scoreOld": 0.6205669693976408,
-            "scoreNew": 0.6541421863490244
-          }
-        ]
-      }
-    ],
-    "specialProb": 0.3633,
-    "specialMode": "legacy-nn-fresh"
+    "drawsHeld": 0,
+    "totalMainHits": 0,
+    "totalSpecialHits": 0,
+    "replacementsCount": 0,
+    "events": []
   },
   "645": {
     "engine": "stage1-block",
     "gameCode": "645",
-    "scheme": "partition",
+    "scheme": "recent",
     "blockSizes": [
-      200
+      50
     ],
-    "createdAt": "2026-12-14T12:54:35.613Z",
-    "createdAtTerm": "01601",
+    "tripletWindow": 50,
+    "tripletWeight": 0.12,
+    "createdAt": "2026-12-21T07:31:46.049Z",
+    "createdAtTerm": "01604",
     "lastEvaluatedTerm": "01604",
     "numbers": [
-      5,
+      8,
       19,
       20,
-      22,
       24,
-      44
+      27,
+      36
     ],
     "roles": {
       "dom": [
         20,
-        22,
-        44
+        27,
+        36
       ],
       "cov": [
-        5,
+        8,
         19,
         24
       ]
     },
-    "comboScore": 0.729927,
+    "comboScore": 0.616845,
     "special": null,
+    "specialProb": null,
+    "specialMode": null,
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 3,
-    "totalMainHits": 2,
+    "drawsHeld": 0,
+    "totalMainHits": 0,
     "totalSpecialHits": 0,
     "replacementsCount": 0,
-    "events": [
-      {
-        "term": "01602",
-        "date": "16/12/2026",
-        "hits": [
-          20
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "spChanged": false,
-        "decisions": [
-          {
-            "num": 20,
-            "action": "KEEP",
-            "replacement": 20,
-            "scoreOld": 0.734523963462895,
-            "scoreNew": 0.734523963462895
-          }
-        ]
-      },
-      {
-        "term": "01603",
-        "date": "18/12/2026",
-        "hits": [
-          44
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "decisions": [
-          {
-            "num": 44,
-            "action": "KEEP",
-            "replacement": 44,
-            "scoreOld": 0.7299270098340065,
-            "scoreNew": 0.7299270098340065
-          }
-        ]
-      }
-    ]
+    "events": []
   },
   "655": {
     "engine": "stage1-block",
     "gameCode": "655",
     "scheme": "recent",
     "blockSizes": [
-      200
+      50
     ],
-    "createdAt": "2026-12-14T12:54:35.624Z",
-    "createdAtTerm": "01436",
+    "tripletWindow": 50,
+    "tripletWeight": 0.12,
+    "createdAt": "2026-12-21T07:31:46.065Z",
+    "createdAtTerm": "01439",
     "lastEvaluatedTerm": "01439",
     "numbers": [
-      6,
-      8,
-      16,
+      11,
+      18,
       22,
-      47,
-      51
+      32,
+      34,
+      48
     ],
     "roles": {
       "dom": [
-        8,
-        16,
-        22
+        11,
+        18,
+        34
       ],
       "cov": [
-        6,
-        47,
-        51
+        22,
+        32,
+        48
       ]
     },
-    "comboScore": 0.625938,
+    "comboScore": 0.599926,
     "special": null,
+    "specialProb": null,
+    "specialMode": null,
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 3,
-    "totalMainHits": 2,
+    "drawsHeld": 0,
+    "totalMainHits": 0,
     "totalSpecialHits": 0,
     "replacementsCount": 0,
-    "events": [
-      {
-        "term": "01439",
-        "date": "19/12/2026",
-        "hits": [
-          6,
-          51
-        ],
-        "spHit": false,
-        "mainChanged": false,
-        "decisions": [
-          {
-            "num": 6,
-            "action": "KEEP",
-            "replacement": 6,
-            "scoreOld": 0.6259381139165863,
-            "scoreNew": 0.6259381139165863
-          },
-          {
-            "num": 51,
-            "action": "KEEP",
-            "replacement": 51,
-            "scoreOld": 0.6259381139165863,
-            "scoreNew": 0.6259381139165863
-          }
-        ]
-      }
-    ]
+    "events": []
   }
 }

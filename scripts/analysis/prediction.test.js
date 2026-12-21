@@ -10,6 +10,7 @@ import {
   buildBlockWeightModel,
   createStage1Accumulator,
   addDrawToStage1,
+  computeActivePeriodHighlights,
 } from "./lib/blockWeight.js";
 import { predictLegacySpecial535 } from "./lib/special535.js";
 import {
@@ -123,6 +124,50 @@ test("blockWeight: causality, partition role classification, and incremental Sta
   assert.ok(best.hotNumbers.length >= 1 && best.covNumbers.length >= 1);
 });
 
+test("blockWeight: active-period triplet dominance boosts planted triplet and stays strictly causal", () => {
+  const cfg535 = getGameConfig("535");
+  const draws = makeSyntheticDraws("535", 60, 1234);
+  // Plant triplet [2, 14, 28] 6 times inside draws[40..49] and a different triplet [3, 19, 31] only in future draws[50..59]
+  for (let i = 40; i < 46; i += 1) {
+    draws[i] = { ...draws[i], main: [2, 14, 28, 30 + (i % 3), 33 + (i % 2)].sort((a, b) => a - b) };
+  }
+  for (let i = 50; i < 60; i += 1) {
+    draws[i] = { ...draws[i], main: [3, 19, 31, 4, 9].sort((a, b) => a - b) };
+  }
+
+  const hl = computeActivePeriodHighlights(draws, 50, 50, cfg535.mainMax, cfg535.mainCount);
+  assert.equal(hl.windowSize, 50);
+  assert.ok(hl.topTriplets.length >= 1);
+  assert.deepEqual(hl.topTriplets[0].numbers, [2, 14, 28]);
+  assert.ok(hl.topTriplets[0].count >= 6);
+  // Future triplet [3, 19, 31] must NOT leak into endExclusive=50
+  assert.equal(hl.topTriplets.some((t) => t.numbers.join("-") === "3-19-31"), false);
+
+  const mNoTrip = buildBlockWeightModel(draws, cfg535, {
+    endExclusive: 50,
+    scheme: "recent",
+    blockSizes: [50],
+    tripletWindow: 50,
+    tripletWeight: 0,
+    skipSpecial: true,
+  });
+  const mWithTrip = buildBlockWeightModel(draws, cfg535, {
+    endExclusive: 50,
+    scheme: "recent",
+    blockSizes: [50],
+    tripletWindow: 50,
+    tripletWeight: 0.25,
+    skipSpecial: true,
+  });
+  const comboWithPlanted = [2, 14, 28, 31, 35];
+  const comboWithoutPlanted = [1, 14, 28, 31, 35];
+  const diffNoTrip =
+    mNoTrip.scoreCombo(comboWithPlanted) - mNoTrip.scoreCombo(comboWithoutPlanted);
+  const diffWithTrip =
+    mWithTrip.scoreCombo(comboWithPlanted) - mWithTrip.scoreCombo(comboWithoutPlanted);
+  assert.ok(diffWithTrip > diffNoTrip);
+});
+
 test("special535: predictLegacySpecial535 returns deterministic special ball in 1..12", () => {
   const cfg535 = getGameConfig("535");
   const draws = makeSyntheticDraws("535", 70, 55);
@@ -193,6 +238,7 @@ test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cach
     const cfg = getGameConfig(game.code);
     assert.equal(game.numbers.length, cfg.mainCount);
     assert.ok(game.alternatives.length >= 1);
+    assert.ok(game.periodHighlights && game.periodHighlights.topPairs.length >= 1);
     if (cfg.hasSpecial) {
       assert.ok(game.special && game.special.value >= 1 && game.special.value <= 12);
     } else {

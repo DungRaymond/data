@@ -1,12 +1,12 @@
 /**
- * Stage 1 (full history) + Stage 2 (100 & 200 draw blocks) weighting engine
- * balancing dominant frequency ("DOM") and coverage deficit ("COV") within blocks.
+ * Stage 1 (full history) + Stage 2 (50–75 draw period blocks + active-period pair/triplet dominance)
+ * balancing dominant frequency ("DOM") and coverage deficit ("COV") within periods.
  */
 
 export const RECOMMENDED_BLOCK_CONFIG = {
-  535: { scheme: "recent", blockSizes: [200] },
-  645: { scheme: "partition", blockSizes: [200] },
-  655: { scheme: "partition", blockSizes: [200] },
+  535: { scheme: "partition", blockSizes: [75], tripletWindow: 75, tripletWeight: 0.12 },
+  645: { scheme: "recent", blockSizes: [50], tripletWindow: 50, tripletWeight: 0.12 },
+  655: { scheme: "recent", blockSizes: [50], tripletWindow: 50, tripletWeight: 0.12 },
 };
 
 /**
@@ -339,7 +339,92 @@ function computeSingleDomainStage1And2(
 }
 
 /**
- * Build a strictly causal Stage 1 + Stage 2 (100/200 blocks) weighting model using `draws[0 .. endExclusive - 1]`.
+ * Compute strictly causal pair and triplet counts in the active period
+ * `draws[Math.max(0, endExclusive - windowSize) .. endExclusive - 1]`.
+ */
+export function computeActivePeriodHighlights(draws, endExclusive, windowSize, N, m) {
+  const start = Math.max(0, endExclusive - Math.max(1, windowSize));
+  const actualLen = endExclusive - start;
+  const base = N + 1;
+  const pairMap = new Map();
+  const tripletMap = new Map();
+  let maxTripletCount = 0;
+
+  for (let t = start; t < endExclusive; t += 1) {
+    const raw = draws[t].main;
+    const nums = isSortedAsc(raw) ? raw : [...raw].sort((a, b) => a - b);
+    const len = nums.length;
+    for (let i = 0; i < len; i += 1) {
+      const a = nums[i];
+      for (let j = i + 1; j < len; j += 1) {
+        const b = nums[j];
+        const pKey = a * base + b;
+        pairMap.set(pKey, (pairMap.get(pKey) || 0) + 1);
+        for (let k = j + 1; k < len; k += 1) {
+          const c = nums[k];
+          const tKey = pKey * base + c;
+          const cnt = (tripletMap.get(tKey) || 0) + 1;
+          tripletMap.set(tKey, cnt);
+          if (cnt > maxTripletCount) maxTripletCount = cnt;
+        }
+      }
+    }
+  }
+
+  const expectedPair = (actualLen * m * (m - 1)) / (N * (N - 1));
+  const expectedTriplet =
+    N > 2 && m > 2 ? (actualLen * m * (m - 1) * (m - 2)) / (N * (N - 1) * (N - 2)) : 0;
+
+  const pairEntries = [];
+  for (const [key, count] of pairMap.entries()) {
+    const b = key % base;
+    const a = (key - b) / base;
+    pairEntries.push({
+      numbers: [a, b],
+      count,
+      expected: Number(expectedPair.toFixed(2)),
+    });
+  }
+  pairEntries.sort(
+    (x, y) => y.count - x.count || x.numbers[0] - y.numbers[0] || x.numbers[1] - y.numbers[1],
+  );
+
+  const tripletEntries = [];
+  for (const [key, count] of tripletMap.entries()) {
+    const c = key % base;
+    const ab = (key - c) / base;
+    const b = ab % base;
+    const a = (ab - b) / base;
+    tripletEntries.push({
+      numbers: [a, b, c],
+      count,
+      expected: Number(expectedTriplet.toFixed(2)),
+    });
+  }
+  tripletEntries.sort(
+    (x, y) =>
+      y.count - x.count ||
+      x.numbers[0] - y.numbers[0] ||
+      x.numbers[1] - y.numbers[1] ||
+      x.numbers[2] - y.numbers[2],
+  );
+
+  const repeatedTriplets = tripletEntries.filter((e) => e.count >= 2);
+  const topTriplets = (repeatedTriplets.length > 0 ? repeatedTriplets : tripletEntries).slice(0, 3);
+
+  return {
+    windowSize: actualLen,
+    tripletMap,
+    maxTripletCount,
+    expectedTriplet,
+    topPairs: pairEntries.slice(0, 5),
+    topTriplets,
+  };
+}
+
+/**
+ * Build a strictly causal Stage 1 + Stage 2 (active period blocks + triplet dominance) model
+ * using `draws[0 .. endExclusive - 1]`.
  */
 export function buildBlockWeightModel(draws, gameCfg, options = {}) {
   const endExclusive = options.endExclusive ?? draws.length;
@@ -349,7 +434,9 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
 
   const defaultCfg = RECOMMENDED_BLOCK_CONFIG[gameCfg.code] ?? {
     scheme: "partition",
-    blockSizes: [100, 200],
+    blockSizes: [75],
+    tripletWindow: 75,
+    tripletWeight: 0.12,
   };
   const scheme = options.scheme ?? defaultCfg.scheme;
   const blockSizes = scheme === "stage1" ? [] : (options.blockSizes ?? defaultCfg.blockSizes);
@@ -358,6 +445,11 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
   const m = gameCfg.mainCount;
   const base = N + 1;
   const isStage1Only = blockSizes.length === 0 || scheme === "stage1";
+  const tripletWindow =
+    options.tripletWindow ?? defaultCfg.tripletWindow ?? blockSizes[0] ?? 50;
+  const tripletWeight = isStage1Only
+    ? 0
+    : (options.tripletWeight ?? defaultCfg.tripletWeight ?? 0.12);
 
   const mainStats = computeSingleDomainStage1And2(
     draws,
@@ -406,14 +498,24 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
   const theoreticalMean = (m * (N + 1)) / 2;
   const theoreticalStd = Math.sqrt((m * (N - m) * (N + 1)) / 12);
   const numPairsInCombo = (m * (m - 1)) / 2;
+  const numTripletsInCombo = m > 2 ? (m * (m - 1) * (m - 2)) / 6 : 0;
   const minDiff = m % 2 === 1 ? 0.5 : 0;
 
+  const activePeriod =
+    !isStage1Only && m > 2
+      ? computeActivePeriodHighlights(draws, endExclusive, tripletWindow, N, m)
+      : null;
+  const maxExcess3 = activePeriod
+    ? Math.max(1e-6, activePeriod.maxTripletCount - activePeriod.expectedTriplet)
+    : 1;
+
   function scoreCombo(combo) {
+    const sorted = isSortedAsc(combo) ? combo : [...combo].sort((a, b) => a - b);
     let sumRole = 0;
     let sumVal = 0;
     let kHot = 0;
     for (let i = 0; i < m; i += 1) {
-      const u = combo[i];
+      const u = sorted[i];
       sumRole += roleScore[u];
       sumVal += u;
       if (isHotRole[u]) kHot += 1;
@@ -423,7 +525,7 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
     let sumPair = 0;
     for (let i = 0; i < m; i += 1) {
       for (let j = i + 1; j < m; j += 1) {
-        sumPair += pairWeight[combo[i]][combo[j]];
+        sumPair += pairWeight[sorted[i]][sorted[j]];
       }
     }
     const meanPair = sumPair / numPairsInCombo;
@@ -436,7 +538,31 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
 
     const zSum = theoreticalStd > 0 ? (sumVal - theoreticalMean) / theoreticalStd : 0;
     const sumFactor = Math.exp(-0.15 * zSum * zSum);
-    return (0.5 * meanRole + 0.35 * meanPair + 0.15 * balanceScore) * (0.9 + 0.1 * sumFactor);
+    const baseScore = (0.5 * meanRole + 0.35 * meanPair + 0.15 * balanceScore) * (0.9 + 0.1 * sumFactor);
+
+    if (
+      tripletWeight > 0 &&
+      activePeriod &&
+      numTripletsInCombo > 0 &&
+      activePeriod.maxTripletCount > activePeriod.expectedTriplet
+    ) {
+      let sumTriplet = 0;
+      const e3 = activePeriod.expectedTriplet;
+      for (let i = 0; i < m; i += 1) {
+        const a = sorted[i];
+        for (let j = i + 1; j < m; j += 1) {
+          const ab = a * base + sorted[j];
+          for (let k = j + 1; k < m; k += 1) {
+            const cnt = activePeriod.tripletMap.get(ab * base + sorted[k]) || 0;
+            if (cnt > e3) sumTriplet += (cnt - e3) / maxExcess3;
+          }
+        }
+      }
+      const meanTriplet = sumTriplet / numTripletsInCombo;
+      return (1 - tripletWeight) * baseScore + tripletWeight * meanTriplet;
+    }
+
+    return baseScore;
   }
 
   function selectOptimalCombos(topK = 5) {
@@ -565,12 +691,21 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
   return {
     scheme,
     blockSizes,
+    tripletWindow,
+    tripletWeight,
     endExclusive,
     seenIntKeys: mainStats.seenIntKeys,
     isHotRole,
     roleScore,
     numberScores,
     specialScores,
+    periodHighlights: activePeriod
+      ? {
+          windowSize: activePeriod.windowSize,
+          topPairs: activePeriod.topPairs,
+          topTriplets: activePeriod.topTriplets,
+        }
+      : null,
     scoreCombo,
     selectOptimalCombos,
   };
