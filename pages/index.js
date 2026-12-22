@@ -2,8 +2,8 @@ import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
 
 function formatCopyText(game) {
-  const main = game.numbers.map((b) => b.label).join(" - ");
-  return game.special ? `${main} | ĐB ${game.special.label}` : main;
+  const main = game.numbers.map((b) => b.label).join(" ");
+  return game.special ? `${main}-${game.special.label}` : main;
 }
 
 function formatUpdatedAt(isoString) {
