@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-22T13:01:04.246Z",
+  "generatedAt": "2026-12-22T14:31:02.552Z",
   "games": [
     {
       "code": "535",
       "title": "Lotto 5/35",
       "subtitle": "5 số chính (1–35) + 1 số đặc biệt (1–12)",
       "schedule": "2 kỳ/ngày · 13:00 & 21:00",
-      "totalDraws": 1083,
+      "totalDraws": 1084,
       "latestDraw": {
-        "term": "01083",
+        "term": "01084",
         "date": "22/12/2026",
         "main": [
-          "02",
-          "11",
-          "27",
-          "31",
-          "34"
+          "06",
+          "10",
+          "24",
+          "25",
+          "31"
         ],
-        "special": "12"
+        "special": "04"
       },
       "scheme": "partition",
       "blockSizes": [
@@ -44,12 +44,12 @@
             "expected": 1.26
           },
           {
-            "label": "01-28",
-            "count": 4,
+            "label": "25-31",
+            "count": 5,
             "expected": 1.26
           },
           {
-            "label": "01-31",
+            "label": "01-28",
             "count": 4,
             "expected": 1.26
           }
@@ -99,32 +99,32 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.627,
+      "comboScore": 0.6141,
       "special": {
-        "value": 3,
-        "label": "03",
-        "prob": 0.1788,
+        "value": 9,
+        "label": "09",
+        "prob": 0.1518,
         "mode": "legacy-nn-fresh"
       },
       "stats": {
         "createdAtTerm": "01081",
-        "lastEvaluatedTerm": "01083",
-        "drawsHeld": 2,
-        "totalMainHits": 2,
+        "lastEvaluatedTerm": "01084",
+        "drawsHeld": 3,
+        "totalMainHits": 3,
         "totalSpecialHits": 0,
         "replacementsCount": 1
       },
       "lastEvent": {
-        "term": "01083",
+        "term": "01084",
         "date": "22/12/2026",
         "hits": [
-          "34"
+          "10"
         ],
         "spHit": false,
         "mainChanged": false,
         "replaced": [],
         "kept": [
-          "34"
+          "10"
         ]
       },
       "alternatives": [
@@ -156,7 +156,7 @@
               "role": "DOM"
             }
           ],
-          "score": 0.6283
+          "score": 0.6174
         },
         {
           "numbers": [
@@ -186,7 +186,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.628
+          "score": 0.6151
         }
       ]
     },
