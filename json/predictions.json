@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T06:30:59.715Z",
+  "generatedAt": "2026-12-22T13:01:04.246Z",
   "games": [
     {
       "code": "535",
@@ -383,17 +383,17 @@
       "title": "Power 6/55",
       "subtitle": "6 số chính (1–55)",
       "schedule": "T3 · T5 · T7",
-      "totalDraws": 1439,
+      "totalDraws": 1440,
       "latestDraw": {
-        "term": "01439",
-        "date": "19/12/2026",
+        "term": "01440",
+        "date": "22/12/2026",
         "main": [
-          "02",
-          "06",
-          "09",
-          "10",
-          "27",
-          "51"
+          "05",
+          "18",
+          "19",
+          "21",
+          "44",
+          "45"
         ],
         "special": null
       },
@@ -417,11 +417,6 @@
             "expected": 0.51
           },
           {
-            "label": "01-11",
-            "count": 3,
-            "expected": 0.51
-          },
-          {
             "label": "02-51",
             "count": 3,
             "expected": 0.51
@@ -430,14 +425,14 @@
             "label": "03-41",
             "count": 3,
             "expected": 0.51
+          },
+          {
+            "label": "03-43",
+            "count": 3,
+            "expected": 0.51
           }
         ],
         "topTriplets": [
-          {
-            "label": "01-03-11",
-            "count": 2,
-            "expected": 0.04
-          },
           {
             "label": "03-41-43",
             "count": 2,
@@ -445,6 +440,11 @@
           },
           {
             "label": "05-15-34",
+            "count": 2,
+            "expected": 0.04
+          },
+          {
+            "label": "05-19-44",
             "count": 2,
             "expected": 0.04
           }
@@ -482,17 +482,29 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.5999,
+      "comboScore": 0.6289,
       "special": null,
       "stats": {
         "createdAtTerm": "01439",
-        "lastEvaluatedTerm": "01439",
-        "drawsHeld": 0,
-        "totalMainHits": 0,
+        "lastEvaluatedTerm": "01440",
+        "drawsHeld": 1,
+        "totalMainHits": 1,
         "totalSpecialHits": 0,
         "replacementsCount": 0
       },
-      "lastEvent": null,
+      "lastEvent": {
+        "term": "01440",
+        "date": "22/12/2026",
+        "hits": [
+          "18"
+        ],
+        "spHit": false,
+        "mainChanged": false,
+        "replaced": [],
+        "kept": [
+          "18"
+        ]
+      },
       "alternatives": [
         {
           "numbers": [
@@ -527,7 +539,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.5995
+          "score": 0.6312
         },
         {
           "numbers": [
@@ -542,6 +554,11 @@
               "role": "DOM"
             },
             {
+              "value": 18,
+              "label": "18",
+              "role": "DOM"
+            },
+            {
               "value": 30,
               "label": "30",
               "role": "COV"
@@ -552,17 +569,12 @@
               "role": "COV"
             },
             {
-              "value": 34,
-              "label": "34",
-              "role": "DOM"
-            },
-            {
               "value": 48,
               "label": "48",
               "role": "COV"
             }
           ],
-          "score": 0.5985
+          "score": 0.6279
         }
       ]
     }
