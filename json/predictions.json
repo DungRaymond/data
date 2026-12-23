@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T06:30:58.981Z",
+  "generatedAt": "2026-12-23T13:00:58.802Z",
   "games": [
     {
       "code": "535",
@@ -197,17 +197,17 @@
       "title": "Mega 6/45",
       "subtitle": "6 số chính (1–45)",
       "schedule": "T4 · T6 · CN",
-      "totalDraws": 1604,
+      "totalDraws": 1605,
       "latestDraw": {
-        "term": "01604",
-        "date": "20/12/2026",
+        "term": "01605",
+        "date": "23/12/2026",
         "main": [
-          "08",
-          "13",
-          "16",
-          "33",
+          "01",
+          "22",
+          "23",
           "36",
-          "43"
+          "39",
+          "41"
         ],
         "special": null
       },
@@ -221,18 +221,13 @@
         "windowSize": 50,
         "topPairs": [
           {
-            "label": "22-40",
+            "label": "01-23",
             "count": 5,
             "expected": 0.76
           },
           {
-            "label": "01-23",
-            "count": 4,
-            "expected": 0.76
-          },
-          {
-            "label": "03-15",
-            "count": 4,
+            "label": "22-40",
+            "count": 5,
             "expected": 0.76
           },
           {
@@ -242,6 +237,11 @@
           },
           {
             "label": "15-33",
+            "count": 4,
+            "expected": 0.76
+          },
+          {
+            "label": "26-27",
             "count": 4,
             "expected": 0.76
           }
@@ -296,17 +296,29 @@
           "role": "DOM"
         }
       ],
-      "comboScore": 0.6168,
+      "comboScore": 0.6504,
       "special": null,
       "stats": {
         "createdAtTerm": "01604",
-        "lastEvaluatedTerm": "01604",
-        "drawsHeld": 0,
-        "totalMainHits": 0,
+        "lastEvaluatedTerm": "01605",
+        "drawsHeld": 1,
+        "totalMainHits": 1,
         "totalSpecialHits": 0,
         "replacementsCount": 0
       },
-      "lastEvent": null,
+      "lastEvent": {
+        "term": "01605",
+        "date": "23/12/2026",
+        "hits": [
+          "36"
+        ],
+        "spHit": false,
+        "mainChanged": false,
+        "replaced": [],
+        "kept": [
+          "36"
+        ]
+      },
       "alternatives": [
         {
           "numbers": [
@@ -341,7 +353,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.6167
+          "score": 0.6501
         },
         {
           "numbers": [
@@ -376,7 +388,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.6157
+          "score": 0.6486
         }
       ]
     },
