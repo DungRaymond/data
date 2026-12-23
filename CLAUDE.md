@@ -4,7 +4,7 @@
 
 Đây là ứng dụng Next.js 12 tối giản (Pages Router, React 18, JavaScript ESM `"type": "module"`) chỉ phục vụ **1 trang landing page duy nhất** (`/`) hiển thị bộ số đề xuất cho 3 game Vietlott: **Lotto 5/35**, **Mega 6/45**, và **Power 6/55**.
 
-- **Frontend (`pages/index.js`)**: trang tĩnh gọi `GET /api/predictions` ở client để hiển thị bộ số đề xuất, nút sao chép 1 chạm, thông tin giữ/thay số, phương án phụ và lưu ý thống kê. Toàn bộ đồ thị (`/graph`), trang Legacy (`/legacy`), và kết nối Supabase đã được gỡ bỏ có chủ đích.
+- **Frontend (`pages/index.js`)**: trang tĩnh gọi `GET /api/predictions` ở client để hiển thị bộ số đề xuất, nút sao chép 1 chạm (format `momo 535 k1 s xx xx xx xx xx-đb` cho 5/35 và `momo 645/655 k1 s xx xx xx xx xx xx` cho 6/45 & 6/55), thông tin giữ/thay số, phương án phụ và lưu ý thống kê. Toàn bộ đồ thị (`/graph`), trang Legacy (`/legacy`), và kết nối Supabase đã được gỡ bỏ có chủ đích.
 - **API (`pages/api/predictions.js`)**: `GET /api/predictions` đọc file `json/predictions.json` (cache trong bộ nhớ theo `mtimeMs:size`).
 - **Pipeline nền (`getResultData/` + `scripts/analysis/`)**: lấy kết quả mới từ Vietlott, cập nhật vé nuôi trong `json/persistent-tickets.json`, xuất ra `json/predictions.json`, rồi commit & push lên `origin/main` để trigger deploy/rebuild.
 
@@ -38,6 +38,7 @@
   - `persistent-tickets.json`: trạng thái vé nuôi đang theo dõi.
   - `predictions.json`: payload JSON phục vụ `/api/predictions` và `/`.
 - `utils/`: thư mục cá nhân của người dùng — **giữ nguyên, không sửa/xóa**.
+- `CLINE_AUTO_PREDICT.md`: bộ prompt tự động cập nhật bộ số tối ưu cho **Cline + Nemotron 3.5 Lightning**.
 - `work_log.md`: nhật ký trạng thái hiện tại, lịch sử các quyết định kiến trúc và checklist cho phiên mới.
 
 ## Lệnh npm
@@ -60,11 +61,13 @@ npm run update:655   # Cập nhật riêng Power 6/55
 
 ## Lịch tự động hóa (Asia/Bangkok)
 
-3 scheduled automation đã được cấu hình dưới `~/.gemini/config/sidecars/` (mặc định ở trạng thái tắt cho tới khi người dùng bấm Enable):
+Việc tự động hóa cập nhật bộ số đang được chuyển từ Antigravity sidecars (`~/.gemini/config/sidecars/`) sang **Cline (dùng Nemotron 3.5 Lightning)** theo bộ prompt trong `CLINE_AUTO_PREDICT.md`, giữ nguyên 3 khung giờ chuẩn (`Asia/Bangkok`):
 
-- **`vietlott-535-prediction`**: hằng ngày lúc `13:30` và `21:30` → chạy `npm run update:535`, commit & push `origin/main`.
-- **`vietlott-655-prediction`**: Thứ Ba, Thứ Năm, Thứ Bảy lúc `20:00` → chạy `npm run update:655`, commit & push `origin/main`.
-- **`vietlott-645-prediction`**: Thứ Tư, Thứ Sáu, Chủ Nhật lúc `20:00` → chạy `npm run update:645`, commit & push `origin/main`.
+- **Lotto 5/35**: hằng ngày lúc `13:30` và `21:30` → chạy `npm run update:535`, commit & push `origin/main`.
+- **Power 6/55**: Thứ Ba, Thứ Năm, Thứ Bảy lúc `20:00` → chạy `npm run update:655`, commit & push `origin/main`.
+- **Mega 6/45**: Thứ Tư, Thứ Sáu, Chủ Nhật lúc `20:00` → chạy `npm run update:645`, commit & push `origin/main`.
+
+> Lưu ý: Tắt 3 automation cũ bên Antigravity (`vietlott-535-prediction`, `vietlott-655-prediction`, `vietlott-645-prediction`) khi đã chạy bên Cline để tránh chạy trùng và xung đột push git.
 
 ## Ràng buộc môi trường & code
 

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 function formatCopyText(game) {
   const main = game.numbers.map((b) => b.label).join(" ");
-  return game.special ? `${main}-${game.special.label}` : main;
+  const body = game.special ? `${main}-${game.special.label}` : main;
+  return `momo ${game.code} k1 s ${body}`;
 }
 
 function formatUpdatedAt(isoString) {
