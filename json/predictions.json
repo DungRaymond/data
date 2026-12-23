@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-22T14:31:02.552Z",
+  "generatedAt": "2026-12-23T06:30:58.981Z",
   "games": [
     {
       "code": "535",
       "title": "Lotto 5/35",
       "subtitle": "5 số chính (1–35) + 1 số đặc biệt (1–12)",
       "schedule": "2 kỳ/ngày · 13:00 & 21:00",
-      "totalDraws": 1084,
+      "totalDraws": 1085,
       "latestDraw": {
-        "term": "01084",
-        "date": "22/12/2026",
+        "term": "01085",
+        "date": "23/12/2026",
         "main": [
-          "06",
-          "10",
-          "24",
-          "25",
-          "31"
+          "01",
+          "03",
+          "11",
+          "15",
+          "26"
         ],
-        "special": "04"
+        "special": "06"
       },
       "scheme": "partition",
       "blockSizes": [
@@ -99,46 +99,78 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.6141,
+      "comboScore": 0.5869,
       "special": {
-        "value": 9,
-        "label": "09",
-        "prob": 0.1518,
+        "value": 12,
+        "label": "12",
+        "prob": 0.1734,
         "mode": "legacy-nn-fresh"
       },
       "stats": {
         "createdAtTerm": "01081",
-        "lastEvaluatedTerm": "01084",
-        "drawsHeld": 3,
-        "totalMainHits": 3,
+        "lastEvaluatedTerm": "01085",
+        "drawsHeld": 4,
+        "totalMainHits": 5,
         "totalSpecialHits": 0,
         "replacementsCount": 1
       },
       "lastEvent": {
-        "term": "01084",
-        "date": "22/12/2026",
+        "term": "01085",
+        "date": "23/12/2026",
         "hits": [
-          "10"
+          "03",
+          "15"
         ],
         "spHit": false,
         "mainChanged": false,
         "replaced": [],
         "kept": [
-          "10"
+          "15",
+          "03"
         ]
       },
       "alternatives": [
         {
           "numbers": [
             {
-              "value": 3,
-              "label": "03",
+              "value": 10,
+              "label": "10",
+              "role": "DOM"
+            },
+            {
+              "value": 15,
+              "label": "15",
+              "role": "DOM"
+            },
+            {
+              "value": 22,
+              "label": "22",
               "role": "COV"
             },
+            {
+              "value": 33,
+              "label": "33",
+              "role": "COV"
+            },
+            {
+              "value": 34,
+              "label": "34",
+              "role": "DOM"
+            }
+          ],
+          "score": 0.6035
+        },
+        {
+          "numbers": [
             {
               "value": 10,
               "label": "10",
               "role": "DOM"
+            },
+            {
+              "value": 11,
+              "label": "11",
+              "role": "COV"
             },
             {
               "value": 15,
@@ -156,37 +188,7 @@
               "role": "DOM"
             }
           ],
-          "score": 0.6174
-        },
-        {
-          "numbers": [
-            {
-              "value": 3,
-              "label": "03",
-              "role": "COV"
-            },
-            {
-              "value": 10,
-              "label": "10",
-              "role": "DOM"
-            },
-            {
-              "value": 22,
-              "label": "22",
-              "role": "COV"
-            },
-            {
-              "value": 34,
-              "label": "34",
-              "role": "DOM"
-            },
-            {
-              "value": 35,
-              "label": "35",
-              "role": "COV"
-            }
-          ],
-          "score": 0.6151
+          "score": 0.5993
         }
       ]
     },
