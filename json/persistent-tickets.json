@@ -196,7 +196,7 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.065Z",
     "createdAtTerm": "01439",
-    "lastEvaluatedTerm": "01440",
+    "lastEvaluatedTerm": "01441",
     "numbers": [
       11,
       18,
@@ -223,7 +223,7 @@
     "specialMode": null,
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 1,
+    "drawsHeld": 2,
     "totalMainHits": 1,
     "totalSpecialHits": 0,
     "replacementsCount": 0,

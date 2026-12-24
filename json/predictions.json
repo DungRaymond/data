@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:31:05.832Z",
+  "generatedAt": "2026-12-24T13:03:55.371Z",
   "games": [
     {
       "code": "535",
@@ -397,16 +397,16 @@
       "title": "Power 6/55",
       "subtitle": "6 số chính (1–55)",
       "schedule": "T3 · T5 · T7",
-      "totalDraws": 1440,
+      "totalDraws": 1441,
       "latestDraw": {
-        "term": "01440",
-        "date": "22/12/2026",
+        "term": "01441",
+        "date": "24/12/2026",
         "main": [
-          "05",
-          "18",
+          "04",
+          "07",
+          "14",
           "19",
           "21",
-          "44",
           "45"
         ],
         "special": null
@@ -453,12 +453,12 @@
             "expected": 0.04
           },
           {
-            "label": "05-15-34",
+            "label": "05-19-44",
             "count": 2,
             "expected": 0.04
           },
           {
-            "label": "05-19-44",
+            "label": "06-07-18",
             "count": 2,
             "expected": 0.04
           }
@@ -496,12 +496,12 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.6289,
+      "comboScore": 0.5893,
       "special": null,
       "stats": {
         "createdAtTerm": "01439",
-        "lastEvaluatedTerm": "01440",
-        "drawsHeld": 1,
+        "lastEvaluatedTerm": "01441",
+        "drawsHeld": 2,
         "totalMainHits": 1,
         "totalSpecialHits": 0,
         "replacementsCount": 0
@@ -553,7 +553,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.6312
+          "score": 0.61
         },
         {
           "numbers": [
@@ -573,8 +573,8 @@
               "role": "DOM"
             },
             {
-              "value": 30,
-              "label": "30",
+              "value": 29,
+              "label": "29",
               "role": "COV"
             },
             {
@@ -588,7 +588,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.6279
+          "score": 0.6069
         }
       ]
     }
