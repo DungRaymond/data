@@ -10,7 +10,7 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.026Z",
     "createdAtTerm": "01081",
-    "lastEvaluatedTerm": "01087",
+    "lastEvaluatedTerm": "01088",
     "numbers": [
       3,
       10,
@@ -30,14 +30,14 @@
       ]
     },
     "comboScore": 0.586891,
-    "special": 9,
-    "specialProb": 0.1379,
+    "special": 1,
+    "specialProb": 0.1587,
     "specialMode": "legacy-nn-fresh",
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 6,
+    "drawsHeld": 7,
     "totalMainHits": 5,
-    "totalSpecialHits": 0,
+    "totalSpecialHits": 1,
     "replacementsCount": 1,
     "events": [
       {
