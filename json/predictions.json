@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-27T13:43:40.511Z",
+  "generatedAt": "2026-12-27T14:30:51.299Z",
   "games": [
     {
       "code": "535",
       "title": "Lotto 5/35",
       "subtitle": "5 số chính (1–35) + 1 số đặc biệt (1–12)",
       "schedule": "2 kỳ/ngày · 13:00 & 21:00",
-      "totalDraws": 1093,
+      "totalDraws": 1094,
       "latestDraw": {
-        "term": "01093",
+        "term": "01094",
         "date": "27/12/2026",
         "main": [
-          "05",
-          "22",
-          "23",
-          "25",
-          "26"
+          "07",
+          "10",
+          "13",
+          "24",
+          "25"
         ],
-        "special": "10"
+        "special": "06"
       },
       "scheme": "partition",
       "blockSizes": [
@@ -49,7 +49,7 @@
             "expected": 1.26
           },
           {
-            "label": "20-30",
+            "label": "10-25",
             "count": 5,
             "expected": 1.26
           }
@@ -100,17 +100,17 @@
         }
       ],
       "roleSplit": "3/2",
-      "comboScore": 0.5417,
+      "comboScore": 0.5406,
       "roleHitQuant": {
         "pool": {
           "windowSize": 75,
-          "domHits": 202,
-          "covHits": 173,
+          "domHits": 204,
+          "covHits": 171,
           "totalBalls": 375,
-          "domHitSharePct": 53.9,
-          "covHitSharePct": 46.1,
-          "domLift": 1.04,
-          "covLift": 0.95,
+          "domHitSharePct": 54.4,
+          "covHitSharePct": 45.6,
+          "domLift": 1.05,
+          "covLift": 0.94,
           "currentPoolDom": 19,
           "currentPoolCov": 16,
           "dominantSplit": "2/3",
@@ -121,14 +121,14 @@
               "label": "1/4",
               "count": 7,
               "pct": 9.7,
-              "balanceWeight": 0.2596
+              "balanceWeight": 0.2666
             },
             {
               "dom": 2,
               "cov": 3,
               "label": "2/3",
-              "count": 30,
-              "pct": 41.7,
+              "count": 29,
+              "pct": 40.3,
               "balanceWeight": 1
             },
             {
@@ -137,51 +137,51 @@
               "label": "3/2",
               "count": 20,
               "pct": 27.8,
-              "balanceWeight": 0.7792
+              "balanceWeight": 0.8004
             },
             {
               "dom": 4,
               "cov": 1,
               "label": "4/1",
-              "count": 15,
-              "pct": 20.8,
-              "balanceWeight": 0.5303
+              "count": 16,
+              "pct": 22.2,
+              "balanceWeight": 0.572
             }
           ]
         },
         "ticket": {
-          "trackedDraws": 12,
+          "trackedDraws": 13,
           "baselineRatePct": 14.29,
-          "totalHits": 7,
-          "domHits": 5,
+          "totalHits": 8,
+          "domHits": 6,
           "covHits": 2,
-          "domHitSharePct": 71.4,
-          "covHitSharePct": 28.6,
-          "domExposed": 35,
-          "covExposed": 25,
-          "domRatePct": 14.29,
-          "covRatePct": 8,
-          "domLift": 1,
-          "covLift": 0.56
+          "domHitSharePct": 75,
+          "covHitSharePct": 25,
+          "domExposed": 38,
+          "covExposed": 27,
+          "domRatePct": 15.79,
+          "covRatePct": 7.41,
+          "domLift": 1.11,
+          "covLift": 0.52
         }
       },
       "special": {
-        "value": 3,
-        "label": "03",
-        "prob": 0.1328,
+        "value": 2,
+        "label": "02",
+        "prob": 0.2424,
         "mode": "legacy-nn-fresh"
       },
       "stats": {
         "createdAtTerm": "01081",
-        "lastEvaluatedTerm": "01093",
-        "drawsHeld": 12,
-        "totalMainHits": 7,
+        "lastEvaluatedTerm": "01094",
+        "drawsHeld": 13,
+        "totalMainHits": 8,
         "totalSpecialHits": 1,
         "replacementsCount": 1
       },
       "lastEvent": {
-        "term": "01092",
-        "date": "26/12/2026",
+        "term": "01094",
+        "date": "27/12/2026",
         "hits": [
           "10"
         ],
@@ -228,7 +228,7 @@
             }
           ],
           "roleSplit": "2/3",
-          "score": 0.5761
+          "score": 0.5728
         },
         {
           "numbers": [
@@ -259,7 +259,7 @@
             }
           ],
           "roleSplit": "2/3",
-          "score": 0.5738
+          "score": 0.5708
         }
       ]
     },
