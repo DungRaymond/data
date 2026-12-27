@@ -10,8 +10,8 @@
 
 ## Quy tắc thuật toán & bất biến quan trọng
 
-1. **Bộ số chính (`5/35`, `6/45`, `6/55`) — Stage 1 + Chu kỳ ngắn (50–75 kỳ) + Cặp/Bộ ba nổi trội chưa từng xuất hiện**:
-   - Tính trọng số kết hợp **Stage 1** (toàn bộ lịch sử), **Stage 2** (chu kỳ ngắn: `partition [75]` cho `5/35`, `recent [50]` cho `6/45` và `6/55` trong `RECOMMENDED_BLOCK_CONFIG` của `scripts/analysis/lib/blockWeight.js`), và **trọng số bộ ba nổi trội trong chu kỳ hiện hành** (`tripletWeight = 0.12`), cân bằng giữa số tần suất trội (`DOM`) và số bù phủ thiếu (`COV`).
+1. **Bộ số chính (`5/35`, `6/45`, `6/55`) — Stage 1 + Chu kỳ ngắn (50–75 kỳ) + Cặp/Bộ ba nổi trội + Định lượng Trội/Chìm (`DOM/COV`) đã trúng**:
+   - Tính trọng số kết hợp **Stage 1** (toàn bộ lịch sử), **Stage 2** (chu kỳ ngắn: `partition [75]` cho `5/35`, `recent [50]` cho `6/45` và `6/55` trong `RECOMMENDED_BLOCK_CONFIG` của `scripts/analysis/lib/blockWeight.js`), **trọng số bộ ba nổi trội trong chu kỳ hiện hành** (`tripletWeight = 0.12`), và **định lượng số `DOM`/`COV` đã trúng nhân quả** (`roleHitQuant.js`: hiệu chỉnh động phân bổ `splitBalance` với `dynBalanceShare = 0.85` và hệ số `domLift`/`covLift` với `roleLiftBeta = 0.10`), cân bằng giữa số tần suất trội (`DOM`) và số bù phủ thiếu (`COV`).
    - Luôn đảm bảo tổ hợp được chọn **chưa từng xuất hiện** trong lịch sử (`reverb.*.json`).
 2. **Chiến lược vé nuôi (`scripts/analysis/lib/ticketEngine.js`, `persistentTicket.js`)**:
    - Giữ cố định 1 bộ số qua các kỳ; chỉ khi có `>= 1` số chính trùng kết quả quay mới thì mới đánh giá lại **riêng các số vừa trúng** (`keepMargin = 0.002`) để quyết định giữ (`KEEP`) hay thay (`REPLACE`), giữ nguyên các số không trúng và luôn đảm bảo tổ hợp mới chưa từng xuất hiện.
@@ -31,7 +31,7 @@
   - `vietlott.js`: parser HTML, validate miền số, retry/timeout `20s`, ghi atomic `.tmp` + `rename`.
 - `scripts/analysis/`:
   - `persistentTicket.js`: cập nhật `json/persistent-tickets.json`, xuất `json/predictions.json`, và chạy `--backtest`.
-  - `lib/`: `blockWeight.js`, `ticketEngine.js`, `special535.js`, `encoding.js`, `gameConfig.js`, `nn.js`, `rng.js`, `options.js`, `baselines.js`, `statsTests.js`, `csvExport.js`.
+  - `lib/`: `blockWeight.js`, `roleHitQuant.js`, `ticketEngine.js`, `special535.js`, `encoding.js`, `gameConfig.js`, `nn.js`, `rng.js`, `options.js`, `baselines.js`, `statsTests.js`, `csvExport.js`.
   - `prediction.test.js`: bộ unit test `node:test`.
 - `json/`:
   - `reverb.35.json`, `reverb.45.json`, `reverb.55.json`: dữ liệu lịch sử từng kỳ quay.

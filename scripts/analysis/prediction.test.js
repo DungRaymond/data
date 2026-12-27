@@ -14,6 +14,12 @@ import {
 } from "./lib/blockWeight.js";
 import { predictLegacySpecial535 } from "./lib/special535.js";
 import {
+  computeCausalHotRolesAt,
+  computePoolRoleHitQuant,
+  backfillTicketRoleHits,
+  summarizeTicketRoleHits,
+} from "./lib/roleHitQuant.js";
+import {
   reevaluateHitNumbers,
   initOrUpdateGameTicket,
   parseBlocksOption,
@@ -277,6 +283,77 @@ test("ticketEngine: reevaluateHitNumbers, multi-draw 535 special catch-up, and p
   assert.throws(() => parseBlocksOption("100,-5"), /--blocks/);
 });
 
+test("roleHitQuant: causal pool quantification, role parity with blockWeight, and ticket hit backfill", () => {
+  const cfg645 = getGameConfig("645");
+  const draws = makeSyntheticDraws("645", 90, 321);
+
+  for (const [scheme, blockSizes] of [
+    ["recent", [50]],
+    ["partition", [50]],
+    ["partition", [25, 50]],
+  ]) {
+    const rolesCausal = computeCausalHotRolesAt(
+      draws,
+      70,
+      blockSizes,
+      cfg645.mainMax,
+      cfg645.mainCount,
+      scheme,
+    );
+    const model = buildBlockWeightModel(draws, cfg645, {
+      endExclusive: 70,
+      scheme,
+      blockSizes,
+      skipSpecial: true,
+    });
+    assert.deepEqual(Array.from(rolesCausal), Array.from(model.isHotRole));
+  }
+
+  const quantBefore = computePoolRoleHitQuant(
+    draws,
+    50,
+    [40],
+    40,
+    cfg645.mainMax,
+    cfg645.mainCount,
+    { scheme: "recent" },
+  );
+  // Mutate future draws[50..89] and ensure endExclusive=50 stays identical (strict causality)
+  const mutatedDraws = draws.map((d, idx) =>
+    idx >= 50 ? { ...d, main: [1, 2, 3, 4, 5, 6] } : d,
+  );
+  const quantAfterFuture = computePoolRoleHitQuant(
+    mutatedDraws,
+    50,
+    [40],
+    40,
+    cfg645.mainMax,
+    cfg645.mainCount,
+    { scheme: "recent" },
+  );
+  assert.equal(quantBefore.domHits, quantAfterFuture.domHits);
+  assert.equal(quantBefore.covHits, quantAfterFuture.covHits);
+  assert.deepEqual(quantBefore.splitCounts, quantAfterFuture.splitCounts);
+
+  // Backfill roleHitStats on a pre-existing ticket without roleHitStats
+  const state = {};
+  const initDraws = draws.slice(0, 60);
+  const res1 = initOrUpdateGameTicket("645", state, { draws: initDraws });
+  const res2 = initOrUpdateGameTicket("645", state, { draws: draws.slice(0, 75) });
+  delete res2.ticket.roleHitStats;
+  for (const ev of res2.ticket.events) delete ev.hitRoles;
+
+  const backfilled = backfillTicketRoleHits(res2.ticket, draws.slice(0, 75), cfg645);
+  assert.equal(backfilled.domHits + backfilled.covHits, res2.ticket.totalMainHits);
+  assert.equal(
+    backfilled.domExposed + backfilled.covExposed,
+    res2.ticket.drawsHeld * cfg645.mainCount,
+  );
+  assert.equal(backfilled.trackedDraws, res2.ticket.drawsHeld);
+  const summary = summarizeTicketRoleHits(backfilled, cfg645.mainMax, cfg645.mainCount);
+  assert.equal(summary.totalHits, res2.ticket.totalMainHits);
+});
+
 test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cached API response", async () => {
   const ticketPath = path.resolve(process.cwd(), "json", "persistent-tickets.json");
   const state = JSON.parse(fs.readFileSync(ticketPath, "utf8"));
@@ -293,6 +370,7 @@ test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cach
     assert.equal(game.numbers.length, cfg.mainCount);
     assert.ok(game.alternatives.length >= 1);
     assert.ok(game.periodHighlights && game.periodHighlights.topPairs.length >= 1);
+    assert.ok(game.roleHitQuant && game.roleHitQuant.pool && game.roleHitQuant.ticket);
     if (cfg.hasSpecial) {
       assert.ok(game.special && game.special.value >= 1 && game.special.value <= 12);
     } else {

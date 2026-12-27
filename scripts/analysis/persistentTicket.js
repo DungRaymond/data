@@ -15,6 +15,13 @@ import {
   reevaluateSpecial,
   updateTicketStateInMemory,
 } from "./lib/ticketEngine.js";
+import {
+  createTicketRoleHitTracker,
+  computeCausalHotRolesAt,
+  recordTicketDrawRoleHits,
+  summarizeTicketRoleHits,
+  backfillTicketRoleHits,
+} from "./lib/roleHitQuant.js";
 import { theoreticalRandomStats, hypergeometricZScore } from "./lib/baselines.js";
 import { binomTest } from "./lib/statsTests.js";
 import {
@@ -107,12 +114,27 @@ export function backtestPersistentStrategy(gameCode, options = {}) {
 
   const staticMatches = [];
   const persistentMatches = [];
+  const trackerAll = createTicketRoleHitTracker();
+  const trackerHoldout = createTicketRoleHitTracker();
   let replacements = 0;
   let reevalEvents = 0;
 
   for (let t = wfStart; t < T; t += 1) {
     const actual = draws[t].main;
     staticMatches.push(staticTicket.filter((n) => actual.includes(n)).length);
+
+    const causalRoles = computeCausalHotRolesAt(
+      draws,
+      t,
+      blockSizes,
+      N,
+      gameCfg.mainCount,
+      scheme,
+    );
+    recordTicketDrawRoleHits(trackerAll, persistentTicket, actual, causalRoles);
+    if (t >= devEnd) {
+      recordTicketDrawRoleHits(trackerHoldout, persistentTicket, actual, causalRoles);
+    }
 
     const hits = persistentTicket.filter((n) => actual.includes(n));
     persistentMatches.push(hits.length);
@@ -155,6 +177,8 @@ export function backtestPersistentStrategy(gameCode, options = {}) {
     staticAll: summarizeMatchList(staticMatches, gameCfg),
     persistentAll: summarizeMatchList(persistentMatches, gameCfg),
     persistentHoldout: summarizeMatchList(persistentMatches.slice(devLen), gameCfg),
+    roleHitsAll: summarizeTicketRoleHits(trackerAll, N, gameCfg.mainCount),
+    roleHitsHoldout: summarizeTicketRoleHits(trackerHoldout, N, gameCfg.mainCount),
     reevalEvents,
     replacements,
   };
@@ -201,10 +225,17 @@ function formatLastEvent(event) {
     .filter((d) => d.action === "KEEP")
     .map((d) => fmtNum(d.num));
 
+  const hits = Array.isArray(event.hits) ? event.hits.map(fmtNum) : [];
+  const hitDetails =
+    Array.isArray(event.hitRoles) && event.hitRoles.length > 0
+      ? event.hitRoles.map((h) => ({ label: fmtNum(h.num), role: h.role }))
+      : hits.map((h) => ({ label: h, role: null }));
+
   return {
     term: event.term,
     date: event.date,
-    hits: Array.isArray(event.hits) ? event.hits.map(fmtNum) : [],
+    hits,
+    hitDetails,
     spHit: Boolean(event.spHit),
     mainChanged: Boolean(event.mainChanged),
     replaced,
@@ -232,6 +263,8 @@ export function buildPredictionsPayload(state, options = {}) {
     let ticket = workingState[meta.code];
     if (!ticket || ticket.engine !== "stage1-block") {
       ticket = updateTicketStateInMemory(meta.code, workingState, draws).ticket;
+    } else {
+      backfillTicketRoleHits(ticket, draws, gameCfg);
     }
 
     const scheme = ticket.scheme ?? rec.scheme;
@@ -257,14 +290,22 @@ export function buildPredictionsPayload(state, options = {}) {
       .selectOptimalCombos(4)
       .filter((c) => c.numbers.join("-") !== primaryKey)
       .slice(0, 2)
-      .map((c) => ({
-        numbers: c.numbers.map((n) => ({
+      .map((c) => {
+        const altNums = c.numbers.map((n) => ({
           value: n,
           label: fmtNum(n),
           role: model.isHotRole[n] ? "DOM" : "COV",
-        })),
-        score: Number(c.score.toFixed(4)),
-      }));
+        }));
+        const altDom = altNums.filter((b) => b.role === "DOM").length;
+        return {
+          numbers: altNums,
+          roleSplit: `${altDom}/${altNums.length - altDom}`,
+          score: Number(c.score.toFixed(4)),
+        };
+      });
+
+    const primaryDomCount = numbers.filter((b) => b.role === "DOM").length;
+    const roleSplit = `${primaryDomCount}/${numbers.length - primaryDomCount}`;
 
     const latestDraw = draws[draws.length - 1];
     const lastEvent =
@@ -304,7 +345,31 @@ export function buildPredictionsPayload(state, options = {}) {
           }
         : null,
       numbers,
+      roleSplit,
       comboScore: Number(model.scoreCombo(ticket.numbers).toFixed(4)),
+      roleHitQuant: {
+        pool: model.roleHitQuant
+          ? {
+              windowSize: model.roleHitQuant.windowSize,
+              domHits: model.roleHitQuant.domHits,
+              covHits: model.roleHitQuant.covHits,
+              totalBalls: model.roleHitQuant.totalBalls,
+              domHitSharePct: model.roleHitQuant.domHitSharePct,
+              covHitSharePct: model.roleHitQuant.covHitSharePct,
+              domLift: Number(model.roleHitQuant.domLift.toFixed(2)),
+              covLift: Number(model.roleHitQuant.covLift.toFixed(2)),
+              currentPoolDom: model.roleHitQuant.currentPoolDom,
+              currentPoolCov: model.roleHitQuant.currentPoolCov,
+              dominantSplit: model.roleHitQuant.dominantSplit,
+              splits: model.roleHitQuant.splits,
+            }
+          : null,
+        ticket: summarizeTicketRoleHits(
+          ticket.roleHitStats,
+          gameCfg.mainMax,
+          gameCfg.mainCount,
+        ),
+      },
       special:
         gameCfg.hasSpecial && ticket.special != null
           ? {
@@ -367,6 +432,13 @@ function printTicketReport(res) {
   console.log(
     `  Tong trung: ${t.totalMainHits} so chinh${t.special != null ? `, ${t.totalSpecialHits} DB` : ""} | So lan thay so: ${t.replacementsCount} (trigger >= ${t.trigger}, margin=${t.keepMargin})`,
   );
+  if (t.roleHitStats) {
+    const cfg = getGameConfig(t.gameCode);
+    const th = summarizeTicketRoleHits(t.roleHitStats, cfg.mainMax, cfg.mainCount);
+    console.log(
+      `  Dinh luong trung (Ve nuoi) : DOM=${th.domHits}/${th.totalHits} (${th.domRatePct}%/luot, x${th.domLift}) | COV=${th.covHits}/${th.totalHits} (${th.covRatePct}%/luot, x${th.covLift})`,
+    );
+  }
 
   if (res.replayedDraws > 0 && t.events.length > 0) {
     const recent = t.events.slice(-Math.min(5, t.events.length));
@@ -379,9 +451,13 @@ function printTicketReport(res) {
             : `giu ${fmtNum(d.num)}`,
         )
         .join(", ");
+      const hitStr =
+        Array.isArray(ev.hitRoles) && ev.hitRoles.length > 0
+          ? ev.hitRoles.map((h) => `${fmtNum(h.num)}(${h.role})`).join(", ")
+          : ev.hits.map(fmtNum).join(", ") || "0";
       const spStr = ev.spHit ? " | DB trung" : "";
       console.log(
-        `    - Ky ${ev.term} (${ev.date}): trung [${ev.hits.map(fmtNum).join(", ") || "0"}] => ${decStr || "khong doi"}${spStr}`,
+        `    - Ky ${ev.term} (${ev.date}): trung [${hitStr}] => ${decStr || "khong doi"}${spStr}`,
       );
     }
   }
@@ -449,6 +525,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       );
       console.log(
         `  Nuoi + Danh gia (Holdout)  : TB=${bt.persistentHoldout.avg.toFixed(3)} | >=2 so=${bt.persistentHoldout.at2Pct.toFixed(2)}% | >=3 so=${bt.persistentHoldout.at3Pct.toFixed(2)}% | z=${bt.persistentHoldout.z.toFixed(2)} | p(>=2)=${bt.persistentHoldout.pAt2.toFixed(4)}`,
+      );
+      console.log(
+        `  Trung theo vai tro (All)   : DOM=${bt.roleHitsAll.domHits} (${bt.roleHitsAll.domRatePct}%/so, x${bt.roleHitsAll.domLift}) | COV=${bt.roleHitsAll.covHits} (${bt.roleHitsAll.covRatePct}%/so, x${bt.roleHitsAll.covLift})`,
+      );
+      console.log(
+        `  Trung theo vai tro (Hold)  : DOM=${bt.roleHitsHoldout.domHits} (${bt.roleHitsHoldout.domRatePct}%/so, x${bt.roleHitsHoldout.domLift}) | COV=${bt.roleHitsHoldout.covHits} (${bt.roleHitsHoldout.covRatePct}%/so, x${bt.roleHitsHoldout.covLift})`,
       );
       console.log(
         `  So lan kich hoat danh gia  : ${bt.reevalEvents}/${bt.totalEvaluated} ky | Tong so luot thay so: ${bt.replacements}`,

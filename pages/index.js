@@ -154,7 +154,8 @@ export default function PredictionLandingPage() {
                     <span className="set-kicker">Bộ số chính đề xuất</span>
                     <div className="set-actions">
                       <span className="score-badge">
-                        Điểm {game.comboScore.toFixed(4)} · {game.scheme} B{game.blockSizes.join("+")}
+                        Điểm {game.comboScore.toFixed(4)}
+                        {game.roleSplit ? ` · DOM/COV ${game.roleSplit}` : ""} · {game.scheme} B{game.blockSizes.join("+")}
                       </span>
                       <button
                         type="button"
@@ -231,12 +232,89 @@ export default function PredictionLandingPage() {
                       Đánh giá gần nhất (#{game.lastEvent.term} · {game.lastEvent.date}):
                     </span>{" "}
                     <span>
-                      Trúng <strong>{game.lastEvent.hits.join(", ")}</strong>
+                      Trúng{" "}
+                      <strong>
+                        {Array.isArray(game.lastEvent.hitDetails) &&
+                        game.lastEvent.hitDetails.length > 0
+                          ? game.lastEvent.hitDetails
+                              .map((h) => (h.role ? `${h.label} (${h.role})` : h.label))
+                              .join(", ")
+                          : game.lastEvent.hits.join(", ")}
+                      </strong>
                       {game.lastEvent.spHit ? " · Trúng ĐB" : ""}
                       {game.lastEvent.replaced.length > 0
                         ? ` → Thay ${game.lastEvent.replaced.join(", ")}`
                         : " → Giữ nguyên bộ số"}
                     </span>
+                  </div>
+                )}
+
+                {game.roleHitQuant && (
+                  <div className="quant-box">
+                    <p className="alts-title">Định lượng số Trội (DOM) / Chìm (COV) đã trúng</p>
+                    {game.roleHitQuant.ticket && (
+                      <div className="quant-row">
+                        <div className="quant-head">
+                          <span>Vé đang nuôi ({game.roleHitQuant.ticket.trackedDraws} kỳ)</span>
+                          <span className="quant-nums">
+                            DOM <b>{game.roleHitQuant.ticket.domHits}</b> ({game.roleHitQuant.ticket.domRatePct}%/lượt · x{game.roleHitQuant.ticket.domLift})
+                            {" · "}
+                            COV <b>{game.roleHitQuant.ticket.covHits}</b> ({game.roleHitQuant.ticket.covRatePct}%/lượt · x{game.roleHitQuant.ticket.covLift})
+                          </span>
+                        </div>
+                        <div className="quant-bar" aria-hidden="true">
+                          <span
+                            className="quant-seg-dom"
+                            style={{
+                              width: `${
+                                game.roleHitQuant.ticket.totalHits > 0
+                                  ? game.roleHitQuant.ticket.domHitSharePct
+                                  : 50
+                              }%`,
+                            }}
+                          />
+                          <span
+                            className="quant-seg-cov"
+                            style={{
+                              width: `${
+                                game.roleHitQuant.ticket.totalHits > 0
+                                  ? game.roleHitQuant.ticket.covHitSharePct
+                                  : 50
+                              }%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {game.roleHitQuant.pool && (
+                      <div className="quant-row">
+                        <div className="quant-head">
+                          <span>Kho nổ {game.roleHitQuant.pool.windowSize} kỳ qua</span>
+                          <span className="quant-nums">
+                            DOM <b>{game.roleHitQuant.pool.domHits}</b>/{game.roleHitQuant.pool.totalBalls} ({game.roleHitQuant.pool.domHitSharePct}% · x{game.roleHitQuant.pool.domLift})
+                            {" · "}
+                            COV <b>{game.roleHitQuant.pool.covHits}</b>/{game.roleHitQuant.pool.totalBalls} ({game.roleHitQuant.pool.covHitSharePct}% · x{game.roleHitQuant.pool.covLift})
+                          </span>
+                        </div>
+                        {Array.isArray(game.roleHitQuant.pool.splits) &&
+                          game.roleHitQuant.pool.splits.length > 0 && (
+                            <div className="period-chips">
+                              {game.roleHitQuant.pool.splits.map((sp) => (
+                                <span
+                                  className={`chip ${
+                                    sp.label === game.roleHitQuant.pool.dominantSplit
+                                      ? "chip-split-top"
+                                      : "chip-split"
+                                  }`}
+                                  key={`sp-${sp.label}`}
+                                >
+                                  {sp.label} <b>{sp.pct}%</b>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -637,6 +715,53 @@ export default function PredictionLandingPage() {
           border-radius: 10px;
           background: #f8fafc;
           border: 1px solid #e2e8f0;
+        }
+        .quant-box {
+          padding: 10px 12px;
+          border-radius: 10px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          display: grid;
+          gap: 9px;
+        }
+        .quant-row {
+          display: grid;
+          gap: 5px;
+        }
+        .quant-head {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 4px 10px;
+          font-size: 11px;
+          color: #475569;
+        }
+        .quant-nums {
+          font-variant-numeric: tabular-nums;
+          color: #0f172a;
+        }
+        .quant-bar {
+          display: flex;
+          height: 6px;
+          border-radius: 999px;
+          overflow: hidden;
+          background: #e2e8f0;
+        }
+        .quant-seg-dom {
+          background: #0d9488;
+        }
+        .quant-seg-cov {
+          background: #4f46e5;
+        }
+        .chip-split {
+          background: #eef2f6;
+          color: #475569;
+        }
+        .chip-split-top {
+          background: #ccfbf1;
+          color: #0f766e;
+          border: 1px solid #99f6e4;
         }
         .period-chips {
           display: flex;

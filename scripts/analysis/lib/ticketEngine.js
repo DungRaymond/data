@@ -5,6 +5,12 @@
 import { getGameConfig } from "./gameConfig.js";
 import { buildBlockWeightModel, RECOMMENDED_BLOCK_CONFIG } from "./blockWeight.js";
 import { predictLegacySpecial535 } from "./special535.js";
+import {
+  createTicketRoleHitTracker,
+  computeCausalHotRolesAt,
+  recordTicketDrawRoleHits,
+  backfillTicketRoleHits,
+} from "./roleHitQuant.js";
 
 /**
  * Build a Set of sorted `"-"`-joined historical combinations from `draws`.
@@ -201,11 +207,14 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
       totalMainHits: 0,
       totalSpecialHits: 0,
       replacementsCount: 0,
+      roleHitStats: createTicketRoleHitTracker(),
       events: [],
     };
     state[gameCode] = ticket;
     return { status: "INITIALIZED", replayedDraws: 0, ticket };
   }
+
+  backfillTicketRoleHits(existing, draws, gameCfg);
 
   const lastIdx = draws.findIndex((d) => d.term === existing.lastEvaluatedTerm);
   if (lastIdx === -1) {
@@ -219,6 +228,21 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
     const draw = draws[t];
     replayedDraws += 1;
     existing.drawsHeld += 1;
+
+    const causalRoles = computeCausalHotRolesAt(
+      draws,
+      t,
+      existing.blockSizes ?? blockSizes,
+      gameCfg.mainMax,
+      gameCfg.mainCount,
+      existing.scheme ?? scheme,
+    );
+    const { hitRoles } = recordTicketDrawRoleHits(
+      existing.roleHitStats,
+      existing.numbers,
+      draw.main,
+      causalRoles,
+    );
 
     const hits = existing.numbers.filter((n) => draw.main.includes(n));
     existing.totalMainHits += hits.length;
@@ -265,6 +289,7 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
         term: draw.term,
         date: draw.date,
         hits,
+        hitRoles,
         spHit,
         mainChanged: res.changed,
         decisions: res.decisions,
@@ -277,21 +302,24 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
     existing.lastEvaluatedTerm = draw.term;
   }
 
-  // Final safety check against full history
+  // Final safety check against full history and sync latest roles/score
   const fullHist = buildHistorySet(draws, (d) => d.main);
+  const currentModel = buildBlockWeightModel(draws, gameCfg, {
+    scheme: existing.scheme ?? scheme,
+    blockSizes: existing.blockSizes ?? blockSizes,
+    tripletWindow: existing.tripletWindow ?? tripletWindow,
+    tripletWeight: existing.tripletWeight ?? tripletWeight,
+    skipSpecial: true,
+  });
   if (fullHist.has(existing.numbers.join("-"))) {
-    const model = buildBlockWeightModel(draws, gameCfg, {
-      scheme: existing.scheme ?? scheme,
-      blockSizes: existing.blockSizes ?? blockSizes,
-      tripletWindow: existing.tripletWindow ?? tripletWindow,
-      tripletWeight: existing.tripletWeight ?? tripletWeight,
-      skipSpecial: true,
-    });
-    const best = model.selectOptimalCombos(1)[0];
+    const best = currentModel.selectOptimalCombos(1)[0];
     existing.numbers = best.numbers;
-    existing.roles = { dom: best.hotNumbers, cov: best.covNumbers };
-    existing.comboScore = Number(best.score.toFixed(6));
   }
+  existing.roles = {
+    dom: existing.numbers.filter((n) => currentModel.isHotRole[n]),
+    cov: existing.numbers.filter((n) => !currentModel.isHotRole[n]),
+  };
+  existing.comboScore = Number(currentModel.scoreCombo(existing.numbers).toFixed(6));
 
   // Always predict special ball fresh using legacy softmax NN (not held persistent)
   if (gameCfg.hasSpecial) {

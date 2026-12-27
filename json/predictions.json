@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T13:00:26.545Z",
+  "generatedAt": "2026-12-27T13:43:40.511Z",
   "games": [
     {
       "code": "535",
@@ -99,7 +99,72 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.5662,
+      "roleSplit": "3/2",
+      "comboScore": 0.5417,
+      "roleHitQuant": {
+        "pool": {
+          "windowSize": 75,
+          "domHits": 202,
+          "covHits": 173,
+          "totalBalls": 375,
+          "domHitSharePct": 53.9,
+          "covHitSharePct": 46.1,
+          "domLift": 1.04,
+          "covLift": 0.95,
+          "currentPoolDom": 19,
+          "currentPoolCov": 16,
+          "dominantSplit": "2/3",
+          "splits": [
+            {
+              "dom": 1,
+              "cov": 4,
+              "label": "1/4",
+              "count": 7,
+              "pct": 9.7,
+              "balanceWeight": 0.2596
+            },
+            {
+              "dom": 2,
+              "cov": 3,
+              "label": "2/3",
+              "count": 30,
+              "pct": 41.7,
+              "balanceWeight": 1
+            },
+            {
+              "dom": 3,
+              "cov": 2,
+              "label": "3/2",
+              "count": 20,
+              "pct": 27.8,
+              "balanceWeight": 0.7792
+            },
+            {
+              "dom": 4,
+              "cov": 1,
+              "label": "4/1",
+              "count": 15,
+              "pct": 20.8,
+              "balanceWeight": 0.5303
+            }
+          ]
+        },
+        "ticket": {
+          "trackedDraws": 12,
+          "baselineRatePct": 14.29,
+          "totalHits": 7,
+          "domHits": 5,
+          "covHits": 2,
+          "domHitSharePct": 71.4,
+          "covHitSharePct": 28.6,
+          "domExposed": 35,
+          "covExposed": 25,
+          "domRatePct": 14.29,
+          "covRatePct": 8,
+          "domLift": 1,
+          "covLift": 0.56
+        }
+      },
       "special": {
         "value": 3,
         "label": "03",
@@ -119,6 +184,12 @@
         "date": "26/12/2026",
         "hits": [
           "10"
+        ],
+        "hitDetails": [
+          {
+            "label": "10",
+            "role": "DOM"
+          }
         ],
         "spHit": false,
         "mainChanged": false,
@@ -151,42 +222,44 @@
               "role": "COV"
             },
             {
-              "value": 34,
-              "label": "34",
-              "role": "DOM"
+              "value": 35,
+              "label": "35",
+              "role": "COV"
             }
           ],
-          "score": 0.5784
+          "roleSplit": "2/3",
+          "score": 0.5761
         },
         {
           "numbers": [
+            {
+              "value": 3,
+              "label": "03",
+              "role": "COV"
+            },
             {
               "value": 10,
               "label": "10",
               "role": "DOM"
             },
             {
-              "value": 11,
-              "label": "11",
-              "role": "COV"
-            },
-            {
-              "value": 20,
-              "label": "20",
-              "role": "DOM"
-            },
-            {
-              "value": 29,
-              "label": "29",
+              "value": 22,
+              "label": "22",
               "role": "COV"
             },
             {
               "value": 34,
               "label": "34",
               "role": "DOM"
+            },
+            {
+              "value": 35,
+              "label": "35",
+              "role": "COV"
             }
           ],
-          "score": 0.5774
+          "roleSplit": "2/3",
+          "score": 0.5738
         }
       ]
     },
@@ -294,7 +367,80 @@
           "role": "DOM"
         }
       ],
-      "comboScore": 0.6061,
+      "roleSplit": "3/3",
+      "comboScore": 0.6035,
+      "roleHitQuant": {
+        "pool": {
+          "windowSize": 50,
+          "domHits": 166,
+          "covHits": 134,
+          "totalBalls": 300,
+          "domHitSharePct": 55.3,
+          "covHitSharePct": 44.7,
+          "domLift": 1.01,
+          "covLift": 0.99,
+          "currentPoolDom": 24,
+          "currentPoolCov": 21,
+          "dominantSplit": "4/2",
+          "splits": [
+            {
+              "dom": 1,
+              "cov": 5,
+              "label": "1/5",
+              "count": 1,
+              "pct": 2,
+              "balanceWeight": 0.1056
+            },
+            {
+              "dom": 2,
+              "cov": 4,
+              "label": "2/4",
+              "count": 11,
+              "pct": 22,
+              "balanceWeight": 0.6743
+            },
+            {
+              "dom": 3,
+              "cov": 3,
+              "label": "3/3",
+              "count": 15,
+              "pct": 30,
+              "balanceWeight": 0.977
+            },
+            {
+              "dom": 4,
+              "cov": 2,
+              "label": "4/2",
+              "count": 17,
+              "pct": 34,
+              "balanceWeight": 1
+            },
+            {
+              "dom": 5,
+              "cov": 1,
+              "label": "5/1",
+              "count": 6,
+              "pct": 12,
+              "balanceWeight": 0.3667
+            }
+          ]
+        },
+        "ticket": {
+          "trackedDraws": 3,
+          "baselineRatePct": 13.33,
+          "totalHits": 4,
+          "domHits": 2,
+          "covHits": 2,
+          "domHitSharePct": 50,
+          "covHitSharePct": 50,
+          "domExposed": 9,
+          "covExposed": 9,
+          "domRatePct": 22.22,
+          "covRatePct": 22.22,
+          "domLift": 1.67,
+          "covLift": 1.67
+        }
+      },
       "special": null,
       "stats": {
         "createdAtTerm": "01604",
@@ -311,6 +457,20 @@
           "08",
           "24",
           "27"
+        ],
+        "hitDetails": [
+          {
+            "label": "08",
+            "role": "COV"
+          },
+          {
+            "label": "24",
+            "role": "COV"
+          },
+          {
+            "label": "27",
+            "role": "DOM"
+          }
         ],
         "spHit": false,
         "mainChanged": true,
@@ -356,7 +516,8 @@
               "role": "COV"
             }
           ],
-          "score": 0.6249
+          "roleSplit": "3/3",
+          "score": 0.6223
         },
         {
           "numbers": [
@@ -391,7 +552,8 @@
               "role": "COV"
             }
           ],
-          "score": 0.6203
+          "roleSplit": "3/3",
+          "score": 0.6176
         }
       ]
     },
@@ -499,7 +661,80 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.573,
+      "roleSplit": "3/3",
+      "comboScore": 0.5604,
+      "roleHitQuant": {
+        "pool": {
+          "windowSize": 50,
+          "domHits": 152,
+          "covHits": 148,
+          "totalBalls": 300,
+          "domHitSharePct": 50.7,
+          "covHitSharePct": 49.3,
+          "domLift": 1.08,
+          "covLift": 0.93,
+          "currentPoolDom": 31,
+          "currentPoolCov": 24,
+          "dominantSplit": "4/2",
+          "splits": [
+            {
+              "dom": 1,
+              "cov": 5,
+              "label": "1/5",
+              "count": 5,
+              "pct": 10,
+              "balanceWeight": 0.2602
+            },
+            {
+              "dom": 2,
+              "cov": 4,
+              "label": "2/4",
+              "count": 12,
+              "pct": 24,
+              "balanceWeight": 0.6911
+            },
+            {
+              "dom": 3,
+              "cov": 3,
+              "label": "3/3",
+              "count": 13,
+              "pct": 26,
+              "balanceWeight": 0.889
+            },
+            {
+              "dom": 4,
+              "cov": 2,
+              "label": "4/2",
+              "count": 16,
+              "pct": 32,
+              "balanceWeight": 1
+            },
+            {
+              "dom": 5,
+              "cov": 1,
+              "label": "5/1",
+              "count": 4,
+              "pct": 8,
+              "balanceWeight": 0.3215
+            }
+          ]
+        },
+        "ticket": {
+          "trackedDraws": 3,
+          "baselineRatePct": 10.91,
+          "totalHits": 1,
+          "domHits": 1,
+          "covHits": 0,
+          "domHitSharePct": 100,
+          "covHitSharePct": 0,
+          "domExposed": 9,
+          "covExposed": 9,
+          "domRatePct": 11.11,
+          "covRatePct": 0,
+          "domLift": 1.02,
+          "covLift": 0
+        }
+      },
       "special": null,
       "stats": {
         "createdAtTerm": "01439",
@@ -514,6 +749,12 @@
         "date": "22/12/2026",
         "hits": [
           "18"
+        ],
+        "hitDetails": [
+          {
+            "label": "18",
+            "role": "DOM"
+          }
         ],
         "spHit": false,
         "mainChanged": false,
@@ -556,7 +797,8 @@
               "role": "COV"
             }
           ],
-          "score": 0.5972
+          "roleSplit": "3/3",
+          "score": 0.5849
         },
         {
           "numbers": [
@@ -591,7 +833,8 @@
               "role": "COV"
             }
           ],
-          "score": 0.5941
+          "roleSplit": "3/3",
+          "score": 0.5817
         }
       ]
     }

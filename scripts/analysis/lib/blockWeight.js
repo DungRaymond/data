@@ -3,6 +3,12 @@
  * balancing dominant frequency ("DOM") and coverage deficit ("COV") within periods.
  */
 
+import { computePoolRoleHitQuant } from "./roleHitQuant.js";
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
 export const RECOMMENDED_BLOCK_CONFIG = {
   535: { scheme: "partition", blockSizes: [75], tripletWindow: 75, tripletWeight: 0.12 },
   645: { scheme: "recent", blockSizes: [50], tripletWindow: 50, tripletWeight: 0.12 },
@@ -450,6 +456,13 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
   const tripletWeight = isStage1Only
     ? 0
     : (options.tripletWeight ?? defaultCfg.tripletWeight ?? 0.12);
+  const quantWindow = options.quantWindow ?? defaultCfg.quantWindow ?? blockSizes[0] ?? 50;
+  const dynBalanceShare = isStage1Only
+    ? 0
+    : (options.dynBalanceShare ?? defaultCfg.dynBalanceShare ?? 0.85);
+  const roleLiftBeta = isStage1Only
+    ? 0
+    : (options.roleLiftBeta ?? defaultCfg.roleLiftBeta ?? 0.1);
 
   const mainStats = computeSingleDomainStage1And2(
     draws,
@@ -461,6 +474,18 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
     scheme,
     options.precomputedStage1 ?? null,
   );
+
+  const roleHitQuant = !isStage1Only
+    ? computePoolRoleHitQuant(draws, endExclusive, blockSizes, quantWindow, N, m, { scheme })
+    : null;
+  const domMult =
+    roleHitQuant && roleLiftBeta > 0
+      ? clamp(1 + roleLiftBeta * (roleHitQuant.domLift - 1), 0.9, 1.1)
+      : 1;
+  const covMult =
+    roleHitQuant && roleLiftBeta > 0
+      ? clamp(1 + roleLiftBeta * (roleHitQuant.covLift - 1), 0.9, 1.1)
+      : 1;
 
   const isHotRole = new Uint8Array(N + 1);
   const hotRoleScore = new Float64Array(N + 1);
@@ -475,8 +500,10 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
       covRoleScore[i] = mainStats.stage1Num[i];
       roleScore[i] = mainStats.stage1Num[i];
     } else {
-      hotRoleScore[i] = 0.35 * mainStats.stage1Num[i] + 0.65 * mainStats.stage2Dom[i];
-      covRoleScore[i] = 0.35 * mainStats.stage1Num[i] + 0.65 * mainStats.stage2Def[i];
+      hotRoleScore[i] =
+        (0.35 * mainStats.stage1Num[i] + 0.65 * mainStats.stage2Dom[i]) * domMult;
+      covRoleScore[i] =
+        (0.35 * mainStats.stage1Num[i] + 0.65 * mainStats.stage2Def[i]) * covMult;
       // Role strictly reflects whether number `i` is >= expected count (DOM) or in deficit (COV) in the current block.
       isHotRole[i] = mainStats.latestDomRaw[i] >= mainStats.latestDefRaw[i] ? 1 : 0;
       roleScore[i] = isHotRole[i] ? hotRoleScore[i] : covRoleScore[i];
@@ -533,7 +560,13 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
     let balanceScore = 1;
     if (!isStage1Only) {
       const dev = Math.max(0, Math.abs(kHot - m / 2) - minDiff);
-      balanceScore = Math.max(0, 1 - dev / (m / 2));
+      const staticBal = Math.max(0, 1 - dev / (m / 2));
+      if (roleHitQuant && kHot >= 1 && kHot <= m - 1) {
+        const dynBal = roleHitQuant.splitBalance[kHot];
+        balanceScore = dynBalanceShare * dynBal + (1 - dynBalanceShare) * staticBal;
+      } else {
+        balanceScore = staticBal;
+      }
     }
 
     const zSum = theoreticalStd > 0 ? (sumVal - theoreticalMean) / theoreticalStd : 0;
@@ -699,6 +732,7 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
     roleScore,
     numberScores,
     specialScores,
+    roleHitQuant,
     periodHighlights: activePeriod
       ? {
           windowSize: activePeriod.windowSize,

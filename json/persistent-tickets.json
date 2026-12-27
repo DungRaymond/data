@@ -29,7 +29,7 @@
         35
       ]
     },
-    "comboScore": 0.567895,
+    "comboScore": 0.541749,
     "special": 3,
     "specialProb": 0.1328,
     "specialMode": "legacy-nn-fresh",
@@ -56,6 +56,12 @@
             "scoreOld": 0.6228439644909921,
             "scoreNew": 0.6251705958022211
           }
+        ],
+        "hitRoles": [
+          {
+            "num": 22,
+            "role": "COV"
+          }
         ]
       },
       {
@@ -74,6 +80,12 @@
             "scoreOld": 0.6270259175115072,
             "scoreNew": 0.6270259175115072
           }
+        ],
+        "hitRoles": [
+          {
+            "num": 34,
+            "role": "DOM"
+          }
         ]
       },
       {
@@ -91,6 +103,12 @@
             "replacement": 10,
             "scoreOld": 0.6141094440176058,
             "scoreNew": 0.6141094440176058
+          }
+        ],
+        "hitRoles": [
+          {
+            "num": 10,
+            "role": "DOM"
           }
         ]
       },
@@ -118,6 +136,16 @@
             "scoreOld": 0.5868905583967399,
             "scoreNew": 0.5868905583967399
           }
+        ],
+        "hitRoles": [
+          {
+            "num": 3,
+            "role": "COV"
+          },
+          {
+            "num": 15,
+            "role": "DOM"
+          }
         ]
       },
       {
@@ -135,6 +163,12 @@
             "replacement": 34,
             "scoreOld": 0.5775720535879967,
             "scoreNew": 0.5775720535879967
+          }
+        ],
+        "hitRoles": [
+          {
+            "num": 34,
+            "role": "DOM"
           }
         ]
       },
@@ -154,9 +188,22 @@
             "scoreOld": 0.5678948836043463,
             "scoreNew": 0.5678948836043463
           }
+        ],
+        "hitRoles": [
+          {
+            "num": 10,
+            "role": "DOM"
+          }
         ]
       }
-    ]
+    ],
+    "roleHitStats": {
+      "trackedDraws": 12,
+      "domHits": 5,
+      "covHits": 2,
+      "domExposed": 35,
+      "covExposed": 25
+    }
   },
   "645": {
     "engine": "stage1-block",
@@ -190,7 +237,7 @@
         28
       ]
     },
-    "comboScore": 0.617094,
+    "comboScore": 0.603507,
     "special": null,
     "specialProb": null,
     "specialMode": null,
@@ -216,6 +263,12 @@
             "replacement": 36,
             "scoreOld": 0.650393767088875,
             "scoreNew": 0.650393767088875
+          }
+        ],
+        "hitRoles": [
+          {
+            "num": 36,
+            "role": "DOM"
           }
         ]
       },
@@ -251,9 +304,30 @@
             "scoreOld": 0.6170941528871163,
             "scoreNew": 0.6170941528871163
           }
+        ],
+        "hitRoles": [
+          {
+            "num": 8,
+            "role": "COV"
+          },
+          {
+            "num": 24,
+            "role": "COV"
+          },
+          {
+            "num": 27,
+            "role": "DOM"
+          }
         ]
       }
-    ]
+    ],
+    "roleHitStats": {
+      "trackedDraws": 3,
+      "domHits": 2,
+      "covHits": 2,
+      "domExposed": 9,
+      "covExposed": 9
+    }
   },
   "655": {
     "engine": "stage1-block",
@@ -287,7 +361,7 @@
         48
       ]
     },
-    "comboScore": 0.628901,
+    "comboScore": 0.560395,
     "special": null,
     "specialProb": null,
     "specialMode": null,
@@ -314,8 +388,21 @@
             "scoreOld": 0.6289007652465539,
             "scoreNew": 0.6289007652465539
           }
+        ],
+        "hitRoles": [
+          {
+            "num": 18,
+            "role": "DOM"
+          }
         ]
       }
-    ]
+    ],
+    "roleHitStats": {
+      "trackedDraws": 3,
+      "domHits": 1,
+      "covHits": 0,
+      "domExposed": 9,
+      "covExposed": 9
+    }
   }
 }
