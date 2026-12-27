@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T06:30:48.170Z",
+  "generatedAt": "2026-12-27T13:00:26.545Z",
   "games": [
     {
       "code": "535",
@@ -195,17 +195,17 @@
       "title": "Mega 6/45",
       "subtitle": "6 số chính (1–45)",
       "schedule": "T4 · T6 · CN",
-      "totalDraws": 1606,
+      "totalDraws": 1607,
       "latestDraw": {
-        "term": "01606",
-        "date": "25/12/2026",
+        "term": "01607",
+        "date": "27/12/2026",
         "main": [
-          "08",
-          "14",
+          "12",
           "17",
-          "24",
-          "27",
-          "39"
+          "29",
+          "31",
+          "41",
+          "42"
         ],
         "special": null
       },
@@ -229,17 +229,17 @@
             "expected": 0.76
           },
           {
+            "label": "12-41",
+            "count": 4,
+            "expected": 0.76
+          },
+          {
             "label": "14-20",
             "count": 4,
             "expected": 0.76
           },
           {
             "label": "14-27",
-            "count": 4,
-            "expected": 0.76
-          },
-          {
-            "label": "15-33",
             "count": 4,
             "expected": 0.76
           }
@@ -294,12 +294,12 @@
           "role": "DOM"
         }
       ],
-      "comboScore": 0.6171,
+      "comboScore": 0.6061,
       "special": null,
       "stats": {
         "createdAtTerm": "01604",
-        "lastEvaluatedTerm": "01606",
-        "drawsHeld": 2,
+        "lastEvaluatedTerm": "01607",
+        "drawsHeld": 3,
         "totalMainHits": 4,
         "totalSpecialHits": 0,
         "replacementsCount": 1
@@ -341,22 +341,22 @@
               "role": "DOM"
             },
             {
-              "value": 24,
-              "label": "24",
-              "role": "COV"
-            },
-            {
               "value": 27,
               "label": "27",
               "role": "DOM"
             },
             {
-              "value": 42,
-              "label": "42",
+              "value": 28,
+              "label": "28",
+              "role": "COV"
+            },
+            {
+              "value": 35,
+              "label": "35",
               "role": "COV"
             }
           ],
-          "score": 0.6294
+          "score": 0.6249
         },
         {
           "numbers": [
@@ -376,8 +376,8 @@
               "role": "DOM"
             },
             {
-              "value": 27,
-              "label": "27",
+              "value": 23,
+              "label": "23",
               "role": "DOM"
             },
             {
@@ -386,12 +386,12 @@
               "role": "COV"
             },
             {
-              "value": 42,
-              "label": "42",
+              "value": 35,
+              "label": "35",
               "role": "COV"
             }
           ],
-          "score": 0.6292
+          "score": 0.6203
         }
       ]
     },
