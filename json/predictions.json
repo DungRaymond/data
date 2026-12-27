@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-27T05:15:59.406Z",
+  "generatedAt": "2026-12-27T06:30:48.170Z",
   "games": [
     {
       "code": "535",
       "title": "Lotto 5/35",
       "subtitle": "5 số chính (1–35) + 1 số đặc biệt (1–12)",
       "schedule": "2 kỳ/ngày · 13:00 & 21:00",
-      "totalDraws": 1092,
+      "totalDraws": 1093,
       "latestDraw": {
-        "term": "01092",
-        "date": "26/12/2026",
+        "term": "01093",
+        "date": "27/12/2026",
         "main": [
-          "10",
-          "11",
-          "14",
+          "05",
+          "22",
+          "23",
           "25",
-          "27"
+          "26"
         ],
-        "special": "01"
+        "special": "10"
       },
       "scheme": "partition",
       "blockSizes": [
@@ -99,17 +99,17 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.5679,
+      "comboScore": 0.5662,
       "special": {
-        "value": 12,
-        "label": "12",
-        "prob": 0.1532,
+        "value": 3,
+        "label": "03",
+        "prob": 0.1328,
         "mode": "legacy-nn-fresh"
       },
       "stats": {
         "createdAtTerm": "01081",
-        "lastEvaluatedTerm": "01092",
-        "drawsHeld": 11,
+        "lastEvaluatedTerm": "01093",
+        "drawsHeld": 12,
         "totalMainHits": 7,
         "totalSpecialHits": 1,
         "replacementsCount": 1
@@ -131,6 +131,11 @@
         {
           "numbers": [
             {
+              "value": 3,
+              "label": "03",
+              "role": "COV"
+            },
+            {
               "value": 10,
               "label": "10",
               "role": "DOM"
@@ -139,11 +144,6 @@
               "value": 20,
               "label": "20",
               "role": "DOM"
-            },
-            {
-              "value": 22,
-              "label": "22",
-              "role": "COV"
             },
             {
               "value": 29,
@@ -156,37 +156,37 @@
               "role": "DOM"
             }
           ],
-          "score": 0.5867
+          "score": 0.5784
         },
         {
           "numbers": [
-            {
-              "value": 3,
-              "label": "03",
-              "role": "COV"
-            },
             {
               "value": 10,
               "label": "10",
               "role": "DOM"
             },
             {
-              "value": 22,
-              "label": "22",
+              "value": 11,
+              "label": "11",
+              "role": "COV"
+            },
+            {
+              "value": 20,
+              "label": "20",
+              "role": "DOM"
+            },
+            {
+              "value": 29,
+              "label": "29",
               "role": "COV"
             },
             {
               "value": 34,
               "label": "34",
               "role": "DOM"
-            },
-            {
-              "value": 35,
-              "label": "35",
-              "role": "COV"
             }
           ],
-          "score": 0.5826
+          "score": 0.5774
         }
       ]
     },
