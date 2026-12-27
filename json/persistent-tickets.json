@@ -10,7 +10,7 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.026Z",
     "createdAtTerm": "01081",
-    "lastEvaluatedTerm": "01088",
+    "lastEvaluatedTerm": "01092",
     "numbers": [
       3,
       10,
@@ -29,14 +29,14 @@
         35
       ]
     },
-    "comboScore": 0.586891,
-    "special": 1,
-    "specialProb": 0.1587,
+    "comboScore": 0.567895,
+    "special": 12,
+    "specialProb": 0.1532,
     "specialMode": "legacy-nn-fresh",
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 7,
-    "totalMainHits": 5,
+    "drawsHeld": 11,
+    "totalMainHits": 7,
     "totalSpecialHits": 1,
     "replacementsCount": 1,
     "events": [
@@ -119,6 +119,42 @@
             "scoreNew": 0.5868905583967399
           }
         ]
+      },
+      {
+        "term": "01090",
+        "date": "25/12/2026",
+        "hits": [
+          34
+        ],
+        "spHit": false,
+        "mainChanged": false,
+        "decisions": [
+          {
+            "num": 34,
+            "action": "KEEP",
+            "replacement": 34,
+            "scoreOld": 0.5775720535879967,
+            "scoreNew": 0.5775720535879967
+          }
+        ]
+      },
+      {
+        "term": "01092",
+        "date": "26/12/2026",
+        "hits": [
+          10
+        ],
+        "spHit": false,
+        "mainChanged": false,
+        "decisions": [
+          {
+            "num": 10,
+            "action": "KEEP",
+            "replacement": 10,
+            "scoreOld": 0.5678948836043463,
+            "scoreNew": 0.5678948836043463
+          }
+        ]
       }
     ]
   },
@@ -133,13 +169,13 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.049Z",
     "createdAtTerm": "01604",
-    "lastEvaluatedTerm": "01605",
+    "lastEvaluatedTerm": "01606",
     "numbers": [
-      8,
       19,
       20,
       24,
       27,
+      28,
       36
     ],
     "roles": {
@@ -149,21 +185,21 @@
         36
       ],
       "cov": [
-        8,
         19,
-        24
+        24,
+        28
       ]
     },
-    "comboScore": 0.650394,
+    "comboScore": 0.617094,
     "special": null,
     "specialProb": null,
     "specialMode": null,
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 1,
-    "totalMainHits": 1,
+    "drawsHeld": 2,
+    "totalMainHits": 4,
     "totalSpecialHits": 0,
-    "replacementsCount": 0,
+    "replacementsCount": 1,
     "events": [
       {
         "term": "01605",
@@ -182,6 +218,40 @@
             "scoreNew": 0.650393767088875
           }
         ]
+      },
+      {
+        "term": "01606",
+        "date": "25/12/2026",
+        "hits": [
+          8,
+          24,
+          27
+        ],
+        "spHit": false,
+        "mainChanged": true,
+        "decisions": [
+          {
+            "num": 8,
+            "action": "REPLACE",
+            "replacement": 28,
+            "scoreOld": 0.602494977922653,
+            "scoreNew": 0.6170941528871163
+          },
+          {
+            "num": 24,
+            "action": "KEEP",
+            "replacement": 24,
+            "scoreOld": 0.6170941528871163,
+            "scoreNew": 0.6170941528871163
+          },
+          {
+            "num": 27,
+            "action": "KEEP",
+            "replacement": 27,
+            "scoreOld": 0.6170941528871163,
+            "scoreNew": 0.6170941528871163
+          }
+        ]
       }
     ]
   },
@@ -196,7 +266,7 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.065Z",
     "createdAtTerm": "01439",
-    "lastEvaluatedTerm": "01441",
+    "lastEvaluatedTerm": "01442",
     "numbers": [
       11,
       18,
@@ -223,7 +293,7 @@
     "specialMode": null,
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 2,
+    "drawsHeld": 3,
     "totalMainHits": 1,
     "totalSpecialHits": 0,
     "replacementsCount": 0,

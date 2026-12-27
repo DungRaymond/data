@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-24T14:30:47.616Z",
+  "generatedAt": "2026-12-27T05:15:59.406Z",
   "games": [
     {
       "code": "535",
       "title": "Lotto 5/35",
       "subtitle": "5 số chính (1–35) + 1 số đặc biệt (1–12)",
       "schedule": "2 kỳ/ngày · 13:00 & 21:00",
-      "totalDraws": 1088,
+      "totalDraws": 1092,
       "latestDraw": {
-        "term": "01088",
-        "date": "24/12/2026",
+        "term": "01092",
+        "date": "26/12/2026",
         "main": [
-          "01",
-          "04",
-          "05",
-          "09",
-          "20"
+          "10",
+          "11",
+          "14",
+          "25",
+          "27"
         ],
-        "special": "09"
+        "special": "01"
       },
       "scheme": "partition",
       "blockSizes": [
@@ -44,17 +44,22 @@
             "expected": 1.26
           },
           {
-            "label": "08-10",
+            "label": "05-07",
             "count": 5,
             "expected": 1.26
           },
           {
-            "label": "25-31",
+            "label": "20-30",
             "count": 5,
             "expected": 1.26
           }
         ],
         "topTriplets": [
+          {
+            "label": "05-07-28",
+            "count": 3,
+            "expected": 0.11
+          },
           {
             "label": "15-18-34",
             "count": 3,
@@ -62,11 +67,6 @@
           },
           {
             "label": "01-02-33",
-            "count": 2,
-            "expected": 0.11
-          },
-          {
-            "label": "01-04-09",
             "count": 2,
             "expected": 0.11
           }
@@ -99,34 +99,32 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.5717,
+      "comboScore": 0.5679,
       "special": {
-        "value": 1,
-        "label": "01",
-        "prob": 0.1587,
+        "value": 12,
+        "label": "12",
+        "prob": 0.1532,
         "mode": "legacy-nn-fresh"
       },
       "stats": {
         "createdAtTerm": "01081",
-        "lastEvaluatedTerm": "01088",
-        "drawsHeld": 7,
-        "totalMainHits": 5,
+        "lastEvaluatedTerm": "01092",
+        "drawsHeld": 11,
+        "totalMainHits": 7,
         "totalSpecialHits": 1,
         "replacementsCount": 1
       },
       "lastEvent": {
-        "term": "01085",
-        "date": "23/12/2026",
+        "term": "01092",
+        "date": "26/12/2026",
         "hits": [
-          "03",
-          "15"
+          "10"
         ],
         "spHit": false,
         "mainChanged": false,
         "replaced": [],
         "kept": [
-          "15",
-          "03"
+          "10"
         ]
       },
       "alternatives": [
@@ -138,14 +136,14 @@
               "role": "DOM"
             },
             {
-              "value": 11,
-              "label": "11",
-              "role": "COV"
-            },
-            {
               "value": 20,
               "label": "20",
               "role": "DOM"
+            },
+            {
+              "value": 22,
+              "label": "22",
+              "role": "COV"
             },
             {
               "value": 29,
@@ -158,37 +156,37 @@
               "role": "DOM"
             }
           ],
-          "score": 0.602
+          "score": 0.5867
         },
         {
           "numbers": [
+            {
+              "value": 3,
+              "label": "03",
+              "role": "COV"
+            },
             {
               "value": 10,
               "label": "10",
               "role": "DOM"
             },
             {
-              "value": 11,
-              "label": "11",
+              "value": 22,
+              "label": "22",
               "role": "COV"
             },
             {
-              "value": 20,
-              "label": "20",
+              "value": 34,
+              "label": "34",
               "role": "DOM"
             },
             {
-              "value": 29,
-              "label": "29",
-              "role": "COV"
-            },
-            {
-              "value": 33,
-              "label": "33",
+              "value": 35,
+              "label": "35",
               "role": "COV"
             }
           ],
-          "score": 0.5975
+          "score": 0.5826
         }
       ]
     },
@@ -197,17 +195,17 @@
       "title": "Mega 6/45",
       "subtitle": "6 số chính (1–45)",
       "schedule": "T4 · T6 · CN",
-      "totalDraws": 1605,
+      "totalDraws": 1606,
       "latestDraw": {
-        "term": "01605",
-        "date": "23/12/2026",
+        "term": "01606",
+        "date": "25/12/2026",
         "main": [
-          "01",
-          "22",
-          "23",
-          "36",
-          "39",
-          "41"
+          "08",
+          "14",
+          "17",
+          "24",
+          "27",
+          "39"
         ],
         "special": null
       },
@@ -236,12 +234,12 @@
             "expected": 0.76
           },
           {
-            "label": "15-33",
+            "label": "14-27",
             "count": 4,
             "expected": 0.76
           },
           {
-            "label": "26-27",
+            "label": "15-33",
             "count": 4,
             "expected": 0.76
           }
@@ -266,11 +264,6 @@
       },
       "numbers": [
         {
-          "value": 8,
-          "label": "08",
-          "role": "COV"
-        },
-        {
           "value": 19,
           "label": "19",
           "role": "COV"
@@ -291,70 +284,45 @@
           "role": "DOM"
         },
         {
+          "value": 28,
+          "label": "28",
+          "role": "COV"
+        },
+        {
           "value": 36,
           "label": "36",
           "role": "DOM"
         }
       ],
-      "comboScore": 0.6504,
+      "comboScore": 0.6171,
       "special": null,
       "stats": {
         "createdAtTerm": "01604",
-        "lastEvaluatedTerm": "01605",
-        "drawsHeld": 1,
-        "totalMainHits": 1,
+        "lastEvaluatedTerm": "01606",
+        "drawsHeld": 2,
+        "totalMainHits": 4,
         "totalSpecialHits": 0,
-        "replacementsCount": 0
+        "replacementsCount": 1
       },
       "lastEvent": {
-        "term": "01605",
-        "date": "23/12/2026",
+        "term": "01606",
+        "date": "25/12/2026",
         "hits": [
-          "36"
+          "08",
+          "24",
+          "27"
         ],
         "spHit": false,
-        "mainChanged": false,
-        "replaced": [],
+        "mainChanged": true,
+        "replaced": [
+          "08 → 28"
+        ],
         "kept": [
-          "36"
+          "24",
+          "27"
         ]
       },
       "alternatives": [
-        {
-          "numbers": [
-            {
-              "value": 14,
-              "label": "14",
-              "role": "DOM"
-            },
-            {
-              "value": 19,
-              "label": "19",
-              "role": "COV"
-            },
-            {
-              "value": 20,
-              "label": "20",
-              "role": "DOM"
-            },
-            {
-              "value": 24,
-              "label": "24",
-              "role": "COV"
-            },
-            {
-              "value": 36,
-              "label": "36",
-              "role": "DOM"
-            },
-            {
-              "value": 42,
-              "label": "42",
-              "role": "COV"
-            }
-          ],
-          "score": 0.6501
-        },
         {
           "numbers": [
             {
@@ -388,7 +356,42 @@
               "role": "COV"
             }
           ],
-          "score": 0.6486
+          "score": 0.6294
+        },
+        {
+          "numbers": [
+            {
+              "value": 14,
+              "label": "14",
+              "role": "DOM"
+            },
+            {
+              "value": 19,
+              "label": "19",
+              "role": "COV"
+            },
+            {
+              "value": 20,
+              "label": "20",
+              "role": "DOM"
+            },
+            {
+              "value": 27,
+              "label": "27",
+              "role": "DOM"
+            },
+            {
+              "value": 28,
+              "label": "28",
+              "role": "COV"
+            },
+            {
+              "value": 42,
+              "label": "42",
+              "role": "COV"
+            }
+          ],
+          "score": 0.6292
         }
       ]
     },
@@ -397,17 +400,17 @@
       "title": "Power 6/55",
       "subtitle": "6 số chính (1–55)",
       "schedule": "T3 · T5 · T7",
-      "totalDraws": 1441,
+      "totalDraws": 1442,
       "latestDraw": {
-        "term": "01441",
-        "date": "24/12/2026",
+        "term": "01442",
+        "date": "26/12/2026",
         "main": [
-          "04",
           "07",
-          "14",
-          "19",
+          "20",
           "21",
-          "45"
+          "44",
+          "45",
+          "51"
         ],
         "special": null
       },
@@ -426,6 +429,11 @@
             "expected": 0.51
           },
           {
+            "label": "07-45",
+            "count": 4,
+            "expected": 0.51
+          },
+          {
             "label": "11-25",
             "count": 4,
             "expected": 0.51
@@ -437,11 +445,6 @@
           },
           {
             "label": "03-41",
-            "count": 3,
-            "expected": 0.51
-          },
-          {
-            "label": "03-43",
             "count": 3,
             "expected": 0.51
           }
@@ -496,12 +499,12 @@
           "role": "COV"
         }
       ],
-      "comboScore": 0.5893,
+      "comboScore": 0.573,
       "special": null,
       "stats": {
         "createdAtTerm": "01439",
-        "lastEvaluatedTerm": "01441",
-        "drawsHeld": 2,
+        "lastEvaluatedTerm": "01442",
+        "drawsHeld": 3,
         "totalMainHits": 1,
         "totalSpecialHits": 0,
         "replacementsCount": 0
@@ -553,7 +556,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.61
+          "score": 0.5972
         },
         {
           "numbers": [
@@ -588,7 +591,7 @@
               "role": "COV"
             }
           ],
-          "score": 0.6069
+          "score": 0.5941
         }
       ]
     }
