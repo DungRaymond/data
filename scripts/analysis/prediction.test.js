@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { GAMES, parseDrawHtml } from "../../getResultData/vietlott.js";
+import { GAMES, parseDrawHtml, parseResultsTableHtml } from "../../getResultData/vietlott.js";
 import { getGameConfig } from "./lib/gameConfig.js";
 import { createRng } from "./lib/rng.js";
 import { parseDrawDate } from "./lib/csvExport.js";
@@ -83,6 +83,60 @@ test("vietlott.parseDrawHtml: parses valid draws, sorts jackpot, and rejects inv
     <span class="bong_tron">06</span>
   `;
   assert.throws(() => parseDrawHtml(dupPowerHtml, GAMES.power), /Invalid magicnum/);
+});
+
+test("vietlott.parseResultsTableHtml: parses new ket-qua.html tables, skips pending rows, and validates balls", () => {
+  const lottoTableHtml = `
+    <table>
+      <tbody>
+        <tr>
+          <th scope="row"><span>#01093</span></th>
+          <td>Chủ nhật, Ngày 27.12.2026</td>
+          <td><span class="mg-balls"><span class="mg-ball">--</span><span class="mg-ball">--</span><span class="mg-ball">--</span><span class="mg-ball">--</span><span class="mg-ball">--</span><span class="mg-ball mg-ball--sp">--</span></span></td>
+        </tr>
+        <tr>
+          <th scope="row"><span>#01092</span></th>
+          <td>Thứ 7, Ngày 26.12.2026</td>
+          <td><span class="mg-balls"><span class="mg-ball">27</span><span class="mg-ball">10</span><span class="mg-ball">25</span><span class="mg-ball">11</span><span class="mg-ball">14</span><i class="mg-balls__sep"></i><span class="mg-ball mg-ball--sp">01</span></span></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+  const parsedLotto = parseResultsTableHtml(lottoTableHtml, GAMES.lotto);
+  assert.equal(parsedLotto.length, 1);
+  assert.equal(parsedLotto[0].term, "01092");
+  assert.equal(parsedLotto[0].date, "26/12/2026");
+  assert.deepEqual(parsedLotto[0].jackpot, ["10", "11", "14", "25", "27"]);
+  assert.equal(parsedLotto[0].special, "01");
+
+  const megaTableHtml = `
+    <table>
+      <tbody>
+        <tr>
+          <th scope="row"><span>#01606</span></th>
+          <td>Thứ 6, Ngày 25.12.2026</td>
+          <td><span class="mg-balls"><span class="mg-ball">39</span><span class="mg-ball">08</span><span class="mg-ball">17</span><span class="mg-ball">27</span><span class="mg-ball">14</span><span class="mg-ball">24</span></span></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+  const parsedMega = parseResultsTableHtml(megaTableHtml, GAMES.mega);
+  assert.equal(parsedMega.length, 1);
+  assert.equal(parsedMega[0].term, "01606");
+  assert.deepEqual(parsedMega[0].jackpot, ["08", "14", "17", "24", "27", "39"]);
+
+  const dupPowerTableHtml = `
+    <table>
+      <tbody>
+        <tr>
+          <th scope="row"><span>#01442</span></th>
+          <td>Thứ 7, Ngày 26.12.2026</td>
+          <td><span class="mg-balls"><span class="mg-ball">07</span><span class="mg-ball">20</span><span class="mg-ball">21</span><span class="mg-ball">44</span><span class="mg-ball">45</span><span class="mg-ball">51</span><span class="mg-ball mg-ball--sp">45</span></span></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+  assert.throws(() => parseResultsTableHtml(dupPowerTableHtml, GAMES.power), /Invalid magicnum/);
 });
 
 test("blockWeight: causality, partition role classification, and incremental Stage 1 parity", () => {

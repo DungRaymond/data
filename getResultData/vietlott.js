@@ -12,8 +12,7 @@ export const GAMES = {
   lotto: {
     name: "lotto",
     code: "535",
-    key: "60f74d75",
-    webPart: "Game535ResultDetailWebPart",
+    slug: "lotto-5-35",
     reverbFile: "reverb.35.json",
     jackpotSize: 5,
     maxNumber: 35,
@@ -24,8 +23,7 @@ export const GAMES = {
   mega: {
     name: "mega",
     code: "645",
-    key: "24503e76",
-    webPart: "Game645ResultDetailWebPart",
+    slug: "mega-6-45",
     reverbFile: "reverb.45.json",
     jackpotSize: 6,
     maxNumber: 45,
@@ -33,8 +31,7 @@ export const GAMES = {
   power: {
     name: "power",
     code: "655",
-    key: "8a687a09",
-    webPart: "Game655ResultDetailWebPart",
+    slug: "power-6-55",
     reverbFile: "reverb.55.json",
     jackpotSize: 6,
     maxNumber: 55,
@@ -106,34 +103,19 @@ async function writeJson(fileName, data) {
   await rename(tmpPath, targetPath);
 }
 
-export function parseDrawHtml(html, config) {
-  const termMatch = html.match(/Kỳ quay thưởng\s*<b>#?(\d+)<\/b>\s*ngày\s*<b>([^<]+)<\/b>/i);
-  if (!termMatch) {
-    throw new Error(`Cannot parse draw term/date for ${config.name}`);
-  }
-
-  const drawDate = termMatch[2].trim();
+function buildDrawRecord(termRaw, dateRaw, mainNums, extraNum, config) {
+  const drawDate = String(dateRaw || "").trim().replace(/\./g, "/");
   if (!/^\d{2}\/\d{2}\/\d{4}$/.test(drawDate)) {
-    throw new Error(`Invalid draw date "${drawDate}" for ${config.name} term ${termMatch[1]}`);
+    throw new Error(`Invalid draw date "${dateRaw}" for ${config.name} term ${termRaw}`);
   }
 
-  const rawBalls = [...html.matchAll(/<span\s+class="[^"]*\bbong_tron\b[^"]*"[^>]*>(\d+)<\/span>/gi)]
-    .map((match) => Number(stripTags(match[1])));
-
-  const expectedCount = config.extraField ? config.jackpotSize + 1 : config.jackpotSize;
-  if (rawBalls.length < expectedCount) {
-    throw new Error(
-      `Cannot parse enough balls for ${config.name} term ${termMatch[1]}: found ${rawBalls.length}`,
-    );
-  }
-
-  const mainNums = rawBalls.slice(0, config.jackpotSize);
   if (
+    mainNums.length !== config.jackpotSize ||
     mainNums.some((n) => !Number.isInteger(n) || n < 1 || n > config.maxNumber) ||
     new Set(mainNums).size !== config.jackpotSize
   ) {
     throw new Error(
-      `Invalid main numbers [${mainNums.join(",")}] for ${config.name} term ${termMatch[1]}`,
+      `Invalid main numbers [${mainNums.join(",")}] for ${config.name} term ${termRaw}`,
     );
   }
 
@@ -141,11 +123,10 @@ export function parseDrawHtml(html, config) {
   const jackpot = sortedMain.map(normalizeNumber);
   const drawInfo = {
     date: drawDate,
-    term: padTerm(termMatch[1]),
+    term: padTerm(termRaw),
   };
 
   if (config.extraField) {
-    const extraNum = rawBalls[config.jackpotSize];
     if (
       !Number.isInteger(extraNum) ||
       extraNum < 1 ||
@@ -153,7 +134,7 @@ export function parseDrawHtml(html, config) {
       (config.extraMustBeDistinct && sortedMain.includes(extraNum))
     ) {
       throw new Error(
-        `Invalid ${config.extraField} "${extraNum}" for ${config.name} term ${termMatch[1]}`,
+        `Invalid ${config.extraField} "${extraNum}" for ${config.name} term ${termRaw}`,
       );
     }
     const extra = normalizeNumber(extraNum);
@@ -168,36 +149,96 @@ export function parseDrawHtml(html, config) {
   return { ...drawInfo, jackpot };
 }
 
-async function fetchLatestDraw(config) {
-  const html = await fetchText(`${BASE_URL}/vi/trung-thuong/ket-qua-trung-thuong/${config.code}`);
-  return parseDrawHtml(html, config);
-}
-
-async function fetchDrawByTerm(config, term) {
-  const url = `${BASE_URL}/ajaxpro/Vietlott.PlugIn.WebParts.${config.webPart},Vietlott.PlugIn.WebParts.ashx`;
-  const body = {
-    ORenderInfo: {
-      SiteId: "main.frontend.vi",
-      SiteLang: "vi",
-    },
-    Key: config.key,
-    DrawId: padTerm(term),
-  };
-
-  const text = await fetchText(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "X-AjaxPro-Method": "ServerSideDrawResult",
-    },
-    body: JSON.stringify(body),
-  });
-  const payload = JSON.parse(text);
-  if (payload.value?.Error) {
-    throw new Error(payload.value.InfoMessage || `Vietlott returned an error for ${config.name}`);
+export function parseDrawHtml(html, config) {
+  const termMatch = html.match(/Kỳ quay thưởng\s*<b>#?(\d+)<\/b>\s*ngày\s*<b>([^<]+)<\/b>/i);
+  if (!termMatch) {
+    throw new Error(`Cannot parse draw term/date for ${config.name}`);
   }
 
-  return parseDrawHtml(payload.value?.RetExtraParam1 || "", config);
+  const rawBalls = [...html.matchAll(/<span\s+class="[^"]*\bbong_tron\b[^"]*"[^>]*>(\d+)<\/span>/gi)]
+    .map((match) => Number(stripTags(match[1])));
+
+  const expectedCount = config.extraField ? config.jackpotSize + 1 : config.jackpotSize;
+  if (rawBalls.length < expectedCount) {
+    throw new Error(
+      `Cannot parse enough balls for ${config.name} term ${termMatch[1]}: found ${rawBalls.length}`,
+    );
+  }
+
+  const mainNums = rawBalls.slice(0, config.jackpotSize);
+  const extraNum = config.extraField ? rawBalls[config.jackpotSize] : undefined;
+  return buildDrawRecord(termMatch[1], termMatch[2], mainNums, extraNum, config);
+}
+
+export function parseResultsTableHtml(html, config) {
+  const tbodyMatch = html.match(/<tbody>([\s\S]*?)<\/tbody>/i);
+  if (!tbodyMatch) {
+    throw new Error(`Cannot find results table for ${config.name}`);
+  }
+
+  const rows = [...tbodyMatch[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
+  const draws = [];
+
+  for (const rowMatch of rows) {
+    const tr = rowMatch[1];
+    const termMatch =
+      tr.match(/<th\b[^>]*>[\s\S]*?#(\d+)[\s\S]*?<\/th>/i) || tr.match(/#(\d{4,6})/);
+    if (!termMatch) {
+      throw new Error(`Cannot parse draw term for ${config.name}`);
+    }
+    const term = termMatch[1];
+
+    const dateMatch = tr.match(/(\d{2})[./](\d{2})[./](\d{4})/);
+    if (!dateMatch) {
+      throw new Error(`Cannot parse draw date for ${config.name} term ${term}`);
+    }
+    const drawDate = `${dateMatch[1]}/${dateMatch[2]}/${dateMatch[3]}`;
+
+    const ballMatches = [
+      ...tr.matchAll(/<span\s+class="([^"]*\bmg-ball\b[^"]*)"[^>]*>([^<]*)<\/span>/gi),
+    ];
+    if (!ballMatches.length) continue;
+
+    const hasPendingBall = ballMatches.some((m) => !/^\d+$/.test(stripTags(m[2])));
+    if (hasPendingBall) continue;
+
+    const mainRaw = [];
+    const spRaw = [];
+    for (const match of ballMatches) {
+      const cls = match[1];
+      const val = stripTags(match[2]);
+      if (/\bmg-ball--sp\b/.test(cls)) {
+        spRaw.push(val);
+      } else {
+        mainRaw.push(val);
+      }
+    }
+
+    const expectedSp = config.extraField ? 1 : 0;
+    if (mainRaw.length !== config.jackpotSize || spRaw.length !== expectedSp) {
+      throw new Error(
+        `Cannot parse enough balls for ${config.name} term ${term}: found ${mainRaw.length} main, ${spRaw.length} special`,
+      );
+    }
+
+    draws.push(
+      buildDrawRecord(
+        term,
+        drawDate,
+        mainRaw.map(Number),
+        config.extraField ? Number(spRaw[0]) : undefined,
+        config,
+      ),
+    );
+  }
+
+  return draws;
+}
+
+async function fetchResultsPage(config, page = 1) {
+  const suffix = page > 1 ? `?page=${page}` : "";
+  const html = await fetchText(`${BASE_URL}/vi/san-pham/${config.slug}/ket-qua.html${suffix}`);
+  return parseResultsTableHtml(html, config);
 }
 
 export function sortAndDedupeDraws(draws) {
@@ -214,17 +255,35 @@ export async function updateGame(gameName, options = {}) {
 
   const current = await readJson(config.reverbFile);
   const existingTerms = new Set(current.map((draw) => draw.term));
-  const latest = await fetchLatestDraw(config);
-  const latestTerm = Number(latest.term);
   const missing = [];
+  const seenMissing = new Set();
   const maxFetch = options.maxFetch || Number.POSITIVE_INFINITY;
+  let latest = null;
+  let hitExisting = false;
 
-  for (let term = latestTerm; term > 0 && missing.length < maxFetch; term -= 1) {
-    const termId = padTerm(term);
-    if (existingTerms.has(termId)) break;
+  for (let page = 1; !hitExisting && missing.length < maxFetch; page += 1) {
+    const rows = await fetchResultsPage(config, page);
+    if (page === 1 && !rows.length) {
+      throw new Error(`No draws found on page 1 for ${config.name}`);
+    }
+    if (!rows.length) break;
+    if (!latest) latest = rows[0];
 
-    const draw = termId === latest.term ? latest : await fetchDrawByTerm(config, termId);
-    missing.push(draw);
+    let addedOnPage = 0;
+    for (const draw of rows) {
+      if (existingTerms.has(draw.term)) {
+        hitExisting = true;
+        break;
+      }
+      if (!seenMissing.has(draw.term)) {
+        seenMissing.add(draw.term);
+        missing.push(draw);
+        addedOnPage += 1;
+        if (missing.length >= maxFetch) break;
+      }
+    }
+
+    if (addedOnPage === 0) break;
   }
 
   const nextData = sortAndDedupeDraws([...current, ...missing]);
