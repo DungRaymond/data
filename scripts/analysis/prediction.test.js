@@ -93,6 +93,7 @@ test("vietlott.parseDrawHtml: parses valid draws, sorts jackpot, and rejects inv
 
 test("vietlott.parseResultsTableHtml: parses new ket-qua.html tables, skips pending rows, and validates balls", () => {
   const lottoTableHtml = `
+    <table><tbody><tr><td>Cơ cấu giải thưởng</td></tr></tbody></table>
     <table>
       <tbody>
         <tr>
@@ -352,6 +353,80 @@ test("roleHitQuant: causal pool quantification, role parity with blockWeight, an
   assert.equal(backfilled.trackedDraws, res2.ticket.drawsHeld);
   const summary = summarizeTicketRoleHits(backfilled, cfg645.mainMax, cfg645.mainCount);
   assert.equal(summary.totalHits, res2.ticket.totalMainHits);
+
+  // Guard: existing roleHitStats must NEVER be overwritten even if an event lacks hitRoles
+  res2.ticket.roleHitStats = {
+    trackedDraws: 99,
+    domHits: 12,
+    covHits: 8,
+    domExposed: 300,
+    covExposed: 294,
+  };
+  if (res2.ticket.events.length > 0) {
+    delete res2.ticket.events[0].hitRoles;
+  }
+  const preserved = backfillTicketRoleHits(res2.ticket, draws.slice(0, 75), cfg645);
+  assert.equal(preserved.trackedDraws, 99);
+  assert.equal(preserved.domHits, 12);
+  if (res2.ticket.events.length > 0) {
+    assert.ok(Array.isArray(res2.ticket.events[0].hitRoles));
+  }
+});
+
+test("roleHitQuant: selects most under-represented core split (2/4, 3/3, 4/2 or 2/3, 3/2)", () => {
+  const cfg645 = getGameConfig("645");
+  const baseDraws = makeSyntheticDraws("645", 90, 6451);
+  // Warm up 50 draws, then skew last 40 draws heavily to 4/2 so 2/4 or 3/3 is under-represented
+  const skewed = baseDraws.map((d) => ({ ...d, main: [...d.main] }));
+  for (let t = 50; t < 90; t += 1) {
+    const roles = computeCausalHotRolesAt(skewed, t, [50], cfg645.mainMax, cfg645.mainCount, "recent");
+    const doms = [];
+    const covs = [];
+    for (let i = 1; i <= cfg645.mainMax; i += 1) {
+      if (roles[i]) doms.push(i);
+      else covs.push(i);
+    }
+    if (doms.length >= 4 && covs.length >= 2) {
+      skewed[t] = { ...skewed[t], main: [...doms.slice(0, 4), ...covs.slice(0, 2)].sort((a, b) => a - b) };
+    }
+  }
+  const quant645 = computePoolRoleHitQuant(
+    skewed,
+    90,
+    [50],
+    50,
+    cfg645.mainMax,
+    cfg645.mainCount,
+    { scheme: "recent" },
+  );
+  assert.ok([2, 3].includes(quant645.targetDom));
+  assert.equal(quant645.splitBalance[quant645.targetDom], 1);
+  assert.equal(quant645.splitBalance[1], 0.15);
+  assert.equal(quant645.splitBalance[5], 0.15);
+
+  const model645 = buildBlockWeightModel(skewed, cfg645, {
+    endExclusive: 90,
+    scheme: "recent",
+    blockSizes: [50],
+    skipSpecial: true,
+  });
+  const top645 = model645.selectOptimalCombos(1)[0];
+  assert.equal(top645.hotNumbers.length, quant645.targetDom);
+
+  const cfg535 = getGameConfig("535");
+  const draws535 = makeSyntheticDraws("535", 100, 5351);
+  const quant535 = computePoolRoleHitQuant(
+    draws535,
+    100,
+    [75],
+    75,
+    cfg535.mainMax,
+    cfg535.mainCount,
+    { scheme: "partition" },
+  );
+  assert.ok([2, 3].includes(quant535.targetDom));
+  assert.equal(quant535.splitBalance[1], 0.15);
+  assert.equal(quant535.splitBalance[4], 0.15);
 });
 
 test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cached API response", async () => {
@@ -371,6 +446,7 @@ test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cach
     assert.ok(game.alternatives.length >= 1);
     assert.ok(game.periodHighlights && game.periodHighlights.topPairs.length >= 1);
     assert.ok(game.roleHitQuant && game.roleHitQuant.pool && game.roleHitQuant.ticket);
+    assert.ok(game.roleHitQuant.pool.targetSplit);
     if (cfg.hasSpecial) {
       assert.ok(game.special && game.special.value >= 1 && game.special.value <= 12);
     } else {

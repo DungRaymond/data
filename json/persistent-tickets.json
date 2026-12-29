@@ -29,7 +29,7 @@
         35
       ]
     },
-    "comboScore": 0.551705,
+    "comboScore": 0.461071,
     "special": 11,
     "specialProb": 0.141,
     "specialMode": "legacy-nn-fresh",
@@ -285,7 +285,7 @@
         28
       ]
     },
-    "comboScore": 0.603507,
+    "comboScore": 0.60614,
     "special": null,
     "specialProb": null,
     "specialMode": null,
@@ -409,7 +409,7 @@
         48
       ]
     },
-    "comboScore": 0.565111,
+    "comboScore": 0.556205,
     "special": null,
     "specialProb": null,
     "specialMode": null,

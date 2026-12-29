@@ -75,7 +75,7 @@ export default function PredictionLandingPage() {
         <title>Bộ số đề xuất · Vietlott 5/35 · 6/45 · 6/55</title>
         <meta
           name="description"
-          content="Các bộ số đề xuất chưa từng xuất hiện trong lịch sử theo mô hình Stage 1 + Block 200."
+          content="Các bộ số đề xuất chưa từng xuất hiện trong lịch sử theo mô hình Stage 1, chu kỳ ngắn 50–75 kỳ và bù lệch DOM/COV."
         />
       </Head>
 
@@ -289,7 +289,14 @@ export default function PredictionLandingPage() {
                     {game.roleHitQuant.pool && (
                       <div className="quant-row">
                         <div className="quant-head">
-                          <span>Kho nổ {game.roleHitQuant.pool.windowSize} kỳ qua</span>
+                          <span>
+                            Kho nổ {game.roleHitQuant.pool.windowSize} kỳ qua
+                            {game.roleHitQuant.pool.targetSplit && (
+                              <strong className="quant-target">
+                                {" "}· Bù lệch → ưu tiên {game.roleHitQuant.pool.targetSplit}
+                              </strong>
+                            )}
+                          </span>
                           <span className="quant-nums">
                             DOM <b>{game.roleHitQuant.pool.domHits}</b>/{game.roleHitQuant.pool.totalBalls} ({game.roleHitQuant.pool.domHitSharePct}% · x{game.roleHitQuant.pool.domLift})
                             {" · "}
@@ -299,18 +306,32 @@ export default function PredictionLandingPage() {
                         {Array.isArray(game.roleHitQuant.pool.splits) &&
                           game.roleHitQuant.pool.splits.length > 0 && (
                             <div className="period-chips">
-                              {game.roleHitQuant.pool.splits.map((sp) => (
-                                <span
-                                  className={`chip ${
-                                    sp.label === game.roleHitQuant.pool.dominantSplit
-                                      ? "chip-split-top"
-                                      : "chip-split"
-                                  }`}
-                                  key={`sp-${sp.label}`}
-                                >
-                                  {sp.label} <b>{sp.pct}%</b>
-                                </span>
-                              ))}
+                              {(game.roleHitQuant.pool.splits.some((s) => s.isCore !== undefined)
+                                ? game.roleHitQuant.pool.splits.filter((s) => s.isCore)
+                                : game.roleHitQuant.pool.splits
+                              ).map((sp) => {
+                                const targetLabel =
+                                  game.roleHitQuant.pool.targetSplit ||
+                                  game.roleHitQuant.pool.dominantSplit;
+                                const hasExp = typeof sp.expected === "number";
+                                const diffText =
+                                  typeof sp.diff === "number"
+                                    ? ` (${sp.diff >= 0 ? "+" : ""}${sp.diff})`
+                                    : "";
+                                return (
+                                  <span
+                                    className={`chip ${
+                                      sp.label === targetLabel ? "chip-split-top" : "chip-split"
+                                    }`}
+                                    key={`sp-${sp.label}`}
+                                  >
+                                    {sp.label}{" "}
+                                    <b>
+                                      {hasExp ? `${sp.count}/${sp.expected}${diffText}` : `${sp.pct}%`}
+                                    </b>
+                                  </span>
+                                );
+                              })}
                             </div>
                           )}
                       </div>
@@ -344,7 +365,10 @@ export default function PredictionLandingPage() {
                     <div className="alts-list">
                       {game.alternatives.map((alt, idx) => (
                         <div className="alt-row" key={idx}>
-                          <span className="alt-rank">#{idx + 2}</span>
+                          <span className="alt-rank">
+                            #{idx + 2}
+                            {alt.roleSplit ? ` · ${alt.roleSplit}` : ""}
+                          </span>
                           <div className="alt-balls">
                             {alt.numbers.map((b) => (
                               <span
@@ -740,6 +764,10 @@ export default function PredictionLandingPage() {
         .quant-nums {
           font-variant-numeric: tabular-nums;
           color: #0f172a;
+        }
+        .quant-target {
+          color: #0f766e;
+          font-weight: 700;
         }
         .quant-bar {
           display: flex;

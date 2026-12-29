@@ -171,12 +171,14 @@ export function parseDrawHtml(html, config) {
 }
 
 export function parseResultsTableHtml(html, config) {
-  const tbodyMatch = html.match(/<tbody>([\s\S]*?)<\/tbody>/i);
-  if (!tbodyMatch) {
+  const tbodyMatches = [...html.matchAll(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/gi)];
+  if (tbodyMatches.length === 0) {
     throw new Error(`Cannot find results table for ${config.name}`);
   }
+  const targetTbody =
+    tbodyMatches.find((m) => /\bmg-ball\b|\bmg-kq__id\b/i.test(m[1])) ?? tbodyMatches[0];
 
-  const rows = [...tbodyMatch[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
+  const rows = [...targetTbody[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
   const draws = [];
 
   for (const rowMatch of rows) {

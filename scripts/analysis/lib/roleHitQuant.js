@@ -19,6 +19,10 @@ function normalizeSizes(blockSizes) {
   return [];
 }
 
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
 /**
  * Compute causal binary DOM (1) / COV (0) roles at `endExclusive`
  * matching `buildBlockWeightModel`'s `latestDomRaw >= latestDefRaw` classification.
@@ -82,9 +86,14 @@ export function computePoolRoleHitQuant(
   const sizes = normalizeSizes(blockSizes);
   const activeSizes = sizes.length > 0 ? sizes : [50];
   const H = Math.max(1, evalWindow ?? activeSizes[0]);
-  const priorDraws = options.priorDraws ?? 25;
   const scheme = options.scheme ?? "partition";
-  const defaultSplit = `${Math.ceil(m / 2)}/${Math.floor(m / 2)}`;
+  const coreKs =
+    m % 2 === 1
+      ? [Math.max(1, Math.floor(m / 2)), Math.min(m - 1, Math.ceil(m / 2))]
+      : [Math.max(1, m / 2 - 1), m / 2, Math.min(m - 1, m / 2 + 1)];
+  const coreSet = new Set(coreKs);
+  const defaultTargetDom = Math.ceil(m / 2);
+  const defaultSplit = `${defaultTargetDom}/${m - defaultTargetDom}`;
 
   if (endExclusive <= 1 || scheme === "stage1") {
     const flatBalance = new Float64Array(m + 1);
@@ -105,8 +114,11 @@ export function computePoolRoleHitQuant(
       currentPoolDom: N,
       currentPoolCov: 0,
       splitCounts: new Array(m + 1).fill(0),
+      expectedSplitCounts: new Array(m + 1).fill(0),
       mixedDraws: 0,
       dominantSplit: defaultSplit,
+      targetDom: defaultTargetDom,
+      targetSplit: defaultSplit,
       splits: [],
       splitBalance: flatBalance,
     };
@@ -131,13 +143,13 @@ export function computePoolRoleHitQuant(
   let expectedDomHits = 0;
   let expectedCovHits = 0;
   const splitCounts = new Int32Array(m + 1);
+  const expectedSplitCounts = new Float64Array(m + 1);
+  const denom = comb(N, m);
   const isDomBuf = new Uint8Array(N + 1);
   const domRawBuf = new Float64Array(N + 1);
   const defRawBuf = new Float64Array(N + 1);
 
   function computeRolesFromCounters() {
-    domRawBuf.fill(0);
-    defRawBuf.fill(0);
     return (t) => {
       domRawBuf.fill(0);
       defRawBuf.fill(0);
@@ -177,6 +189,11 @@ export function computePoolRoleHitQuant(
     expectedDomHits += m * (kDomPool / N);
     expectedCovHits += m * ((N - kDomPool) / N);
     splitCounts[kHot] += 1;
+    if (denom > 0) {
+      for (let k = 0; k <= m; k += 1) {
+        expectedSplitCounts[k] += (comb(kDomPool, k) * comb(N - kDomPool, m - k)) / denom;
+      }
+    }
 
     for (let s = 0; s < counters.length; s += 1) {
       const { B, cb } = counters[s];
@@ -199,26 +216,39 @@ export function computePoolRoleHitQuant(
   const domLift = expectedDomHits > 0 ? (domHits + 5) / (expectedDomHits + 5) : 1;
   const covLift = expectedCovHits > 0 ? (covHits + 5) / (expectedCovHits + 5) : 1;
 
-  const denom = comb(N, m);
-  const rawPool = new Float64Array(m + 1);
-  let sumPool = 0;
+  const mixedDraws = evaluatedDraws - splitCounts[0] - splitCounts[m];
+  const zDeficit = new Float64Array(m + 1);
+  const splitBalance = new Float64Array(m + 1);
+  let targetDom = coreKs[0];
+  let bestZ = -Infinity;
+  let maxRaw = 0;
+
   for (let k = 1; k < m; k += 1) {
-    rawPool[k] = denom > 0 ? (comb(currentPoolDom, k) * comb(N - currentPoolDom, m - k)) / denom : 1;
-    sumPool += rawPool[k];
+    zDeficit[k] =
+      (expectedSplitCounts[k] - splitCounts[k]) / Math.sqrt(Math.max(1, expectedSplitCounts[k]));
   }
 
-  const mixedDraws = evaluatedDraws - splitCounts[0] - splitCounts[m];
-  const splitBalance = new Float64Array(m + 1);
-  let maxW = 0;
-  for (let k = 1; k < m; k += 1) {
-    const priorP = sumPool > 0 ? rawPool[k] / sumPool : 1 / Math.max(1, m - 1);
-    const w = (splitCounts[k] + priorDraws * priorP) / Math.max(1, mixedDraws + priorDraws);
-    splitBalance[k] = w;
-    if (w > maxW) maxW = w;
+  for (const k of coreKs) {
+    if (
+      zDeficit[k] > bestZ + 1e-12 ||
+      (Math.abs(zDeficit[k] - bestZ) <= 1e-12 &&
+        (expectedSplitCounts[k] > expectedSplitCounts[targetDom] + 1e-12 ||
+          (Math.abs(expectedSplitCounts[k] - expectedSplitCounts[targetDom]) <= 1e-12 &&
+            Math.abs(k - m / 2) < Math.abs(targetDom - m / 2))))
+    ) {
+      bestZ = zDeficit[k];
+      targetDom = k;
+    }
+    const raw = Math.exp(0.65 * clamp(zDeficit[k], -2.5, 2.5));
+    splitBalance[k] = raw;
+    if (raw > maxRaw) maxRaw = raw;
   }
-  if (maxW > 0) {
-    for (let k = 1; k < m; k += 1) {
-      splitBalance[k] /= maxW;
+
+  for (let k = 1; k < m; k += 1) {
+    if (coreSet.has(k)) {
+      splitBalance[k] = maxRaw > 0 ? splitBalance[k] / maxRaw : 1;
+    } else {
+      splitBalance[k] = 0.15;
     }
   }
 
@@ -228,7 +258,11 @@ export function computePoolRoleHitQuant(
       dom: k,
       cov: m - k,
       label: `${k}/${m - k}`,
+      isCore: coreSet.has(k),
       count: splitCounts[k],
+      expected: Number(expectedSplitCounts[k].toFixed(2)),
+      diff: Number((splitCounts[k] - expectedSplitCounts[k]).toFixed(2)),
+      zDeficit: Number(zDeficit[k].toFixed(2)),
       pct: mixedDraws > 0 ? Number(((100 * splitCounts[k]) / mixedDraws).toFixed(1)) : 0,
       balanceWeight: Number(splitBalance[k].toFixed(4)),
     });
@@ -258,8 +292,11 @@ export function computePoolRoleHitQuant(
     currentPoolDom,
     currentPoolCov: N - currentPoolDom,
     splitCounts: Array.from(splitCounts),
+    expectedSplitCounts: Array.from(expectedSplitCounts, (v) => Number(v.toFixed(2))),
     mixedDraws,
     dominantSplit,
+    targetDom,
+    targetSplit: `${targetDom}/${m - targetDom}`,
     splits,
     splitBalance,
   };
@@ -341,11 +378,28 @@ export function summarizeTicketRoleHits(tracker, N, m) {
  * without resetting its state or history.
  */
 export function backfillTicketRoleHits(ticket, draws, gameCfg) {
-  if (
-    ticket.roleHitStats &&
-    typeof ticket.roleHitStats.domExposed === "number" &&
-    (ticket.events || []).every((ev) => Array.isArray(ev.hitRoles))
-  ) {
+  if (ticket.roleHitStats && typeof ticket.roleHitStats.domExposed === "number") {
+    const events = Array.isArray(ticket.events) ? ticket.events : [];
+    const missingEvents = events.filter((ev) => !Array.isArray(ev.hitRoles));
+    if (missingEvents.length > 0) {
+      const termIndex = new Map(draws.map((d, idx) => [d.term, idx]));
+      for (const ev of missingEvents) {
+        const idx = termIndex.get(ev.term);
+        if (idx === undefined) continue;
+        const rolesAtT = computeCausalHotRolesAt(
+          draws,
+          idx,
+          ticket.blockSizes,
+          gameCfg.mainMax,
+          gameCfg.mainCount,
+          ticket.scheme,
+        );
+        ev.hitRoles = (ev.hits || []).map((num) => ({
+          num,
+          role: rolesAtT[num] ? "DOM" : "COV",
+        }));
+      }
+    }
     return ticket.roleHitStats;
   }
 

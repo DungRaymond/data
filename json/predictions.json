@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:01:10.498Z",
+  "generatedAt": "2026-12-29T13:28:35.041Z",
   "games": [
     {
       "code": "535",
@@ -100,7 +100,7 @@
         }
       ],
       "roleSplit": "2/3",
-      "comboScore": 0.5517,
+      "comboScore": 0.4611,
       "roleHitQuant": {
         "pool": {
           "windowSize": 75,
@@ -114,38 +114,56 @@
           "currentPoolDom": 19,
           "currentPoolCov": 16,
           "dominantSplit": "2/3",
+          "targetDom": 3,
+          "targetSplit": "3/2",
           "splits": [
             {
               "dom": 1,
               "cov": 4,
               "label": "1/4",
+              "isCore": false,
               "count": 7,
+              "expected": 9.85,
+              "diff": -2.85,
+              "zDeficit": 0.91,
               "pct": 9.7,
-              "balanceWeight": 0.2741
+              "balanceWeight": 0.15
             },
             {
               "dom": 2,
               "cov": 3,
               "label": "2/3",
+              "isCore": true,
               "count": 28,
+              "expected": 23.59,
+              "diff": 4.41,
+              "zDeficit": -0.91,
               "pct": 38.9,
-              "balanceWeight": 1
+              "balanceWeight": 0.311
             },
             {
               "dom": 3,
               "cov": 2,
               "label": "3/2",
+              "isCore": true,
               "count": 21,
+              "expected": 25.49,
+              "diff": -4.49,
+              "zDeficit": 0.89,
               "pct": 29.2,
-              "balanceWeight": 0.8507
+              "balanceWeight": 1
             },
             {
               "dom": 4,
               "cov": 1,
               "label": "4/1",
+              "isCore": false,
               "count": 16,
+              "expected": 12.41,
+              "diff": 3.59,
+              "zDeficit": -1.02,
               "pct": 22.2,
-              "balanceWeight": 0.588
+              "balanceWeight": 0.15
             }
           ]
         },
@@ -212,6 +230,11 @@
               "role": "DOM"
             },
             {
+              "value": 20,
+              "label": "20",
+              "role": "DOM"
+            },
+            {
               "value": 29,
               "label": "29",
               "role": "COV"
@@ -220,15 +243,10 @@
               "value": 34,
               "label": "34",
               "role": "DOM"
-            },
-            {
-              "value": 35,
-              "label": "35",
-              "role": "COV"
             }
           ],
-          "roleSplit": "2/3",
-          "score": 0.5794
+          "roleSplit": "3/2",
+          "score": 0.586
         },
         {
           "numbers": [
@@ -243,9 +261,9 @@
               "role": "DOM"
             },
             {
-              "value": 22,
-              "label": "22",
-              "role": "COV"
+              "value": 27,
+              "label": "27",
+              "role": "DOM"
             },
             {
               "value": 29,
@@ -258,8 +276,8 @@
               "role": "DOM"
             }
           ],
-          "roleSplit": "2/3",
-          "score": 0.5775
+          "roleSplit": "3/2",
+          "score": 0.5822
         }
       ]
     },
@@ -368,7 +386,7 @@
         }
       ],
       "roleSplit": "3/3",
-      "comboScore": 0.6035,
+      "comboScore": 0.6061,
       "roleHitQuant": {
         "pool": {
           "windowSize": 50,
@@ -382,46 +400,68 @@
           "currentPoolDom": 24,
           "currentPoolCov": 21,
           "dominantSplit": "4/2",
+          "targetDom": 3,
+          "targetSplit": "3/3",
           "splits": [
             {
               "dom": 1,
               "cov": 5,
               "label": "1/5",
+              "isCore": false,
               "count": 1,
+              "expected": 2.77,
+              "diff": -1.77,
+              "zDeficit": 1.06,
               "pct": 2,
-              "balanceWeight": 0.1056
+              "balanceWeight": 0.15
             },
             {
               "dom": 2,
               "cov": 4,
               "label": "2/4",
+              "isCore": true,
               "count": 11,
+              "expected": 9.43,
+              "diff": 1.57,
+              "zDeficit": -0.51,
               "pct": 22,
-              "balanceWeight": 0.6743
+              "balanceWeight": 0.6161
             },
             {
               "dom": 3,
               "cov": 3,
               "label": "3/3",
+              "isCore": true,
               "count": 15,
+              "expected": 15.93,
+              "diff": -0.93,
+              "zDeficit": 0.23,
               "pct": 30,
-              "balanceWeight": 0.977
+              "balanceWeight": 1
             },
             {
               "dom": 4,
               "cov": 2,
               "label": "4/2",
+              "isCore": true,
               "count": 17,
+              "expected": 14.16,
+              "diff": 2.84,
+              "zDeficit": -0.76,
               "pct": 34,
-              "balanceWeight": 1
+              "balanceWeight": 0.5258
             },
             {
               "dom": 5,
               "cov": 1,
               "label": "5/1",
+              "isCore": false,
               "count": 6,
+              "expected": 6.3,
+              "diff": -0.3,
+              "zDeficit": 0.12,
               "pct": 12,
-              "balanceWeight": 0.3667
+              "balanceWeight": 0.15
             }
           ]
         },
@@ -517,7 +557,7 @@
             }
           ],
           "roleSplit": "3/3",
-          "score": 0.6223
+          "score": 0.6249
         },
         {
           "numbers": [
@@ -553,7 +593,7 @@
             }
           ],
           "roleSplit": "3/3",
-          "score": 0.6176
+          "score": 0.6203
         }
       ]
     },
@@ -662,7 +702,7 @@
         }
       ],
       "roleSplit": "3/3",
-      "comboScore": 0.5651,
+      "comboScore": 0.5562,
       "roleHitQuant": {
         "pool": {
           "windowSize": 50,
@@ -676,46 +716,68 @@
           "currentPoolDom": 31,
           "currentPoolCov": 24,
           "dominantSplit": "4/2",
+          "targetDom": 2,
+          "targetSplit": "2/4",
           "splits": [
             {
               "dom": 1,
               "cov": 5,
               "label": "1/5",
+              "isCore": false,
               "count": 5,
+              "expected": 5.84,
+              "diff": -0.84,
+              "zDeficit": 0.35,
               "pct": 10,
-              "balanceWeight": 0.2602
+              "balanceWeight": 0.15
             },
             {
               "dom": 2,
               "cov": 4,
               "label": "2/4",
+              "isCore": true,
               "count": 11,
+              "expected": 13.31,
+              "diff": -2.31,
+              "zDeficit": 0.63,
               "pct": 22,
-              "balanceWeight": 0.6489
+              "balanceWeight": 1
             },
             {
               "dom": 3,
               "cov": 3,
               "label": "3/3",
+              "isCore": true,
               "count": 14,
+              "expected": 15.68,
+              "diff": -1.68,
+              "zDeficit": 0.42,
               "pct": 28,
-              "balanceWeight": 0.9312
+              "balanceWeight": 0.8729
             },
             {
               "dom": 4,
               "cov": 2,
               "label": "4/2",
+              "isCore": true,
               "count": 16,
+              "expected": 10.17,
+              "diff": 5.83,
+              "zDeficit": -1.83,
               "pct": 32,
-              "balanceWeight": 1
+              "balanceWeight": 0.2019
             },
             {
               "dom": 5,
               "cov": 1,
               "label": "5/1",
+              "isCore": false,
               "count": 4,
+              "expected": 3.47,
+              "diff": 0.53,
+              "zDeficit": -0.28,
               "pct": 8,
-              "balanceWeight": 0.3215
+              "balanceWeight": 0.15
             }
           ]
         },
@@ -777,13 +839,13 @@
               "role": "DOM"
             },
             {
-              "value": 18,
-              "label": "18",
-              "role": "DOM"
+              "value": 29,
+              "label": "29",
+              "role": "COV"
             },
             {
-              "value": 22,
-              "label": "22",
+              "value": 30,
+              "label": "30",
               "role": "COV"
             },
             {
@@ -797,19 +859,14 @@
               "role": "COV"
             }
           ],
-          "roleSplit": "3/3",
-          "score": 0.5896
+          "roleSplit": "2/4",
+          "score": 0.6002
         },
         {
           "numbers": [
             {
               "value": 7,
               "label": "07",
-              "role": "DOM"
-            },
-            {
-              "value": 11,
-              "label": "11",
               "role": "DOM"
             },
             {
@@ -823,6 +880,11 @@
               "role": "COV"
             },
             {
+              "value": 30,
+              "label": "30",
+              "role": "COV"
+            },
+            {
               "value": 32,
               "label": "32",
               "role": "COV"
@@ -833,8 +895,8 @@
               "role": "COV"
             }
           ],
-          "roleSplit": "3/3",
-          "score": 0.5864
+          "roleSplit": "2/4",
+          "score": 0.5999
         }
       ]
     }

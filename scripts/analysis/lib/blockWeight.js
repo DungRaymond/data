@@ -459,10 +459,10 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
   const quantWindow = options.quantWindow ?? defaultCfg.quantWindow ?? blockSizes[0] ?? 50;
   const dynBalanceShare = isStage1Only
     ? 0
-    : (options.dynBalanceShare ?? defaultCfg.dynBalanceShare ?? 0.85);
+    : (options.dynBalanceShare ?? defaultCfg.dynBalanceShare ?? 1.0);
   const roleLiftBeta = isStage1Only
     ? 0
-    : (options.roleLiftBeta ?? defaultCfg.roleLiftBeta ?? 0.1);
+    : (options.roleLiftBeta ?? defaultCfg.roleLiftBeta ?? -0.1);
 
   const mainStats = computeSingleDomainStage1And2(
     draws,
@@ -598,7 +598,7 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
     return baseScore;
   }
 
-  function selectOptimalCombos(topK = 5) {
+  function selectOptimalCombos(topK = 5, selectOptions = {}) {
     const startPool = m === 5 ? 14 : 16;
     const domSorted = [];
     const covSorted = [];
@@ -614,71 +614,87 @@ export function buildBlockWeightModel(draws, gameCfg, options = {}) {
       score: roleScore[idx + 1],
     })).sort((a, b) => b.score - a.score || a.number - b.number);
 
-    for (let poolSize = startPool; poolSize <= N; poolSize += 2) {
-      let poolNums;
-      if (isStage1Only || domSorted.length === 0 || covSorted.length === 0) {
-        poolNums = allSorted.slice(0, poolSize).map((x) => x.number);
-      } else {
-        const half = Math.floor(poolSize / 2);
-        const pickedSet = new Set();
-        for (let i = 0; i < Math.min(half, domSorted.length); i += 1) {
-          pickedSet.add(domSorted[i].number);
-        }
-        for (let i = 0; i < Math.min(half, covSorted.length); i += 1) {
-          pickedSet.add(covSorted[i].number);
-        }
-        for (const item of allSorted) {
-          if (pickedSet.size >= poolSize) break;
-          pickedSet.add(item.number);
-        }
-        poolNums = [...pickedSet];
-      }
+    const targetDom =
+      !isStage1Only &&
+      roleHitQuant &&
+      Number.isInteger(roleHitQuant.targetDom) &&
+      selectOptions.enforceTargetSplit !== false
+        ? roleHitQuant.targetDom
+        : null;
 
-      poolNums.sort((a, b) => a - b);
-      const hasBothRoles =
-        !isStage1Only &&
-        poolNums.some((n) => isHotRole[n]) &&
-        poolNums.some((n) => !isHotRole[n]);
+    const passes = targetDom !== null ? [true, false] : [false];
 
-      const candidates = [];
-      const cur = [];
-      function search(startIdx) {
-        if (cur.length === m) {
-          if (hasBothRoles) {
-            let kHot = 0;
-            for (let i = 0; i < m; i += 1) {
-              if (isHotRole[cur[i]]) kHot += 1;
+    for (const enforceTarget of passes) {
+      for (let poolSize = startPool; poolSize <= N; poolSize += 2) {
+        let poolNums;
+        if (isStage1Only || domSorted.length === 0 || covSorted.length === 0) {
+          poolNums = allSorted.slice(0, poolSize).map((x) => x.number);
+        } else {
+          const half = Math.floor(poolSize / 2);
+          const pickedSet = new Set();
+          for (let i = 0; i < Math.min(half, domSorted.length); i += 1) {
+            pickedSet.add(domSorted[i].number);
+          }
+          for (let i = 0; i < Math.min(half, covSorted.length); i += 1) {
+            pickedSet.add(covSorted[i].number);
+          }
+          for (const item of allSorted) {
+            if (pickedSet.size >= poolSize) break;
+            pickedSet.add(item.number);
+          }
+          poolNums = [...pickedSet];
+        }
+
+        poolNums.sort((a, b) => a - b);
+        const hasBothRoles =
+          !isStage1Only &&
+          poolNums.some((n) => isHotRole[n]) &&
+          poolNums.some((n) => !isHotRole[n]);
+
+        const candidates = [];
+        const cur = [];
+        function search(startIdx) {
+          if (cur.length === m) {
+            if (hasBothRoles) {
+              let kHot = 0;
+              for (let i = 0; i < m; i += 1) {
+                if (isHotRole[cur[i]]) kHot += 1;
+              }
+              if (enforceTarget) {
+                if (kHot !== targetDom) return;
+              } else if (kHot < 1 || kHot > m - 1) {
+                return;
+              }
             }
-            if (kHot < 1 || kHot > m - 1) return;
-          }
-          if (mainStats.seenIntKeys.has(encodeComboIntKey(cur, base))) return;
+            if (mainStats.seenIntKeys.has(encodeComboIntKey(cur, base))) return;
 
-          const score = scoreCombo(cur);
-          if (candidates.length < topK || score > candidates[candidates.length - 1].score) {
-            const nums = cur.slice();
-            candidates.push({
-              numbers: nums,
-              score,
-              hotNumbers: nums.filter((n) => isHotRole[n]),
-              covNumbers: nums.filter((n) => !isHotRole[n]),
-            });
-            candidates.sort(
-              (a, b) => b.score - a.score || a.numbers.join("-").localeCompare(b.numbers.join("-")),
-            );
-            if (candidates.length > topK) candidates.length = topK;
+            const score = scoreCombo(cur);
+            if (candidates.length < topK || score > candidates[candidates.length - 1].score) {
+              const nums = cur.slice();
+              candidates.push({
+                numbers: nums,
+                score,
+                hotNumbers: nums.filter((n) => isHotRole[n]),
+                covNumbers: nums.filter((n) => !isHotRole[n]),
+              });
+              candidates.sort(
+                (a, b) => b.score - a.score || a.numbers.join("-").localeCompare(b.numbers.join("-")),
+              );
+              if (candidates.length > topK) candidates.length = topK;
+            }
+            return;
           }
-          return;
+          const limit = poolNums.length - (m - cur.length);
+          for (let i = startIdx; i <= limit; i += 1) {
+            cur.push(poolNums[i]);
+            search(i + 1);
+            cur.pop();
+          }
         }
-        const limit = poolNums.length - (m - cur.length);
-        for (let i = startIdx; i <= limit; i += 1) {
-          cur.push(poolNums[i]);
-          search(i + 1);
-          cur.pop();
-        }
+
+        search(0);
+        if (candidates.length > 0) return candidates;
       }
-
-      search(0);
-      if (candidates.length > 0) return candidates;
     }
 
     throw new Error("Khong tim thay to hop chua xuat hien.");

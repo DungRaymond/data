@@ -191,7 +191,9 @@ function loadState(statePath) {
 
 function saveState(statePath, state) {
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
-  fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+  const tmpPath = `${statePath}.tmp`;
+  fs.writeFileSync(tmpPath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+  fs.renameSync(tmpPath, statePath);
 }
 
 const PREDICTION_GAME_META = [
@@ -361,6 +363,8 @@ export function buildPredictionsPayload(state, options = {}) {
               currentPoolDom: model.roleHitQuant.currentPoolDom,
               currentPoolCov: model.roleHitQuant.currentPoolCov,
               dominantSplit: model.roleHitQuant.dominantSplit,
+              targetDom: model.roleHitQuant.targetDom,
+              targetSplit: model.roleHitQuant.targetSplit,
               splits: model.roleHitQuant.splits,
             }
           : null,
@@ -502,7 +506,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 
   if (backtest) {
     console.log(
-      `BACKTEST CHIEN LUOC NUOI 1 BO SO (STAGE 1 + KHOI 100/200) + DANH GIA LAI KHI TRUNG >= ${trigger} SO (margin=${keepMargin})`,
+      `BACKTEST CHIEN LUOC NUOI 1 BO SO (STAGE 1 + CHU KY NGAN + BU LECH DOM/COV) + DANH GIA LAI KHI TRUNG >= ${trigger} SO (margin=${keepMargin})`,
     );
     for (const code of gameCodes) {
       const bt = backtestPersistentStrategy(code, {
@@ -552,7 +556,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       printTicketReport(res);
     }
     saveState(statePath, state);
-    writePredictionsJson(state, predictionsPath);
+    const payload = writePredictionsJson(state, predictionsPath);
+    for (const g of payload.games) {
+      const pool = g.roleHitQuant?.pool;
+      const sp = pool?.splits?.find((s) => s.label === pool.targetSplit);
+      if (sp) {
+        const sign = sp.diff >= 0 ? "+" : "";
+        console.log(
+          `[Bu lech ${g.code}] Kho ${pool.windowSize} ky -> uu tien ${pool.targetSplit} (${sp.count}/${sp.expected}, lech ${sign}${sp.diff}, z=${sp.zDeficit})`,
+        );
+      }
+    }
     console.log(`\nDa luu trang thai ve co dinh tai: ${statePath}`);
     console.log(`Da xuat du doan JSON tai: ${predictionsPath}`);
     console.log(
