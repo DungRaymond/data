@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-28T14:30:52.884Z",
+  "generatedAt": "2026-12-29T06:31:06.859Z",
   "games": [
     {
       "code": "535",
       "title": "Lotto 5/35",
       "subtitle": "5 số chính (1–35) + 1 số đặc biệt (1–12)",
       "schedule": "2 kỳ/ngày · 13:00 & 21:00",
-      "totalDraws": 1096,
+      "totalDraws": 1097,
       "latestDraw": {
-        "term": "01096",
-        "date": "28/12/2026",
+        "term": "01097",
+        "date": "29/12/2026",
         "main": [
-          "14",
-          "21",
-          "28",
-          "32",
+          "06",
+          "07",
+          "11",
+          "24",
           "34"
         ],
-        "special": "06"
+        "special": "01"
       },
       "scheme": "partition",
       "blockSizes": [
@@ -100,17 +100,17 @@
         }
       ],
       "roleSplit": "2/3",
-      "comboScore": 0.5508,
+      "comboScore": 0.5517,
       "roleHitQuant": {
         "pool": {
           "windowSize": 75,
-          "domHits": 204,
-          "covHits": 171,
+          "domHits": 205,
+          "covHits": 170,
           "totalBalls": 375,
-          "domHitSharePct": 54.4,
-          "covHitSharePct": 45.6,
-          "domLift": 1.05,
-          "covLift": 0.95,
+          "domHitSharePct": 54.7,
+          "covHitSharePct": 45.3,
+          "domLift": 1.06,
+          "covLift": 0.94,
           "currentPoolDom": 19,
           "currentPoolCov": 16,
           "dominantSplit": "2/3",
@@ -121,23 +121,23 @@
               "label": "1/4",
               "count": 7,
               "pct": 9.7,
-              "balanceWeight": 0.2666
+              "balanceWeight": 0.2741
             },
             {
               "dom": 2,
               "cov": 3,
               "label": "2/3",
-              "count": 29,
-              "pct": 40.3,
+              "count": 28,
+              "pct": 38.9,
               "balanceWeight": 1
             },
             {
               "dom": 3,
               "cov": 2,
               "label": "3/2",
-              "count": 20,
-              "pct": 27.8,
-              "balanceWeight": 0.8004
+              "count": 21,
+              "pct": 29.2,
+              "balanceWeight": 0.8507
             },
             {
               "dom": 4,
@@ -145,36 +145,36 @@
               "label": "4/1",
               "count": 16,
               "pct": 22.2,
-              "balanceWeight": 0.572
+              "balanceWeight": 0.588
             }
           ]
         },
         "ticket": {
-          "trackedDraws": 15,
+          "trackedDraws": 16,
           "baselineRatePct": 14.29,
           "totalHits": 9,
           "domHits": 7,
           "covHits": 2,
           "domHitSharePct": 77.8,
           "covHitSharePct": 22.2,
-          "domExposed": 44,
-          "covExposed": 31,
-          "domRatePct": 15.91,
-          "covRatePct": 6.45,
-          "domLift": 1.11,
-          "covLift": 0.45
+          "domExposed": 46,
+          "covExposed": 34,
+          "domRatePct": 15.22,
+          "covRatePct": 5.88,
+          "domLift": 1.07,
+          "covLift": 0.41
         }
       },
       "special": {
-        "value": 3,
-        "label": "03",
-        "prob": 0.1619,
+        "value": 11,
+        "label": "11",
+        "prob": 0.141,
         "mode": "legacy-nn-fresh"
       },
       "stats": {
         "createdAtTerm": "01081",
-        "lastEvaluatedTerm": "01096",
-        "drawsHeld": 15,
+        "lastEvaluatedTerm": "01097",
+        "drawsHeld": 16,
         "totalMainHits": 9,
         "totalSpecialHits": 1,
         "replacementsCount": 2
@@ -212,37 +212,6 @@
               "role": "DOM"
             },
             {
-              "value": 20,
-              "label": "20",
-              "role": "DOM"
-            },
-            {
-              "value": 29,
-              "label": "29",
-              "role": "COV"
-            },
-            {
-              "value": 35,
-              "label": "35",
-              "role": "COV"
-            }
-          ],
-          "roleSplit": "2/3",
-          "score": 0.5756
-        },
-        {
-          "numbers": [
-            {
-              "value": 3,
-              "label": "03",
-              "role": "COV"
-            },
-            {
-              "value": 10,
-              "label": "10",
-              "role": "DOM"
-            },
-            {
               "value": 29,
               "label": "29",
               "role": "COV"
@@ -259,7 +228,38 @@
             }
           ],
           "roleSplit": "2/3",
-          "score": 0.5752
+          "score": 0.5794
+        },
+        {
+          "numbers": [
+            {
+              "value": 8,
+              "label": "08",
+              "role": "COV"
+            },
+            {
+              "value": 10,
+              "label": "10",
+              "role": "DOM"
+            },
+            {
+              "value": 22,
+              "label": "22",
+              "role": "COV"
+            },
+            {
+              "value": 29,
+              "label": "29",
+              "role": "COV"
+            },
+            {
+              "value": 34,
+              "label": "34",
+              "role": "DOM"
+            }
+          ],
+          "roleSplit": "2/3",
+          "score": 0.5775
         }
       ]
     },
