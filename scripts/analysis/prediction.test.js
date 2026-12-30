@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { GAMES, parseDrawHtml, parseResultsTableHtml } from "../../getResultData/vietlott.js";
 import { getGameConfig } from "./lib/gameConfig.js";
@@ -24,6 +25,7 @@ import {
   initOrUpdateGameTicket,
   parseBlocksOption,
   buildPredictionsPayload,
+  writePredictionsJson,
 } from "./persistentTicket.js";
 import predictionsApiHandler from "../../pages/api/predictions.js";
 
@@ -501,5 +503,21 @@ test("buildPredictionsPayload & GET /api/predictions: valid unseen sets and cach
     await predictionsApiHandler({ method: "GET" }, resGet2);
     assert.equal(resGet2.statusCode, 200);
     assert.equal(resGet2.body, resGet1.body);
+  }
+});
+
+test("writePredictionsJson: skips disk write when games payload is unchanged", () => {
+  const ticketPath = path.resolve(process.cwd(), "json", "persistent-tickets.json");
+  const state = JSON.parse(fs.readFileSync(ticketPath, "utf8"));
+  const tmpOut = path.join(os.tmpdir(), `predictions-idempotent-${process.pid}-${Date.now()}.json`);
+  try {
+    const first = writePredictionsJson(state, tmpOut);
+    const stat1 = fs.statSync(tmpOut);
+    const second = writePredictionsJson(state, tmpOut);
+    const stat2 = fs.statSync(tmpOut);
+    assert.equal(second.generatedAt, first.generatedAt);
+    assert.equal(stat2.mtimeMs, stat1.mtimeMs);
+  } finally {
+    if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut);
   }
 });

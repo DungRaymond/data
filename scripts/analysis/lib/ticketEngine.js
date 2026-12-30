@@ -321,8 +321,8 @@ export function updateTicketStateInMemory(gameCode, state, draws, options = {}) 
   };
   existing.comboScore = Number(currentModel.scoreCombo(existing.numbers).toFixed(6));
 
-  // Always predict special ball fresh using legacy softmax NN (not held persistent)
-  if (gameCfg.hasSpecial) {
+  // Always predict special ball fresh when new draws arrive or special is missing
+  if (gameCfg.hasSpecial && (replayedDraws > 0 || existing.special == null)) {
     const spPred = predictLegacySpecial535(draws, gameCfg, { seed });
     existing.special = spPred.number;
     existing.specialProb = Number(spPred.score.toFixed(4));

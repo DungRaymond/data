@@ -190,10 +190,15 @@ function loadState(statePath) {
 }
 
 function saveState(statePath, state) {
+  const nextContent = `${JSON.stringify(state, null, 2)}\n`;
+  if (fs.existsSync(statePath) && fs.readFileSync(statePath, "utf8") === nextContent) {
+    return false;
+  }
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   const tmpPath = `${statePath}.tmp`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+  fs.writeFileSync(tmpPath, nextContent, "utf8");
   fs.renameSync(tmpPath, statePath);
+  return true;
 }
 
 const PREDICTION_GAME_META = [
@@ -407,6 +412,16 @@ export function buildPredictionsPayload(state, options = {}) {
  */
 export function writePredictionsJson(state, outPath, options = {}) {
   const payload = buildPredictionsPayload(state, options);
+  if (!options.force && fs.existsSync(outPath)) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(outPath, "utf8"));
+      if (existing && JSON.stringify(existing.games) === JSON.stringify(payload.games)) {
+        return existing;
+      }
+    } catch {
+      // Ignore corrupt or partial existing file and rewrite cleanly
+    }
+  }
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const tmpPath = `${outPath}.tmp`;
   fs.writeFileSync(tmpPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
@@ -555,8 +570,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       });
       printTicketReport(res);
     }
-    saveState(statePath, state);
+    const stateWritten = saveState(statePath, state);
+    const prevPredText = fs.existsSync(predictionsPath)
+      ? fs.readFileSync(predictionsPath, "utf8")
+      : null;
     const payload = writePredictionsJson(state, predictionsPath);
+    const nextPredText = fs.existsSync(predictionsPath)
+      ? fs.readFileSync(predictionsPath, "utf8")
+      : null;
+    const predWritten = prevPredText !== nextPredText;
+
     for (const g of payload.games) {
       const pool = g.roleHitQuant?.pool;
       const sp = pool?.splits?.find((s) => s.label === pool.targetSplit);
@@ -567,8 +590,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         );
       }
     }
-    console.log(`\nDa luu trang thai ve co dinh tai: ${statePath}`);
-    console.log(`Da xuat du doan JSON tai: ${predictionsPath}`);
+    console.log(
+      stateWritten
+        ? `\nDa luu trang thai ve co dinh tai: ${statePath}`
+        : `\nTrang thai ve co dinh khong doi (bo qua ghi): ${statePath}`,
+    );
+    console.log(
+      predWritten
+        ? `Da xuat du doan JSON tai: ${predictionsPath}`
+        : `Du doan JSON khong doi (bo qua ghi): ${predictionsPath}`,
+    );
     console.log(
       "Luu y: Bo so duoc giu co dinh qua cac ky chua trung; chi danh gia lai cac so vua trung de thay hoac giu, luon dam bao chua tung xuat hien trong lich su.",
     );
