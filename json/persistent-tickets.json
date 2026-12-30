@@ -10,7 +10,7 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.026Z",
     "createdAtTerm": "01081",
-    "lastEvaluatedTerm": "01099",
+    "lastEvaluatedTerm": "01100",
     "numbers": [
       3,
       10,
@@ -29,13 +29,13 @@
         35
       ]
     },
-    "comboScore": 0.46421,
-    "special": 10,
-    "specialProb": 0.1408,
+    "comboScore": 0.466116,
+    "special": 9,
+    "specialProb": 0.1903,
     "specialMode": "legacy-nn-fresh",
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 18,
+    "drawsHeld": 19,
     "totalMainHits": 11,
     "totalSpecialHits": 1,
     "replacementsCount": 2,
@@ -294,11 +294,11 @@
       }
     ],
     "roleHitStats": {
-      "trackedDraws": 18,
+      "trackedDraws": 19,
       "domHits": 9,
       "covHits": 2,
-      "domExposed": 50,
-      "covExposed": 40
+      "domExposed": 52,
+      "covExposed": 43
     }
   },
   "645": {
