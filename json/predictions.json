@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T06:31:54.307Z",
+  "generatedAt": "2026-12-30T13:00:48.683Z",
   "games": [
     {
       "code": "535",
@@ -286,17 +286,17 @@
       "title": "Mega 6/45",
       "subtitle": "6 số chính (1–45)",
       "schedule": "T4 · T6 · CN",
-      "totalDraws": 1607,
+      "totalDraws": 1608,
       "latestDraw": {
-        "term": "01607",
-        "date": "27/12/2026",
+        "term": "01608",
+        "date": "30/12/2026",
         "main": [
-          "12",
-          "17",
+          "05",
+          "14",
           "29",
           "31",
-          "41",
-          "42"
+          "33",
+          "39"
         ],
         "special": null
       },
@@ -386,17 +386,17 @@
         }
       ],
       "roleSplit": "3/3",
-      "comboScore": 0.6061,
+      "comboScore": 0.5856,
       "roleHitQuant": {
         "pool": {
           "windowSize": 50,
-          "domHits": 166,
-          "covHits": 134,
+          "domHits": 168,
+          "covHits": 132,
           "totalBalls": 300,
-          "domHitSharePct": 55.3,
-          "covHitSharePct": 44.7,
-          "domLift": 1.01,
-          "covLift": 0.99,
+          "domHitSharePct": 56,
+          "covHitSharePct": 44,
+          "domLift": 1.02,
+          "covLift": 0.97,
           "currentPoolDom": 24,
           "currentPoolCov": 21,
           "dominantSplit": "4/2",
@@ -425,18 +425,18 @@
               "diff": 1.57,
               "zDeficit": -0.51,
               "pct": 22,
-              "balanceWeight": 0.6161
+              "balanceWeight": 0.5235
             },
             {
               "dom": 3,
               "cov": 3,
               "label": "3/3",
               "isCore": true,
-              "count": 15,
+              "count": 14,
               "expected": 15.93,
-              "diff": -0.93,
-              "zDeficit": 0.23,
-              "pct": 30,
+              "diff": -1.93,
+              "zDeficit": 0.48,
+              "pct": 28,
               "balanceWeight": 1
             },
             {
@@ -449,43 +449,43 @@
               "diff": 2.84,
               "zDeficit": -0.76,
               "pct": 34,
-              "balanceWeight": 0.5258
+              "balanceWeight": 0.4468
             },
             {
               "dom": 5,
               "cov": 1,
               "label": "5/1",
               "isCore": false,
-              "count": 6,
+              "count": 7,
               "expected": 6.3,
-              "diff": -0.3,
-              "zDeficit": 0.12,
-              "pct": 12,
+              "diff": 0.7,
+              "zDeficit": -0.28,
+              "pct": 14,
               "balanceWeight": 0.15
             }
           ]
         },
         "ticket": {
-          "trackedDraws": 3,
+          "trackedDraws": 4,
           "baselineRatePct": 13.33,
           "totalHits": 4,
           "domHits": 2,
           "covHits": 2,
           "domHitSharePct": 50,
           "covHitSharePct": 50,
-          "domExposed": 9,
-          "covExposed": 9,
-          "domRatePct": 22.22,
-          "covRatePct": 22.22,
-          "domLift": 1.67,
-          "covLift": 1.67
+          "domExposed": 12,
+          "covExposed": 12,
+          "domRatePct": 16.67,
+          "covRatePct": 16.67,
+          "domLift": 1.25,
+          "covLift": 1.25
         }
       },
       "special": null,
       "stats": {
         "createdAtTerm": "01604",
-        "lastEvaluatedTerm": "01607",
-        "drawsHeld": 3,
+        "lastEvaluatedTerm": "01608",
+        "drawsHeld": 4,
         "totalMainHits": 4,
         "totalSpecialHits": 0,
         "replacementsCount": 1
@@ -557,7 +557,7 @@
             }
           ],
           "roleSplit": "3/3",
-          "score": 0.6249
+          "score": 0.6117
         },
         {
           "numbers": [
@@ -577,14 +577,14 @@
               "role": "DOM"
             },
             {
-              "value": 23,
-              "label": "23",
-              "role": "DOM"
-            },
-            {
               "value": 28,
               "label": "28",
               "role": "COV"
+            },
+            {
+              "value": 33,
+              "label": "33",
+              "role": "DOM"
             },
             {
               "value": 35,
@@ -593,7 +593,7 @@
             }
           ],
           "roleSplit": "3/3",
-          "score": 0.6203
+          "score": 0.6083
         }
       ]
     },
