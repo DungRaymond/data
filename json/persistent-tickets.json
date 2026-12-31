@@ -460,12 +460,12 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.065Z",
     "createdAtTerm": "01439",
-    "lastEvaluatedTerm": "01443",
+    "lastEvaluatedTerm": "01444",
     "numbers": [
       11,
       18,
       22,
-      32,
+      29,
       34,
       48
     ],
@@ -477,20 +477,20 @@
       ],
       "cov": [
         22,
-        32,
+        29,
         48
       ]
     },
-    "comboScore": 0.556205,
+    "comboScore": 0.526798,
     "special": null,
     "specialProb": null,
     "specialMode": null,
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 4,
-    "totalMainHits": 1,
+    "drawsHeld": 5,
+    "totalMainHits": 2,
     "totalSpecialHits": 0,
-    "replacementsCount": 0,
+    "replacementsCount": 1,
     "events": [
       {
         "term": "01440",
@@ -515,14 +515,38 @@
             "role": "DOM"
           }
         ]
+      },
+      {
+        "term": "01444",
+        "date": "31/12/2026",
+        "hits": [
+          32
+        ],
+        "hitRoles": [
+          {
+            "num": 32,
+            "role": "COV"
+          }
+        ],
+        "spHit": false,
+        "mainChanged": true,
+        "decisions": [
+          {
+            "num": 32,
+            "action": "REPLACE",
+            "replacement": 29,
+            "scoreOld": 0.5209308003136637,
+            "scoreNew": 0.5267984573097116
+          }
+        ]
       }
     ],
     "roleHitStats": {
-      "trackedDraws": 4,
+      "trackedDraws": 5,
       "domHits": 1,
-      "covHits": 0,
-      "domExposed": 12,
-      "covExposed": 12
+      "covHits": 1,
+      "domExposed": 15,
+      "covExposed": 15
     }
   }
 }
