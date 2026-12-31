@@ -10,35 +10,35 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.026Z",
     "createdAtTerm": "01081",
-    "lastEvaluatedTerm": "01100",
+    "lastEvaluatedTerm": "01101",
     "numbers": [
       3,
       10,
       15,
       29,
-      35
+      34
     ],
     "roles": {
       "dom": [
         10,
-        15
+        15,
+        34
       ],
       "cov": [
         3,
-        29,
-        35
+        29
       ]
     },
-    "comboScore": 0.466116,
+    "comboScore": 0.554904,
     "special": 9,
-    "specialProb": 0.1903,
+    "specialProb": 0.1791,
     "specialMode": "legacy-nn-fresh",
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 19,
-    "totalMainHits": 11,
+    "drawsHeld": 20,
+    "totalMainHits": 12,
     "totalSpecialHits": 1,
-    "replacementsCount": 2,
+    "replacementsCount": 3,
     "events": [
       {
         "term": "01082",
@@ -291,14 +291,38 @@
             "scoreNew": 0.46421020459955314
           }
         ]
+      },
+      {
+        "term": "01101",
+        "date": "31/12/2026",
+        "hits": [
+          35
+        ],
+        "hitRoles": [
+          {
+            "num": 35,
+            "role": "COV"
+          }
+        ],
+        "spHit": false,
+        "mainChanged": true,
+        "decisions": [
+          {
+            "num": 35,
+            "action": "REPLACE",
+            "replacement": 34,
+            "scoreOld": 0.448674238899248,
+            "scoreNew": 0.5549041699565882
+          }
+        ]
       }
     ],
     "roleHitStats": {
-      "trackedDraws": 19,
+      "trackedDraws": 20,
       "domHits": 9,
-      "covHits": 2,
-      "domExposed": 52,
-      "covExposed": 43
+      "covHits": 3,
+      "domExposed": 54,
+      "covExposed": 46
     }
   },
   "645": {
