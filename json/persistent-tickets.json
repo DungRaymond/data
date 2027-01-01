@@ -10,35 +10,35 @@
     "tripletWeight": 0.12,
     "createdAt": "2026-12-21T07:31:46.026Z",
     "createdAtTerm": "01081",
-    "lastEvaluatedTerm": "01102",
+    "lastEvaluatedTerm": "01103",
     "numbers": [
-      3,
       10,
+      13,
       15,
-      29,
+      33,
       34
     ],
     "roles": {
       "dom": [
         10,
+        13,
         34
       ],
       "cov": [
-        3,
         15,
-        29
+        33
       ]
     },
-    "comboScore": 0.463647,
-    "special": 10,
-    "specialProb": 0.1346,
+    "comboScore": 0.589933,
+    "special": 8,
+    "specialProb": 0.1513,
     "specialMode": "legacy-nn-fresh",
     "trigger": 1,
     "keepMargin": 0.002,
-    "drawsHeld": 21,
-    "totalMainHits": 12,
+    "drawsHeld": 22,
+    "totalMainHits": 14,
     "totalSpecialHits": 1,
-    "replacementsCount": 3,
+    "replacementsCount": 5,
     "events": [
       {
         "term": "01082",
@@ -315,14 +315,50 @@
             "scoreNew": 0.5549041699565882
           }
         ]
+      },
+      {
+        "term": "01103",
+        "date": "01/01/2027",
+        "hits": [
+          3,
+          29
+        ],
+        "hitRoles": [
+          {
+            "num": 3,
+            "role": "COV"
+          },
+          {
+            "num": 29,
+            "role": "COV"
+          }
+        ],
+        "spHit": false,
+        "mainChanged": true,
+        "decisions": [
+          {
+            "num": 3,
+            "action": "REPLACE",
+            "replacement": 13,
+            "scoreOld": 0.48312614897848316,
+            "scoreNew": 0.5755374489969067
+          },
+          {
+            "num": 29,
+            "action": "REPLACE",
+            "replacement": 33,
+            "scoreOld": 0.5755374489969067,
+            "scoreNew": 0.5899329541478371
+          }
+        ]
       }
     ],
     "roleHitStats": {
-      "trackedDraws": 21,
+      "trackedDraws": 22,
       "domHits": 9,
-      "covHits": 3,
-      "domExposed": 57,
-      "covExposed": 48
+      "covHits": 5,
+      "domExposed": 59,
+      "covExposed": 51
     }
   },
   "645": {
