@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T06:30:54.699Z",
+  "generatedAt": "2027-01-02T13:01:35.566Z",
   "games": [
     {
       "code": "535",
@@ -608,16 +608,16 @@
       "title": "Power 6/55",
       "subtitle": "6 số chính (1–55)",
       "schedule": "T3 · T5 · T7",
-      "totalDraws": 1444,
+      "totalDraws": 1445,
       "latestDraw": {
-        "term": "01444",
-        "date": "31/12/2026",
+        "term": "01445",
+        "date": "02/01/2027",
         "main": [
-          "09",
-          "12",
-          "23",
-          "32",
-          "51",
+          "10",
+          "13",
+          "14",
+          "35",
+          "53",
           "54"
         ],
         "special": null
@@ -642,17 +642,17 @@
             "expected": 0.51
           },
           {
-            "label": "11-25",
-            "count": 4,
-            "expected": 0.51
-          },
-          {
             "label": "02-51",
             "count": 3,
             "expected": 0.51
           },
           {
             "label": "03-41",
+            "count": 3,
+            "expected": 0.51
+          },
+          {
+            "label": "03-43",
             "count": 3,
             "expected": 0.51
           }
@@ -708,17 +708,17 @@
         }
       ],
       "roleSplit": "3/3",
-      "comboScore": 0.5268,
+      "comboScore": 0.5044,
       "roleHitQuant": {
         "pool": {
           "windowSize": 50,
-          "domHits": 152,
-          "covHits": 148,
+          "domHits": 150,
+          "covHits": 150,
           "totalBalls": 300,
-          "domHitSharePct": 50.7,
-          "covHitSharePct": 49.3,
-          "domLift": 1.08,
-          "covLift": 0.93,
+          "domHitSharePct": 50,
+          "covHitSharePct": 50,
+          "domLift": 1.06,
+          "covLift": 0.95,
           "currentPoolDom": 31,
           "currentPoolCov": 24,
           "dominantSplit": "3/3",
@@ -731,9 +731,9 @@
               "label": "1/5",
               "isCore": false,
               "count": 5,
-              "expected": 5.8,
-              "diff": -0.8,
-              "zDeficit": 0.33,
+              "expected": 5.74,
+              "diff": -0.74,
+              "zDeficit": 0.31,
               "pct": 10,
               "balanceWeight": 0.15
             },
@@ -743,9 +743,9 @@
               "label": "2/4",
               "isCore": true,
               "count": 11,
-              "expected": 13.23,
-              "diff": -2.23,
-              "zDeficit": 0.61,
+              "expected": 13.14,
+              "diff": -2.14,
+              "zDeficit": 0.59,
               "pct": 22,
               "balanceWeight": 1
             },
@@ -754,12 +754,12 @@
               "cov": 3,
               "label": "3/3",
               "isCore": true,
-              "count": 15,
-              "expected": 15.66,
-              "diff": -0.66,
-              "zDeficit": 0.17,
-              "pct": 30,
-              "balanceWeight": 0.7482
+              "count": 16,
+              "expected": 15.65,
+              "diff": 0.35,
+              "zDeficit": -0.09,
+              "pct": 32,
+              "balanceWeight": 0.6435
             },
             {
               "dom": 4,
@@ -767,47 +767,47 @@
               "label": "4/2",
               "isCore": true,
               "count": 15,
-              "expected": 10.24,
-              "diff": 4.76,
-              "zDeficit": -1.49,
+              "expected": 10.33,
+              "diff": 4.67,
+              "zDeficit": -1.45,
               "pct": 30,
-              "balanceWeight": 0.2552
+              "balanceWeight": 0.2651
             },
             {
               "dom": 5,
               "cov": 1,
               "label": "5/1",
               "isCore": false,
-              "count": 4,
-              "expected": 3.54,
-              "diff": 0.46,
-              "zDeficit": -0.25,
-              "pct": 8,
+              "count": 3,
+              "expected": 3.61,
+              "diff": -0.61,
+              "zDeficit": 0.32,
+              "pct": 6,
               "balanceWeight": 0.15
             }
           ]
         },
         "ticket": {
-          "trackedDraws": 5,
+          "trackedDraws": 6,
           "baselineRatePct": 10.91,
           "totalHits": 2,
           "domHits": 1,
           "covHits": 1,
           "domHitSharePct": 50,
           "covHitSharePct": 50,
-          "domExposed": 15,
-          "covExposed": 15,
-          "domRatePct": 6.67,
-          "covRatePct": 6.67,
-          "domLift": 0.61,
-          "covLift": 0.61
+          "domExposed": 18,
+          "covExposed": 18,
+          "domRatePct": 5.56,
+          "covRatePct": 5.56,
+          "domLift": 0.51,
+          "covLift": 0.51
         }
       },
       "special": null,
       "stats": {
         "createdAtTerm": "01439",
-        "lastEvaluatedTerm": "01444",
-        "drawsHeld": 5,
+        "lastEvaluatedTerm": "01445",
+        "drawsHeld": 6,
         "totalMainHits": 2,
         "totalSpecialHits": 0,
         "replacementsCount": 1
@@ -876,6 +876,11 @@
               "role": "DOM"
             },
             {
+              "value": 8,
+              "label": "08",
+              "role": "COV"
+            },
+            {
               "value": 18,
               "label": "18",
               "role": "DOM"
@@ -891,18 +896,13 @@
               "role": "COV"
             },
             {
-              "value": 32,
-              "label": "32",
-              "role": "COV"
-            },
-            {
               "value": 48,
               "label": "48",
               "role": "COV"
             }
           ],
           "roleSplit": "2/4",
-          "score": 0.5897
+          "score": 0.5909
         }
       ]
     }
